@@ -10,15 +10,21 @@ export default {
       padding: "2rem",
       screens: { "2xl": "1400px" },
     },
+    export default {
+  theme: {
     extend: {
-      fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-        serif: ['Lora', 'serif'],
-        merri: ['Merriweather', 'serif'],
-        mont: ['Montserrat', 'sans-serif'],
-        source: ['Source Sans 3', 'sans-serif'],
+      colors: {
+        primary: '#0ea5e9',
       },
+
+      animation: {
+        "slide-in-right": "slide-in-right 0.4s ease-out",
+        "float": "float 3s ease-in-out infinite",
+        "shimmer": "shimmer 2s linear infinite",
+      },
+    },
+  },
+}
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
