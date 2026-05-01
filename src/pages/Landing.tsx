@@ -181,7 +181,7 @@ export default function Landing() {
       <footer className="border-t py-8">
         <div className="container flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} ResuCraft. Built for job-seekers.</p>
-          <p>Made with care · No login · No watermark</p>
+          <p>Made By <a href="https://isanjiiv.github.io/" target="_blank">Sanjeev Kumar</a></p>
         </div>
       </footer>
     </div>
