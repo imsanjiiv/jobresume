@@ -169,7 +169,7 @@ export default function Builder() {
 
           <div className="rounded-2xl border bg-card p-5 shadow-sm min-h-[400px]">
             <h2 className="font-display text-xl font-bold mb-4">{STEPS[step].label}</h2>
-            <StepComp />
+            {renderStep()}
           </div>
 
           <div className="flex justify-between">
