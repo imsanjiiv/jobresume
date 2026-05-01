@@ -90,7 +90,7 @@ export default function Builder() {
     toast.success("DOC downloaded");
   };
 
-  const StepComp = () => {
+  const renderStep = () => {
     switch (STEPS[step].id) {
       case "personal": return <PersonalStep data={data} setData={updateData} />;
       case "summary": return <SummaryStep data={data} setData={updateData} />;
@@ -98,6 +98,7 @@ export default function Builder() {
       case "education": return <EducationStep data={data} setData={updateData} />;
       case "skills": return <SkillsStep data={data} setData={updateData} />;
       case "certifications": return <CertificationsStep data={data} setData={updateData} />;
+      default: return null;
     }
   };
 
