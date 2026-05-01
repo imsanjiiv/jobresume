@@ -90,7 +90,7 @@ export default function Builder() {
     toast.success("DOC downloaded");
   };
 
-  const StepComp = () => {
+  const renderStep = () => {
     switch (STEPS[step].id) {
       case "personal": return <PersonalStep data={data} setData={updateData} />;
       case "summary": return <SummaryStep data={data} setData={updateData} />;
@@ -98,6 +98,7 @@ export default function Builder() {
       case "education": return <EducationStep data={data} setData={updateData} />;
       case "skills": return <SkillsStep data={data} setData={updateData} />;
       case "certifications": return <CertificationsStep data={data} setData={updateData} />;
+      default: return null;
     }
   };
 
@@ -168,7 +169,7 @@ export default function Builder() {
 
           <div className="rounded-2xl border bg-card p-5 shadow-sm min-h-[400px]">
             <h2 className="font-display text-xl font-bold mb-4">{STEPS[step].label}</h2>
-            <StepComp />
+            {renderStep()}
           </div>
 
           <div className="flex justify-between">
