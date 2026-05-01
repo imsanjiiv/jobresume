@@ -1,0 +1,231 @@
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useResumeStore, downloadJSON } from "@/store/resumeStore";
+import { ResumePaper } from "@/components/resume/ResumePaper";
+import { PersonalStep } from "@/components/resume/steps/PersonalStep";
+import { SummaryStep } from "@/components/resume/steps/SummaryStep";
+import { ExperienceStep } from "@/components/resume/steps/ExperienceStep";
+import { EducationStep } from "@/components/resume/steps/EducationStep";
+import { SkillsStep } from "@/components/resume/steps/SkillsStep";
+import { CertificationsStep } from "@/components/resume/steps/CertificationsStep";
+import { CustomizePanel } from "@/components/resume/CustomizePanel";
+import { ScorePanel } from "@/components/resume/ScorePanel";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  ArrowLeft, ArrowRight, Download, FileJson, Printer, RotateCcw, Eye,
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, Upload, FileType
+} from "lucide-react";
+import { toast } from "sonner";
+import { ResumeData, ResumeSettings } from "@/types/resume";
+
+const STEPS = [
+  { id: "personal", label: "Personal", icon: User },
+  { id: "summary", label: "Summary", icon: FileText },
+  { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "education", label: "Education", icon: GraduationCap },
+  { id: "skills", label: "Skills", icon: Wrench },
+  { id: "certifications", label: "Certs", icon: Award },
+] as const;
+
+export default function Builder() {
+  const { data, setData, settings, setSettings, reset, importJSON } = useResumeStore();
+  const [step, setStep] = useState(0);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const updateData = (updater: (d: ResumeData) => ResumeData) => setData(updater(data));
+  const updateSettings = (updater: (s: ResumeSettings) => ResumeSettings) => setSettings(updater(settings));
+
+  const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
+  const prev = () => setStep((s) => Math.max(s - 1, 0));
+
+  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const parsed = JSON.parse(r.result as string);
+        importJSON(parsed);
+        toast.success("Resume imported");
+      } catch {
+        toast.error("Invalid JSON file");
+      }
+    };
+    r.readAsText(f);
+  };
+
+  const downloadPDF = async () => {
+    const element = document.getElementById("resume-export");
+    if (!element) return;
+    toast.loading("Generating PDF…", { id: "pdf" });
+    const html2pdf = (await import("html2pdf.js")).default;
+    await html2pdf()
+      .set({
+        margin: 0,
+        filename: `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+        jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
+      })
+      .from(element)
+      .save();
+    toast.success("PDF downloaded", { id: "pdf" });
+  };
+
+  const downloadDOCX = () => {
+    // Lightweight HTML-as-DOC approach (opens in Word)
+    const el = document.getElementById("resume-export");
+    if (!el) return;
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Resume</title></head><body>${el.innerHTML}</body></html>`;
+    const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.doc`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("DOC downloaded");
+  };
+
+  const StepComp = () => {
+    switch (STEPS[step].id) {
+      case "personal": return <PersonalStep data={data} setData={updateData} />;
+      case "summary": return <SummaryStep data={data} setData={updateData} />;
+      case "experience": return <ExperienceStep data={data} setData={updateData} />;
+      case "education": return <EducationStep data={data} setData={updateData} />;
+      case "skills": return <SkillsStep data={data} setData={updateData} />;
+      case "certifications": return <CertificationsStep data={data} setData={updateData} />;
+    }
+  };
+
+  const progress = ((step + 1) / STEPS.length) * 100;
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Top bar */}
+      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b no-print">
+        <div className="container flex items-center justify-between h-14 gap-3">
+          <Link to="/" className="flex items-center gap-2 font-display font-bold">
+            <div className="w-7 h-7 rounded-lg gradient-hero" />
+            <span className="hidden sm:inline">ResuCraft</span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <input ref={fileRef} type="file" accept="application/json" onChange={handleImport} className="hidden" />
+            <Button size="sm" variant="ghost" onClick={() => fileRef.current?.click()} title="Import JSON"><Upload className="w-4 h-4" /></Button>
+            <Button size="sm" variant="ghost" onClick={() => downloadJSON(data, settings)} title="Backup JSON"><FileJson className="w-4 h-4" /></Button>
+            <Button size="sm" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset"><RotateCcw className="w-4 h-4" /></Button>
+            <Button size="sm" variant="ghost" onClick={() => window.print()} title="Print"><Printer className="w-4 h-4" /></Button>
+            <Button size="sm" variant="outline" onClick={downloadDOCX}><FileType className="w-4 h-4" /> DOCX</Button>
+            <Button size="sm" onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> PDF</Button>
+            {/* Mobile preview */}
+            <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
+              <SheetTrigger asChild>
+                <Button size="sm" variant="outline" className="lg:hidden"><Eye className="w-4 h-4" /></Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto">
+                <div className="pt-4">
+                  <ResumePaper data={data} settings={settings} />
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </header>
+
+      <div className="container py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left: form */}
+        <div className="lg:col-span-7 space-y-4">
+          {/* Step progress */}
+          <div className="rounded-2xl border bg-card p-4 shadow-sm">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-xs font-medium text-muted-foreground">Step {step + 1} of {STEPS.length}</p>
+              <p className="text-xs font-medium text-muted-foreground">{Math.round(progress)}%</p>
+            </div>
+            <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+              <div className="h-full gradient-hero transition-smooth" style={{ width: `${progress}%` }} />
+            </div>
+            <div className="mt-4 grid grid-cols-6 gap-1">
+              {STEPS.map((s, i) => {
+                const Icon = s.icon;
+                const active = i === step;
+                const done = i < step;
+                return (
+                  <button
+                    key={s.id}
+                    onClick={() => setStep(i)}
+                    className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[10px] font-medium hidden sm:inline">{s.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-5 shadow-sm min-h-[400px]">
+            <h2 className="font-display text-xl font-bold mb-4">{STEPS[step].label}</h2>
+            <StepComp />
+          </div>
+
+          <div className="flex justify-between">
+            <Button variant="outline" onClick={prev} disabled={step === 0}><ArrowLeft className="w-4 h-4" /> Back</Button>
+            {step < STEPS.length - 1 ? (
+              <Button onClick={next} className="gradient-hero text-primary-foreground">Next <ArrowRight className="w-4 h-4" /></Button>
+            ) : (
+              <Button onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> Download PDF</Button>
+            )}
+          </div>
+
+          {/* Customize / Score tabs (mobile) */}
+          <div className="lg:hidden">
+            <Tabs defaultValue="customize">
+              <TabsList className="w-full">
+                <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Customize</TabsTrigger>
+                <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
+              </TabsList>
+              <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-2">
+                <CustomizePanel settings={settings} setSettings={updateSettings} />
+              </TabsContent>
+              <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-2">
+                <ScorePanel data={data} />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+
+        {/* Right: sticky preview + side panels */}
+        <div className="hidden lg:block lg:col-span-5 space-y-4">
+          <div className="sticky top-20 space-y-4">
+            <Tabs defaultValue="preview">
+              <TabsList className="w-full">
+                <TabsTrigger value="preview" className="flex-1"><Eye className="w-4 h-4" /> Preview</TabsTrigger>
+                <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Style</TabsTrigger>
+                <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
+              </TabsList>
+              <TabsContent value="preview" className="mt-2">
+                <ResumePaper data={data} settings={settings} />
+              </TabsContent>
+              <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-2">
+                <CustomizePanel settings={settings} setSettings={updateSettings} />
+              </TabsContent>
+              <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-2 max-h-[80vh] overflow-auto scrollbar-thin">
+                <ScorePanel data={data} />
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+
+      {/* Hidden export node — full-size A4 for PDF generation */}
+      <div className="fixed -left-[9999px] top-0 no-print" aria-hidden>
+        <div id="resume-export">
+          <ResumePaper data={data} settings={settings} exportMode />
+        </div>
+      </div>
+    </div>
+  );
+}
