@@ -155,10 +155,7 @@
     box-shadow: var(--shadow-lg);
   }
   .text-gradient {
-    background: var(--gradient-hero);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: hsl(var(--primary));
   }
   .transition-smooth {
     transition: var(--transition-smooth);
