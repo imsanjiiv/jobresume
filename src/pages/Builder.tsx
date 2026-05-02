@@ -110,8 +110,8 @@ export default function Builder() {
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b no-print">
         <div className="container flex items-center justify-between h-14 gap-3">
           <Link to="/" className="flex items-center gap-2 font-display font-bold">
-            <div className="w-7 h-7 rounded-lg gradient-hero" />
-            <span className="hidden sm:inline">ResuCraft</span>
+            <img src="/app-icon.png" alt="Job Resume logo" className="w-7 h-7" />
+            <span className="hidden sm:inline">Job Resume</span>
           </Link>
           <div className="flex items-center gap-2">
             <input ref={fileRef} type="file" accept="application/json" onChange={handleImport} className="hidden" />

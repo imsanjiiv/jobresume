@@ -23,8 +23,8 @@ export default function Landing() {
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b">
         <div className="container flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
-            <div className="w-8 h-8 rounded-lg gradient-hero" />
-            ResuCraft
+            <img src="/app-icon.png" alt="Job Resume logo" className="w-8 h-8" />
+            Job Resume
           </Link>
           <nav className="hidden md:flex items-center gap-8 text-sm">
             <a href="#features" className="text-muted-foreground hover:text-foreground transition-smooth">Features</a>
