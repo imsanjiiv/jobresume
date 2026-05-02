@@ -15,9 +15,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 217 91% 65%;
+    --primary: 196 97% 63%;
+    --primary-foreground: 222 47% 11%;
+    --primary-glow: 196 100% 75%;
 
     --secondary: 220 14% 96%;
     --secondary-foreground: 222 47% 11%;
@@ -39,19 +39,19 @@
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 221 83% 53%;
+    --ring: 196 97% 63%;
 
     --radius: 0.75rem;
 
-    --gradient-hero: linear-gradient(135deg, hsl(221 83% 53%) 0%, hsl(262 83% 58%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(196 97% 63%) 0%, hsl(262 83% 58%) 100%);
     --gradient-subtle: linear-gradient(180deg, hsl(220 33% 98%) 0%, hsl(220 14% 96%) 100%);
     --gradient-card: linear-gradient(135deg, hsl(0 0% 100%) 0%, hsl(220 33% 98%) 100%);
-    --gradient-glow: radial-gradient(circle at top, hsl(221 83% 53% / 0.15), transparent 70%);
+    --gradient-glow: radial-gradient(circle at top, hsl(196 97% 63% / 0.18), transparent 70%);
 
     --shadow-sm: 0 1px 2px 0 hsl(222 47% 11% / 0.05);
     --shadow-md: 0 4px 16px -4px hsl(222 47% 11% / 0.08);
     --shadow-lg: 0 20px 48px -12px hsl(222 47% 11% / 0.18);
-    --shadow-glow: 0 8px 32px -8px hsl(221 83% 53% / 0.4);
+    --shadow-glow: 0 8px 32px -8px hsl(196 97% 63% / 0.45);
 
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -75,9 +75,9 @@
     --popover: 222 47% 9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217 91% 65%;
+    --primary: 196 97% 63%;
     --primary-foreground: 222 47% 11%;
-    --primary-glow: 221 83% 70%;
+    --primary-glow: 196 100% 78%;
 
     --secondary: 217 32% 17%;
     --secondary-foreground: 210 40% 98%;
@@ -99,14 +99,14 @@
 
     --border: 217 32% 18%;
     --input: 217 32% 18%;
-    --ring: 217 91% 65%;
+    --ring: 196 97% 63%;
 
-    --gradient-hero: linear-gradient(135deg, hsl(217 91% 55%) 0%, hsl(262 83% 60%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(196 97% 55%) 0%, hsl(262 83% 60%) 100%);
     --gradient-subtle: linear-gradient(180deg, hsl(222 47% 6%) 0%, hsl(222 47% 9%) 100%);
     --gradient-card: linear-gradient(135deg, hsl(222 47% 9%) 0%, hsl(222 47% 7%) 100%);
-    --gradient-glow: radial-gradient(circle at top, hsl(217 91% 65% / 0.2), transparent 70%);
+    --gradient-glow: radial-gradient(circle at top, hsl(196 97% 63% / 0.22), transparent 70%);
 
-    --shadow-glow: 0 8px 32px -8px hsl(217 91% 65% / 0.5);
+    --shadow-glow: 0 8px 32px -8px hsl(196 97% 63% / 0.5);
 
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
