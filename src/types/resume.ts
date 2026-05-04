@@ -124,6 +124,10 @@ export const DEFAULT_RESUME: ResumeData = {
     location: "San Francisco, CA",
     website: "alexmorgan.design",
     linkedin: "linkedin.com/in/alexmorgan",
+    dateOfBirth: "",
+    gender: "",
+    maritalStatus: "",
+    languages: "",
   },
   summary:
     "Senior product designer with 8+ years crafting human-centered digital experiences for SaaS and consumer apps. Led design systems adopted by 200+ engineers, shipped products used by millions, and partner closely with PM/Eng to turn ambiguity into measurable impact.",
