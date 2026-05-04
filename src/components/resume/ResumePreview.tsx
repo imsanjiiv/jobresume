@@ -33,7 +33,13 @@ export function ResumePreview({ data, settings }: Props) {
   const accent = settings.accentColor;
   const font = FONT_MAP[settings.fontFamily];
   const sp = spacingMap[settings.spacing];
-  const { personal, summary, experience, education, skills, certifications } = data;
+  const { personal, summary, experience, education, skills, certifications, projects } = data;
+  const personalDetailItems = [
+    { label: "Date of Birth", value: personal.dateOfBirth },
+    { label: "Gender", value: personal.gender },
+    { label: "Marital Status", value: personal.maritalStatus },
+    { label: "Language Known", value: personal.languages },
+  ].filter((x) => x.value);
 
   // Shared section heading helper
   const SectionTitle = ({ children, variant = "modern" }: { children: React.ReactNode; variant?: string }) => {
