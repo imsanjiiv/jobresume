@@ -82,8 +82,47 @@ export function ResumePreview({ data, settings }: Props) {
     );
   };
 
+  const ProjectsBlock = ({ variant }: { variant?: string }) =>
+    projects && projects.length > 0 ? (
+      <section className={sp.sec}>
+        <SectionTitle variant={variant}>Projects</SectionTitle>
+        {projects.map((p) => (
+          <div key={p.id} className="mb-2">
+            <div className="flex justify-between items-baseline">
+              <p className="font-semibold">
+                {p.name}
+                {p.techStack && <span className="font-normal text-neutral-600"> · {p.techStack}</span>}
+              </p>
+              {p.link && <p className="text-[11px] text-neutral-500">{p.link}</p>}
+            </div>
+            {p.description && (
+              <ul className="mt-1 list-disc list-outside ml-4 space-y-0.5">
+                {bullets(p.description).map((b, i) => <li key={i}>{b}</li>)}
+              </ul>
+            )}
+          </div>
+        ))}
+      </section>
+    ) : null;
+
+  const PersonalDetailsBlock = ({ variant }: { variant?: string }) =>
+    personalDetailItems.length > 0 ? (
+      <section className={sp.sec}>
+        <SectionTitle variant={variant}>Personal Details</SectionTitle>
+        <div className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-[11px]">
+          {personalDetailItems.map((it) => (
+            <div key={it.label} className="contents">
+              <span className="text-neutral-700">{it.label}</span>
+              <span className="text-neutral-900">{it.value}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    ) : null;
+
   // Wrapper sets fixed A4-like aspect at 8.5x11 (will be scaled by container)
   const wrapper = `bg-white text-neutral-900 ${font} ${sp.line} text-[12px] w-full h-full p-10 overflow-hidden`;
+
 
   // ============ TEMPLATES ============
   if (settings.template === "modern") {
