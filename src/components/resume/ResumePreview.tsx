@@ -126,11 +126,11 @@ export function ResumePreview({ data, settings }: Props) {
             ))}
           </section>
         )}
-        {skills.length > 0 && (
+        {(skills.technical.length + skills.soft.length) > 0 && (
           <section className={sp.sec}>
             <SectionTitle>Skills</SectionTitle>
             <div className="flex flex-wrap gap-1.5">
-              {skills.map((s) => (
+              {[...skills.technical, ...skills.soft].map((s: string) => (
                 <span key={s} className="px-2 py-0.5 rounded text-[11px]" style={{ background: `${accent}15`, color: accent }}>{s}</span>
               ))}
             </div>
@@ -165,10 +165,10 @@ export function ResumePreview({ data, settings }: Props) {
                 {personal.linkedin && <div>{personal.linkedin}</div>}
               </div>
             </div>
-            {skills.length > 0 && (
+            {(skills.technical.length + skills.soft.length) > 0 && (
               <div className="mt-5">
                 <h3 className="text-[10px] uppercase tracking-widest opacity-80 mb-1">Skills</h3>
-                <ul className="text-[11px] space-y-0.5">{skills.map((s) => <li key={s}>• {s}</li>)}</ul>
+                <ul className="text-[11px] space-y-0.5">{[...skills.technical, ...skills.soft].map((s: string) => <li key={s}>• {s}</li>)}</ul>
               </div>
             )}
             {education.length > 0 && (
@@ -235,8 +235,8 @@ export function ResumePreview({ data, settings }: Props) {
             {education.map((ed) => <div key={ed.id} className="text-neutral-700"><span className="font-medium">{ed.degree}</span>, {ed.school} · <span className="text-neutral-500">{dateRange(ed.startDate, ed.endDate)}</span></div>)}
           </section>
         )}
-        {skills.length > 0 && (
-          <section><SectionTitle variant="minimal">Skills</SectionTitle><p className="text-neutral-700">{skills.join(" · ")}</p></section>
+        {(skills.technical.length + skills.soft.length) > 0 && (
+          <section><SectionTitle variant="minimal">Skills</SectionTitle><p className="text-neutral-700">{[...skills.technical, ...skills.soft].join(" · ")}</p></section>
         )}
       </div>
     );
@@ -264,8 +264,8 @@ export function ResumePreview({ data, settings }: Props) {
           {education.length > 0 && <section><SectionTitle variant="creative">Education</SectionTitle>
             {education.map((ed) => <div key={ed.id} className="text-[11px] mb-1"><p className="font-medium">{ed.degree}</p><p>{ed.school} · {dateRange(ed.startDate, ed.endDate)}</p></div>)}
           </section>}
-          {skills.length > 0 && <section><SectionTitle variant="creative">Skills</SectionTitle>
-            <div className="flex flex-wrap gap-1">{skills.map((s) => <span key={s} className="text-[11px] px-2 py-0.5 rounded-full border" style={{ borderColor: accent, color: accent }}>{s}</span>)}</div>
+          {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="creative">Skills</SectionTitle>
+            <div className="flex flex-wrap gap-1">{[...skills.technical, ...skills.soft].map((s: string) => <span key={s} className="text-[11px] px-2 py-0.5 rounded-full border" style={{ borderColor: accent, color: accent }}>{s}</span>)}</div>
           </section>}
         </div>
       </div>
@@ -290,7 +290,7 @@ export function ResumePreview({ data, settings }: Props) {
             </div>
           ))}
         </section>}
-        {skills.length > 0 && <section className={sp.sec}><SectionTitle variant="tech">skills</SectionTitle><p>{skills.join(", ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section className={sp.sec}><SectionTitle variant="tech">skills</SectionTitle><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
         {education.length > 0 && <section><SectionTitle variant="tech">education</SectionTitle>
           {education.map((ed) => <p key={ed.id}>{ed.degree} — {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
         </section>}
@@ -319,7 +319,7 @@ export function ResumePreview({ data, settings }: Props) {
         {education.length > 0 && <section className={sp.sec}><SectionTitle variant="classic">Education</SectionTitle>
           {education.map((ed) => <p key={ed.id}><strong>{ed.degree}</strong> — {ed.school} · {dateRange(ed.startDate, ed.endDate)}</p>)}
         </section>}
-        {skills.length > 0 && <section><SectionTitle variant="classic">Core Competencies</SectionTitle><p>{skills.join(" • ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="classic">Core Competencies</SectionTitle><p>{[...skills.technical, ...skills.soft].join(" • ")}</p></section>}
       </div>
     );
   }
@@ -344,7 +344,7 @@ export function ResumePreview({ data, settings }: Props) {
         {education.length > 0 && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Education</h2>
           {education.map((ed) => <p key={ed.id}>{ed.degree} — {ed.school}, {dateRange(ed.startDate, ed.endDate)}</p>)}
         </section>}
-        {skills.length > 0 && <section><h2 className="text-lg italic mb-1" style={{ color: accent }}>Skills</h2><p>{skills.join(", ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><h2 className="text-lg italic mb-1" style={{ color: accent }}>Skills</h2><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
       </div>
     );
   }
@@ -375,7 +375,7 @@ export function ResumePreview({ data, settings }: Props) {
         {education.length > 0 && <section className="mb-3"><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>EDUCATION</h2>
           {education.map((ed) => <p key={ed.id}>{ed.degree}, {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
         </section>}
-        {skills.length > 0 && <section><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>SKILLS</h2><p>{skills.join(" • ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>SKILLS</h2><p>{[...skills.technical, ...skills.soft].join(" • ")}</p></section>}
       </div>
     );
   }
@@ -400,7 +400,7 @@ export function ResumePreview({ data, settings }: Props) {
         {education.length > 0 && <section className={sp.sec}><SectionTitle variant="classic">Education</SectionTitle>
           {education.map((ed) => <p key={ed.id}>{ed.degree}, {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
         </section>}
-        {skills.length > 0 && <section><SectionTitle variant="classic">Skills</SectionTitle><p>{skills.join(", ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="classic">Skills</SectionTitle><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
       </div>
     );
   }
@@ -426,8 +426,8 @@ export function ResumePreview({ data, settings }: Props) {
       {education.length > 0 && <section className={sp.sec}><SectionTitle>Education</SectionTitle>
         {education.map((ed) => <div key={ed.id} className="mb-1"><div className="flex justify-between"><p className="font-medium">{ed.degree} — {ed.school}</p><p className="text-[11px] text-neutral-500">{dateRange(ed.startDate, ed.endDate)}</p></div></div>)}
       </section>}
-      {skills.length > 0 && <section className={sp.sec}><SectionTitle>Skills</SectionTitle>
-        <div className="flex flex-wrap gap-1.5">{skills.map((s) => <span key={s} className="text-[11px] px-2 py-0.5 rounded border" style={{ borderColor: accent, color: accent }}>{s}</span>)}</div>
+      {(skills.technical.length + skills.soft.length) > 0 && <section className={sp.sec}><SectionTitle>Skills</SectionTitle>
+        <div className="flex flex-wrap gap-1.5">{[...skills.technical, ...skills.soft].map((s: string) => <span key={s} className="text-[11px] px-2 py-0.5 rounded border" style={{ borderColor: accent, color: accent }}>{s}</span>)}</div>
       </section>}
       {certifications.length > 0 && <section><SectionTitle>Certifications</SectionTitle>
         {certifications.map((c) => <div key={c.id} className="text-[11px]"><strong>{c.name}</strong> — {c.issuer} ({formatDate(c.date)})</div>)}
