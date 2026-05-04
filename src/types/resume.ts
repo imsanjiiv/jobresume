@@ -6,6 +6,10 @@ export interface Personal {
   location: string;
   website: string;
   linkedin: string;
+  dateOfBirth: string;
+  gender: string;
+  maritalStatus: string;
+  languages: string;
 }
 
 export interface ExperienceItem {
