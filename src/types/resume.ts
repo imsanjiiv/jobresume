@@ -36,12 +36,26 @@ export interface CertificationItem {
   date: string;
 }
 
+export interface ProjectItem {
+  id: string;
+  name: string;
+  techStack: string;
+  link: string;
+  description: string; // newline-separated bullets
+}
+
+export interface SkillGroups {
+  technical: string[];
+  soft: string[];
+}
+
 export interface ResumeData {
   personal: Personal;
   summary: string;
   experience: ExperienceItem[];
   education: EducationItem[];
-  skills: string[];
+  projects: ProjectItem[];
+  skills: SkillGroups;
   certifications: CertificationItem[];
 }
 
@@ -144,16 +158,28 @@ export const DEFAULT_RESUME: ResumeData = {
       description: "Graduated with honors. Capstone on accessible mobile interfaces.",
     },
   ],
-  skills: [
-    "Figma",
-    "Design Systems",
-    "User Research",
-    "Prototyping",
-    "Interaction Design",
-    "Accessibility",
-    "Data Visualization",
-    "HTML/CSS",
+  projects: [
+    {
+      id: "p1",
+      name: "Design System Toolkit",
+      techStack: "Figma, React, TypeScript, Storybook",
+      link: "github.com/alexm/design-toolkit",
+      description:
+        "Built a cross-platform design system adopted by 60+ engineers.\nReduced UI build time by 40% with reusable tokens and components.",
+    },
   ],
+  skills: {
+    technical: [
+      "Figma",
+      "Design Systems",
+      "Prototyping",
+      "Interaction Design",
+      "Accessibility",
+      "Data Visualization",
+      "HTML/CSS",
+    ],
+    soft: ["Communication", "Mentorship", "Cross-functional Collaboration"],
+  },
   certifications: [
     { id: "c1", name: "Nielsen Norman UX Certification", issuer: "NN/g", date: "2021-08" },
   ],
