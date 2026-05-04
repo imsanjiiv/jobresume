@@ -43,9 +43,15 @@ export function computeScore(d: ResumeData): ScoreResult {
     },
     {
       label: "8+ relevant skills",
-      pass: d.skills.length >= 8,
+      pass: d.skills.technical.length + d.skills.soft.length >= 8,
       weight: 10,
-      tip: "Add more job-relevant skills.",
+      tip: "Add more job-relevant skills (technical + soft).",
+    },
+    {
+      label: "At least 1 project",
+      pass: (d.projects?.length || 0) >= 1,
+      weight: 5,
+      tip: "Add a notable project with tech stack and impact.",
     },
     {
       label: "Education listed",
@@ -102,7 +108,9 @@ export function keywordMatch(d: ResumeData, jobDescription: string) {
   const resumeText = (
     d.summary +
     " " +
-    d.skills.join(" ") +
+    [...d.skills.technical, ...d.skills.soft].join(" ") +
+    " " +
+    (d.projects || []).map((p) => `${p.name} ${p.techStack} ${p.description}`).join(" ") +
     " " +
     d.experience.map((e) => `${e.title} ${e.company} ${e.description}`).join(" ")
   ).toLowerCase();

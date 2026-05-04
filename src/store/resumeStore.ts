@@ -4,11 +4,30 @@ import { DEFAULT_RESUME, DEFAULT_SETTINGS, ResumeData, ResumeSettings } from "@/
 const KEY_DATA = "resume.data.v1";
 const KEY_SETTINGS = "resume.settings.v1";
 
+function migrateData(d: any): ResumeData {
+  const merged = { ...DEFAULT_RESUME, ...d } as ResumeData;
+  // Legacy: skills was string[]
+  if (Array.isArray((d as any)?.skills)) {
+    merged.skills = { technical: (d as any).skills as string[], soft: [] };
+  } else if (!d?.skills || typeof d.skills !== "object") {
+    merged.skills = { technical: [], soft: [] };
+  } else {
+    merged.skills = {
+      technical: Array.isArray(d.skills.technical) ? d.skills.technical : [],
+      soft: Array.isArray(d.skills.soft) ? d.skills.soft : [],
+    };
+  }
+  if (!Array.isArray(merged.projects)) merged.projects = [];
+  return merged;
+}
+
 function load<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    return { ...fallback, ...JSON.parse(raw) } as T;
+    const parsed = JSON.parse(raw);
+    if (key === KEY_DATA) return migrateData(parsed) as unknown as T;
+    return { ...fallback, ...parsed } as T;
   } catch {
     return fallback;
   }
@@ -33,7 +52,7 @@ export function useResumeStore() {
   }, []);
 
   const importJSON = useCallback((payload: { data?: ResumeData; settings?: ResumeSettings }) => {
-    if (payload.data) setData({ ...DEFAULT_RESUME, ...payload.data });
+    if (payload.data) setData(migrateData(payload.data));
     if (payload.settings) setSettings({ ...DEFAULT_SETTINGS, ...payload.settings });
   }, []);
 
