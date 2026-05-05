@@ -52,7 +52,7 @@
 <p align="left">
   <a href="https://isanjiiv.github.io/" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
     <img src="https://isanjiiv.github.io/assets/images/favicon.png" width="60" alt="Portfolio Logo"/>
-    <b>Sanjeev Kumar</b>
+   ## <b>Sanjeev Kumar</b>
   </a>
 </p>
 
