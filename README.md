@@ -55,7 +55,7 @@
   </a>
 </p>
 
-<p align="center">
+<p align="left">
   <b>Sanjeev Kumar</b><br/>
   IT Engineer | Web Developer<br/>
   🌐 <a href="https://isanjiiv.github.io/">Visit Portfolio</a>
