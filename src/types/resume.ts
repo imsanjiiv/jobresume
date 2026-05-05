@@ -130,7 +130,7 @@ export const DEFAULT_RESUME: ResumeData = {
     languages: "",
   },
   summary:
-    "My Name is Sanjeev Kumar and I am an IT Engineer & System Administrator based in Noida with expertise in Windows Server, Networking, Firewall Security, Cloud (AWS & Azure), WordPress, Web Designing, AI Agents, AI Prompting, and AI Custom App Development.",
+    "IT Engineer & System Administrator based in Noida with expertise in Windows Server, Networking, Firewall Security, Cloud (AWS & Azure), WordPress, Web Designing, AI Agents, AI Prompting, and AI Custom App Development.",
   experience: [
     {
       id: "e1",
