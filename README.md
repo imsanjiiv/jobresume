@@ -46,16 +46,7 @@
 - **Framework:** Lovable AI (Vite + React + ShadCN)  
 - **PDF Generation:** Browser-based rendering  
 - **Backend:** Supabase (if enabled)  
-
-## ⚙️ How to Use
-
-1. Open the website  
-2. Enter your details  
-3. View live preview  
-4. Choose template  
-5. Download PDF    
-
-
+ 
 ## 👨‍💻 Author
 
 <p align="center">
