@@ -120,7 +120,7 @@ export const DEFAULT_RESUME: ResumeData = {
     fullName: "Sanjeev Kumar ",
     jobTitle: "IT Engineer",
     email: "Sanjeev@email.com",
-    phone: "+91 9999999999",
+    phone: "+91 9999990000",
     location: "Noida, Delhi",
     website: "isanjiiv.github.io",
     linkedin: "linkedin.com/in/isanjiiv",
@@ -141,7 +141,7 @@ export const DEFAULT_RESUME: ResumeData = {
       endDate: "",
       current: true,
       description:
-        "Led end-to-end redesign of core dashboard, lifting weekly active users by 38%.",
+        "Led end-to-end redesign of core dashboard.",
     },
     {
       id: "e2",
