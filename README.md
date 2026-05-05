@@ -1,15 +1,14 @@
-# 🧾 Job Resume
+# Job Resume
 
 <p align="center">
   <img src="https://jobresume.lovable.app/app-icon.png" alt="Job Resume Logo" width="120"/>
 </p>
 
 <p align="center">
-  <b>Create Professional Resumes Instantly with Live Preview & Accurate PDF Export</b>
+  <b>Job Resume</b>
 </p>
 
-
-🌐 **Live Demo:** https://jobresume.lovable.app/
+# [Live Site ]( https://jobresume.lovable.app/)
 
 
 ## 📌 Key Features
