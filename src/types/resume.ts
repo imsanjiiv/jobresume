@@ -145,7 +145,7 @@ export const DEFAULT_RESUME: ResumeData = {
     },
     {
       id: "e2",
-      title: "Desktop Support Engineer",
+      title: "Desktop Engineer",
       company: "Grain Milling Solutions Pvt Ltd",
       location: "Noida, Delhi",
       startDate: "2018-06",
