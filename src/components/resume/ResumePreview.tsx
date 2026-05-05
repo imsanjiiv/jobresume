@@ -140,6 +140,7 @@ export function ResumePreview({ data, settings }: Props) {
             <p>{summary}</p>
           </section>
         )}
+        <PersonalDetailsBlock />
         {experience.length > 0 && (
           <section className={sp.sec}>
             <SectionTitle>Experience</SectionTitle>
@@ -233,6 +234,7 @@ export function ResumePreview({ data, settings }: Props) {
             {summary && (
               <section className={sp.sec}><SectionTitle>Profile</SectionTitle><p>{summary}</p></section>
             )}
+            <PersonalDetailsBlock />
             {experience.length > 0 && (
               <section className={sp.sec}>
                 <SectionTitle>Experience</SectionTitle>
@@ -265,6 +267,7 @@ export function ResumePreview({ data, settings }: Props) {
           <div className="mt-3"><ContactLine /></div>
         </header>
         {summary && <section className={sp.sec}><SectionTitle variant="minimal">Summary</SectionTitle><p className="text-neutral-700">{summary}</p></section>}
+        <PersonalDetailsBlock variant="minimal" />
         {experience.length > 0 && (
           <section className={sp.sec}><SectionTitle variant="minimal">Experience</SectionTitle>
             {experience.map((e) => (
@@ -296,6 +299,7 @@ export function ResumePreview({ data, settings }: Props) {
           <div className="text-[11px] mt-2 opacity-90 flex flex-wrap gap-x-3">{[personal.email, personal.phone, personal.location, personal.linkedin].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</div>
         </header>
         {summary && <section className={sp.sec}><SectionTitle variant="creative">About</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock variant="creative" />
         {experience.length > 0 && <section className={sp.sec}><SectionTitle variant="creative">Experience</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-2 pl-3 border-l-2" style={{ borderColor: accent }}>
@@ -327,6 +331,7 @@ export function ResumePreview({ data, settings }: Props) {
           <div className="mt-1"><ContactLine /></div>
         </header>
         {summary && <section className={sp.sec}><SectionTitle variant="tech">about</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock variant="tech" />
         {experience.length > 0 && <section className={sp.sec}><SectionTitle variant="tech">experience</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-2">
@@ -352,6 +357,7 @@ export function ResumePreview({ data, settings }: Props) {
           <div className="mt-2 flex justify-center"><ContactLine /></div>
         </header>
         {summary && <section className={sp.sec}><SectionTitle variant="classic">Executive Summary</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock variant="classic" />
         {experience.length > 0 && <section className={sp.sec}><SectionTitle variant="classic">Professional Experience</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-2">
@@ -378,6 +384,7 @@ export function ResumePreview({ data, settings }: Props) {
           <div className="mt-2"><ContactLine /></div>
         </header>
         {summary && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Summary</h2><p>{summary}</p></section>}
+        <PersonalDetailsBlock />
         {experience.length > 0 && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Experience</h2>
           {experience.map((e) => (
             <div key={e.id} className="mb-2">
@@ -409,6 +416,7 @@ export function ResumePreview({ data, settings }: Props) {
           </div>
         </header>
         {summary && <p className="mb-3">{summary}</p>}
+        <PersonalDetailsBlock />
         {experience.length > 0 && <section className="mb-3"><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>EXPERIENCE</h2>
           {experience.map((e) => (
             <div key={e.id} className="mb-1.5">
@@ -434,6 +442,7 @@ export function ResumePreview({ data, settings }: Props) {
           <div className="mt-1 flex justify-center"><ContactLine /></div>
         </header>
         {summary && <section className={sp.sec}><SectionTitle variant="classic">Objective</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock variant="classic" />
         {experience.length > 0 && <section className={sp.sec}><SectionTitle variant="classic">Experience</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-2">
@@ -459,6 +468,7 @@ export function ResumePreview({ data, settings }: Props) {
         <div className="mt-2"><ContactLine /></div>
       </header>
       {summary && <section className={sp.sec}><SectionTitle>Professional Summary</SectionTitle><p>{summary}</p></section>}
+      <PersonalDetailsBlock />
       {experience.length > 0 && <section className={sp.sec}><SectionTitle>Work Experience</SectionTitle>
         {experience.map((e) => (
           <div key={e.id} className="mb-2">
