@@ -137,7 +137,7 @@ export const DEFAULT_RESUME: ResumeData = {
       title: "IT Engineer",
       company: "Grain Milling Solutions Pvt Ltd",
       location: "Noida, Delhi",
-      startDate: "2022-03",
+      startDate: "2024-04",
       endDate: "",
       current: true,
       description:
