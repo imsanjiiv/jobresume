@@ -53,13 +53,10 @@
   <a href="https://isanjiiv.github.io/">
     <img src="https://isanjiiv.github.io/assets/images/favicon.png" width="60" alt="Portfolio Logo"/>
   </a>
+  <a href="https://isanjiiv.github.io/">Sanjeev Kumar</a>
 </p>
 
-<p align="left">
-  <b>Sanjeev Kumar</b><br/>
-  IT Engineer | Web Developer<br/>
-  🌐 <a href="https://isanjiiv.github.io/">Visit Portfolio</a>
-</p>
+
 
 ## 🌐 Socials:
 [![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/https://www.instagram.com/isanjiiv) [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/https://www.linkedin.com/in/isanjiiv) [![YouTube](https://img.shields.io/badge/YouTube-%23FF0000.svg?logo=YouTube&logoColor=white)](https://youtube.com/@https://m.youtube.com/@isanjiiv) [![email](https://img.shields.io/badge/Email-D14836?logo=gmail&logoColor=white)](mailto:sanjeev753304@gmail.com)
