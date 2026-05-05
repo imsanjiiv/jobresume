@@ -9,7 +9,7 @@ import {
 
 const FEATURES = [
   { icon: Sparkles, title: "AI-Powered Writing", desc: "Generate summaries, bullet points, and skill suggestions tailored to your job title." },
-  { icon: Palette, title: "10+ Premium Templates", desc: "Modern, professional, creative, and minimal — switch instantly with live preview." },
+  { icon: Palette, title: "10+ Premium Templates", desc: "Modern, professional, creative, and minimal switch instantly with live preview." },
   { icon: Gauge, title: "ATS Score Checker", desc: "Real-time scoring and keyword matching so you beat the resume bots." },
   { icon: Download, title: "PDF, DOCX & Print", desc: "High-quality exports with no watermark. Your resume, your way." },
   { icon: Shield, title: "100% Private", desc: "No login required. Everything stays in your browser." },
@@ -46,7 +46,7 @@ export default function Landing() {
               <Sparkles className="w-3.5 h-3.5" /> AI-powered · No login required
             </span>
             <h1 className="font-display text-4xl md:text-6xl font-extrabold leading-[1.05] tracking-tight">
-              Build a job-winning <span className="text-gradient">resume in minutes.</span>
+              Build a job winning <span className="text-gradient">resume in minutes.</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-xl">
               Beautiful templates. Smart AI suggestions. Real-time ATS scoring. Free, private, and instant your resume, perfected.
