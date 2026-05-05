@@ -8,11 +8,9 @@
   <b>Create Professional Resumes Instantly with Live Preview & Accurate PDF Export</b>
 </p>
 
----
 
 🌐 **Live Demo:** https://jobresume.lovable.app/
 
----
 
 ## 📌 Key Features
 
@@ -42,15 +40,12 @@
 - No technical knowledge required  
 
 
-
 ## 🛠️ Tech Stack
 
 - **Frontend:** HTML, CSS, JavaScript  
 - **Framework:** Lovable AI (Vite + React + ShadCN)  
 - **PDF Generation:** Browser-based rendering  
 - **Backend:** Supabase (if enabled)  
-
----
 
 ## ⚙️ How to Use
 
