@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ResumeData, ResumeSettings } from "@/types/resume";
 import { ResumePreview } from "./ResumePreview";
 
@@ -12,34 +12,58 @@ interface Props {
 // A4 @ 96dpi
 export const A4_WIDTH = 794;
 export const A4_HEIGHT = 1123;
+const PAGE_PADDING = 40; // px (matches p-10 in templates)
 
 /**
- * Renders the resume preview into one or more A4 pages.
- * Single-source-of-truth: <ResumePreview/> is rendered once at full natural height,
- * measured, and then visually split into A4-height pages via overflow:hidden + translateY.
- * The same DOM is used for the on-screen preview and the PDF export node, so the PDF
- * output is a pixel-perfect copy of the preview.
+ * Single-source-of-truth pagination:
+ *  1. Renders <ResumePreview/> off-screen at A4 width.
+ *  2. Splits its top-level children (header + sections) into A4-height pages,
+ *     keeping each section intact so nothing is cut mid-line.
+ *  3. Re-renders the same children into visible .resume-page frames.
+ *
+ * Used identically for the on-screen preview and the PDF export node, so the
+ * PDF is a pixel-perfect copy of what the user sees.
  */
 export function ResumePaper({ data, settings, exportMode = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [contentHeight, setContentHeight] = useState(A4_HEIGHT);
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const [pageGroups, setPageGroups] = useState<number[][]>([[0]]);
   const [scale, setScale] = useState(1);
 
-  // Measure rendered preview height (at A4 width)
+  // Measure children of the rendered preview and group them into A4 pages.
   useLayoutEffect(() => {
-    const el = measureRef.current;
-    if (!el) return;
-    const measure = () => {
-      // Use scrollHeight of the inner natural-height preview node
-      const h = el.scrollHeight;
-      if (h && h !== contentHeight) setContentHeight(h);
+    const root = sourceRef.current;
+    if (!root) return;
+
+    const measureAndGroup = () => {
+      // ResumePreview renders a single root <div>. Its direct children are the sections.
+      const previewRoot = root.firstElementChild as HTMLElement | null;
+      if (!previewRoot) return;
+      const children = Array.from(previewRoot.children) as HTMLElement[];
+      if (children.length === 0) {
+        setPageGroups([[]]);
+        return;
+      }
+      const limit = A4_HEIGHT - PAGE_PADDING * 2; // usable content height
+      const groups: number[][] = [[]];
+      let used = 0;
+      children.forEach((el, idx) => {
+        const h = el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom || "0");
+        if (used + h > limit && groups[groups.length - 1].length > 0) {
+          groups.push([idx]);
+          used = h;
+        } else {
+          groups[groups.length - 1].push(idx);
+          used += h;
+        }
+      });
+      setPageGroups(groups);
     };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
+
+    measureAndGroup();
+    const ro = new ResizeObserver(measureAndGroup);
+    ro.observe(root);
     return () => ro.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, settings]);
 
   // Fit-to-container scaling for on-screen preview
@@ -57,52 +81,73 @@ export function ResumePaper({ data, settings, exportMode = false }: Props) {
     return () => ro.disconnect();
   }, [exportMode]);
 
-  const pageCount = Math.max(1, Math.ceil(contentHeight / A4_HEIGHT));
-
-  // The "source" preview rendered at natural height (one continuous flow)
-  const Source = (
+  // Hidden measurement node renders the full preview at A4 width
+  const measurementNode = (
     <div
-      ref={measureRef}
-      style={{ width: A4_WIDTH, minHeight: A4_HEIGHT }}
-      className="bg-white"
+      ref={sourceRef}
+      style={{
+        position: "absolute",
+        left: -99999,
+        top: 0,
+        width: A4_WIDTH,
+        pointerEvents: "none",
+        visibility: "hidden",
+      }}
+      aria-hidden
     >
       <ResumePreview data={data} settings={settings} />
     </div>
   );
 
-  // Render N page frames; each frame shows a translated slice of the same source.
-  // For exportMode we render multiple cloned Source nodes (one per page) clipped to A4_HEIGHT
-  // so html2canvas captures one tall stack of true A4 pages.
-  const pages = Array.from({ length: pageCount }, (_, i) => i);
+  // For each page, render the full preview but mask all children NOT in this page's group
+  // via a CSS rule that hides siblings by index. We do this by rendering the preview
+  // and post-applying display:none on non-included children through a key-based wrapper.
+  const pages = useMemo(() => pageGroups, [pageGroups]);
+
+  const Page = ({ indices, pageIdx }: { indices: number[]; pageIdx: number }) => {
+    const pageRef = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+      const root = pageRef.current?.firstElementChild as HTMLElement | null;
+      if (!root) return;
+      const kids = Array.from(root.children) as HTMLElement[];
+      const set = new Set(indices);
+      kids.forEach((k, i) => {
+        k.style.display = set.has(i) ? "" : "none";
+      });
+    }, [indices, pageIdx]);
+    return (
+      <div ref={pageRef} style={{ width: A4_WIDTH, minHeight: A4_HEIGHT }}>
+        <ResumePreview data={data} settings={settings} />
+      </div>
+    );
+  };
 
   if (exportMode) {
     return (
-      <div id="resume-export-pages" data-page-count={pageCount}>
-        {pages.map((i) => (
-          <div
-            key={i}
-            className="resume-page bg-white"
-            style={{ width: A4_WIDTH, height: A4_HEIGHT, overflow: "hidden", position: "relative" }}
-          >
-            <div style={{ position: "absolute", top: -i * A4_HEIGHT, left: 0, width: A4_WIDTH }}>
-              <ResumePreview data={data} settings={settings} />
+      <>
+        <div id="resume-export-pages" data-page-count={pages.length}>
+          {pages.map((indices, i) => (
+            <div
+              key={i}
+              className="resume-page bg-white"
+              style={{ width: A4_WIDTH, height: A4_HEIGHT, overflow: "hidden" }}
+            >
+              <Page indices={indices} pageIdx={i} />
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+        {measurementNode}
+      </>
     );
   }
 
   return (
     <div ref={containerRef} className="w-full space-y-4">
-      {pages.map((i) => (
+      {pages.map((indices, i) => (
         <div
           key={i}
-          className="origin-top-left bg-white shadow-elegant rounded-md overflow-hidden relative"
-          style={{
-            width: A4_WIDTH * scale,
-            height: A4_HEIGHT * scale,
-          }}
+          className="bg-white shadow-elegant rounded-md overflow-hidden relative"
+          style={{ width: A4_WIDTH * scale, height: A4_HEIGHT * scale }}
         >
           <div
             style={{
@@ -111,19 +156,13 @@ export function ResumePaper({ data, settings, exportMode = false }: Props) {
               transform: `scale(${scale})`,
               transformOrigin: "top left",
               overflow: "hidden",
-              position: "relative",
             }}
           >
-            <div style={{ position: "absolute", top: -i * A4_HEIGHT, left: 0, width: A4_WIDTH }}>
-              <ResumePreview data={data} settings={settings} />
-            </div>
+            <Page indices={indices} pageIdx={i} />
           </div>
         </div>
       ))}
-      {/* Hidden measurement node — same DOM render, natural height */}
-      <div style={{ position: "absolute", left: -99999, top: 0, pointerEvents: "none", visibility: "hidden" }}>
-        {Source}
-      </div>
+      {measurementNode}
     </div>
   );
 }
