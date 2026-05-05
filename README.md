@@ -41,31 +41,7 @@
 - Beginner-friendly  
 - No technical knowledge required  
 
----
 
-## 🎯 Use Cases
-
-### 👨‍💼 Job Seekers
-- Create professional resumes quickly  
-- Apply with polished CVs  
-- Customize for different roles  
-
-### 🎓 Students & Freshers
-- Build first resume easily  
-- No design skills needed  
-- ATS-friendly format  
-
-### 💼 Professionals
-- Update resumes anytime  
-- Create multiple versions  
-- Save time with templates  
-
-### 🏢 HR & Recruiters
-- Standardized resume format  
-- Easy sharing in PDF  
-- Quick resume generation  
-
----
 
 ## 🛠️ Tech Stack
 
@@ -82,30 +58,8 @@
 2. Enter your details  
 3. View live preview  
 4. Choose template  
-5. Download PDF  
+5. Download PDF    
 
----
-
----
-
-## 💡 Highlights
-
-- Fixed preview sync issues  
-- No extra blank page in PDF  
-- PDF matches live preview  
-- Smart content overflow handling  
-
----
-
-## 🔮 Future Improvements
-
-- More templates  
-- Dark mode  
-- AI resume suggestions  
-- Cloud save system  
-- ATS score checker  
-
----
 
 ## 👨‍💻 Author
 
@@ -122,6 +76,9 @@
 </p>
 
 ---
+## 🌐 Socials:
+[![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/https://www.instagram.com/isanjiiv) [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/https://www.linkedin.com/in/isanjiiv) [![YouTube](https://img.shields.io/badge/YouTube-%23FF0000.svg?logo=YouTube&logoColor=white)](https://youtube.com/@https://m.youtube.com/@isanjiiv) [![email](https://img.shields.io/badge/Email-D14836?logo=gmail&logoColor=white)](mailto:sanjeev753304@gmail.com)
+[![X](https://img.shields.io/badge/X-black.svg?logo=X&logoColor=white)](https://x.com/https://x.com/isanjiiv)
 
 ## ⭐ Support
 
