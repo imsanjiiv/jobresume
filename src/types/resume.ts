@@ -120,7 +120,7 @@ export const DEFAULT_RESUME: ResumeData = {
     fullName: "Sanjeev Kumar ",
     jobTitle: "IT Engineer",
     email: "Sanjeev@email.com",
-    phone: "+1 (555) 123-4567",
+    phone: "+91 9999999999",
     location: "Noida, Delhi",
     website: "isanjiiv.github.io",
     linkedin: "linkedin.com/in/isanjiiv",
@@ -130,30 +130,30 @@ export const DEFAULT_RESUME: ResumeData = {
     languages: "",
   },
   summary:
-    "Senior product designer with 8+ years crafting human-centered digital experiences for SaaS and consumer apps. Led design systems adopted by 200+ engineers, shipped products used by millions, and partner closely with PM/Eng to turn ambiguity into measurable impact.",
+    "My Name is Sanjeev Kumar and I am an IT Engineer & System Administrator based in Noida with expertise in Windows Server, Networking, Firewall Security, Cloud (AWS & Azure), WordPress, Web Designing, AI Agents, AI Prompting, and AI Custom App Development.",
   experience: [
     {
       id: "e1",
-      title: "Senior Product Designer",
-      company: "Lumen Labs",
-      location: "Remote",
+      title: "IT Engineer",
+      company: "Grain Milling Solutions Pvt Ltd",
+      location: "Noida, Delhi",
       startDate: "2022-03",
       endDate: "",
       current: true,
       description:
-        "Led end-to-end redesign of core dashboard, lifting weekly active users by 38%.\nBuilt and shipped a cross-platform design system used by 60+ engineers.\nMentored 4 designers and ran weekly critique sessions across the org.",
+        "Led end-to-end redesign of core dashboard, lifting weekly active users by 38%.",
     },
     {
       id: "e2",
-      title: "Product Designer",
-      company: "Northwind Inc.",
-      location: "New York, NY",
+      title: "Desktop Support Engineer",
+      company: "Grain Milling Solutions Pvt Ltd",
+      location: "Noida, Delhi",
       startDate: "2018-06",
       endDate: "2022-02",
       current: false,
       description:
-        "Designed onboarding flow that reduced drop-off by 27%.\nPartnered with research to run 30+ usability studies informing roadmap.\nDelivered B2B analytics suite from 0→1, reaching $4M ARR in year one.",
-    },
+        "Designed onboarding flow that reduced drop-off by 27%.",
+     },
   ],
   education: [
     {
@@ -173,7 +173,7 @@ export const DEFAULT_RESUME: ResumeData = {
       techStack: "Figma, React, TypeScript, Storybook",
       link: "github.com/alexm/design-toolkit",
       description:
-        "Built a cross-platform design system adopted by 60+ engineers.\nReduced UI build time by 40% with reusable tokens and components.",
+        "Built a cross-platform design system adopted by 60+ engineers.",
     },
   ],
   skills: {
