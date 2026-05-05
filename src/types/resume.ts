@@ -117,13 +117,13 @@ export const TEMPLATES: { id: TemplateId; name: string; category: string }[] = [
 
 export const DEFAULT_RESUME: ResumeData = {
   personal: {
-    fullName: "Alex Morgan",
-    jobTitle: "Senior Product Designer",
-    email: "alex.morgan@email.com",
+    fullName: "Sanjeev Kumar ",
+    jobTitle: "IT Engineer",
+    email: "Sanjeev@email.com",
     phone: "+1 (555) 123-4567",
-    location: "San Francisco, CA",
-    website: "alexmorgan.design",
-    linkedin: "linkedin.com/in/alexmorgan",
+    location: "Noida, Delhi",
+    website: "isanjiiv.github.io",
+    linkedin: "linkedin.com/in/isanjiiv",
     dateOfBirth: "",
     gender: "",
     maritalStatus: "",
