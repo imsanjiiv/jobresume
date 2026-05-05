@@ -49,7 +49,7 @@ export default function Landing() {
               Build a job-winning <span className="text-gradient">resume in minutes.</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-xl">
-              Beautiful templates. Smart AI suggestions. Real-time ATS scoring. Free, private, and instant — your resume, perfected.
+              Beautiful templates. Smart AI suggestions. Real-time ATS scoring. Free, private, and instant your resume, perfected.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow">
