@@ -1,6 +1,6 @@
 # Job Resume
 
-<p align="left">
+<p align="centre">
   <img src="https://jobresume.lovable.app/app-icon.png" alt="Job Resume Logo" width="120"/>
 </p>
 
