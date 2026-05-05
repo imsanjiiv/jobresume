@@ -169,7 +169,7 @@ export default function Landing() {
                 {[...Array(5)].map((_, i) => <Star key={i} className="w-5 h-5 fill-current" />)}
               </div>
               <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Your dream job is one resume away.</h2>
-              <p className="opacity-90 mb-6 max-w-xl mx-auto">Join thousands building beautiful, ATS-friendly resumes in minutes — no account needed.</p>
+              <p className="opacity-90 mb-6 max-w-xl mx-auto">Join thousands building beautiful, ATS-friendly resumes in minutes no account needed.</p>
               <Button asChild size="lg" variant="secondary" className="text-foreground">
                 <Link to="/builder">Start Building Now <ArrowRight className="w-4 h-4" /></Link>
               </Button>
