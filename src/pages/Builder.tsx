@@ -58,21 +58,42 @@ export default function Builder() {
   };
 
   const downloadPDF = async () => {
-    const element = document.getElementById("resume-export");
-    if (!element) return;
+    const root = document.getElementById("resume-export");
+    if (!root) return;
     toast.loading("Generating PDF…", { id: "pdf" });
-    const html2pdf = (await import("html2pdf.js")).default;
-    await html2pdf()
-      .set({
-        margin: 0,
-        filename: `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`,
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-        jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
-      })
-      .from(element)
-      .save();
-    toast.success("PDF downloaded", { id: "pdf" });
+    window.scrollTo(0, 0);
+    try {
+      const [{ jsPDF }, html2canvasMod] = await Promise.all([
+        import("jspdf"),
+        import("html2canvas"),
+      ]);
+      const html2canvas = html2canvasMod.default;
+      const pages = Array.from(root.querySelectorAll<HTMLElement>(".resume-page"));
+      if (pages.length === 0) {
+        toast.error("Nothing to export", { id: "pdf" });
+        return;
+      }
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const PW = 210;
+      const PH = 297;
+      for (let i = 0; i < pages.length; i++) {
+        const canvas = await html2canvas(pages[i], {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+          windowWidth: pages[i].offsetWidth,
+        });
+        const img = canvas.toDataURL("image/jpeg", 0.98);
+        if (i > 0) pdf.addPage();
+        pdf.addImage(img, "JPEG", 0, 0, PW, PH);
+      }
+      pdf.save(`${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`);
+      toast.success("PDF downloaded", { id: "pdf" });
+    } catch (e) {
+      console.error(e);
+      toast.error("PDF export failed", { id: "pdf" });
+    }
   };
 
   const downloadDOCX = () => {
