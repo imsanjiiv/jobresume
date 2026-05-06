@@ -175,6 +175,14 @@ export const DEFAULT_RESUME: ResumeData = {
       description:
         "Built a cross-platform design system adopted by 60+ engineers.",
     },
+     {
+      id: "p1",
+      name: "Design System Toolkit",
+      techStack: "Figma, React, TypeScript, Storybook",
+      link: "github.com/alexm/design-toolkit",
+      description:
+        "Built a cross-platform design system adopted by 60+ engineers.",
+    },
   ],
   skills: {
     technical: [
@@ -197,6 +205,10 @@ export const DEFAULT_RESUME: ResumeData = {
   },
   certifications: [
     { id: "c1", name: "AWS Certification", issuer: "Simplilearn", date: "2025-08" },
+    { id: "c1", name: "Networking Basics Certification", issuer: "CISCO", date: "2026-02" },
+    { id: "c1", name: "CCNA Certification", issuer: "Simplilearn", date: "2026-04" },
+    { id: "c1", name: "Azure Cloud Certification", issuer: "Simplilearn", date: "2025-06" },
+
   ],
 };
 
