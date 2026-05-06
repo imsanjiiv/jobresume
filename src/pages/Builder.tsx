@@ -174,11 +174,11 @@ export default function Builder() {
         </div>
       </header>
 
-      <div className="container py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="container py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 px-3 sm:px-6">
         {/* Left: form */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
           {/* Step progress */}
-          <div className="rounded-2xl border bg-card p-4 shadow-sm">
+          <div className="rounded-2xl border bg-card p-3 sm:p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-medium text-muted-foreground">Step {step + 1} of {STEPS.length}</p>
               <p className="text-xs font-medium text-muted-foreground">{Math.round(progress)}%</p>
@@ -195,7 +195,7 @@ export default function Builder() {
                   <button
                     key={s.id}
                     onClick={() => setStep(i)}
-                    className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
+                    className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth min-h-[44px] ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
                   >
                     <Icon className="w-4 h-4" />
                     <span className="text-[10px] font-medium hidden sm:inline">{s.label}</span>
@@ -205,18 +205,24 @@ export default function Builder() {
             </div>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm min-h-[400px]">
-            <h2 className="font-display text-xl font-bold mb-4">{STEPS[step].label}</h2>
+          <div className="rounded-2xl border bg-card p-4 sm:p-5 shadow-sm min-h-[400px]">
+            <h2 className="font-display text-lg sm:text-xl font-bold mb-4">{STEPS[step].label}</h2>
             {renderStep()}
           </div>
 
-          <div className="flex justify-between">
-            <Button variant="outline" onClick={prev} disabled={step === 0}><ArrowLeft className="w-4 h-4" /> Back</Button>
+          <div className="flex justify-between gap-2">
+            <Button variant="outline" onClick={prev} disabled={step === 0} className="flex-1 sm:flex-none"><ArrowLeft className="w-4 h-4" /> Back</Button>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} className="gradient-hero text-primary-foreground">Next <ArrowRight className="w-4 h-4" /></Button>
+              <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 sm:flex-none">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
-              <Button onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> Download PDF</Button>
+              <Button onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow flex-1 sm:flex-none"><Download className="w-4 h-4" /> Download PDF</Button>
             )}
+          </div>
+
+          {/* Mobile inline preview */}
+          <div className="lg:hidden rounded-2xl border bg-card p-3 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Live Preview</p>
+            <ResumePaper data={data} settings={settings} />
           </div>
 
           {/* Customize / Score tabs (mobile) */}
