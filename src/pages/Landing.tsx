@@ -217,7 +217,7 @@ export default function Landing() {
       <div className="flex items-center gap-4 text-center md:text-left">
 
         <img
-          src="https://aeddf3cd-2d56-459b-af88-59f5dea58e9d.lovableproject.com/app-icon.png"
+          src="https://jobresume.lovable.app/app-icon.png"
           alt="Job Resume Logo"
           className="w-14 h-14 rounded-2xl shadow-md hover:scale-105 transition-transform duration-300"
         />
