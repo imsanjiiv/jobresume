@@ -4,7 +4,7 @@
   "description": "Live resume builder with realtime preview, PDF export, and Supabase integration.",
   "private": false,
   "type": "module",
-  "homepage": "https://jobresume.lovable.app/",
+  "homepage": "https://isanjiiv.github.io/jobresume/",
   "repository": {
     "type": "git",
     "url": "https://github.com/isanjiiv/jobresume.git"
@@ -24,7 +24,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "predeploy": "npm run build",
+    "deploy": "npx gh-pages -d dist"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -103,6 +105,7 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
     "vite": "^5.4.19",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "gh-pages": "^5.0.0"
   }
 }

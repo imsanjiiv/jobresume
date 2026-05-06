@@ -19,7 +19,7 @@ const App = () => {
         <Toaster />
         <Sonner />
 
-        <BrowserRouter>
+        <BrowserRouter basename="/jobresume">
 
           <ScrollToTop />
 
