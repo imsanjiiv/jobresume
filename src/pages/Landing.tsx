@@ -208,12 +208,66 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="border-t py-8">
-        <div className="container flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} Job Resume | Built for job-seekers.</p>
-          <p>Made By <a href="https://isanjiiv.github.io/" target="_blank" className="font-bold">Sanjeev Kumar</a></p>
-        </div>
-      </footer>
+      <footer className="border-t bg-gradient-to-b from-background to-secondary/30 py-10 mt-16">
+  <div className="container px-4 md:px-6">
+    
+    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+      
+      {/* Left Side */}
+      <div className="text-center md:text-left">
+        <h3 className="text-2xl font-bold text-foreground tracking-tight">
+          Job Resume
+        </h3>
+
+        <p className="text-sm text-muted-foreground mt-2 max-w-md">
+          Create professional ATS-friendly resumes in minutes with modern
+          templates, AI-powered suggestions, and instant export support.
+        </p>
+      </div>
+
+      {/* Right Side */}
+      <div className="flex flex-col items-center md:items-end gap-2">
+        
+        <a
+          href="https://isanjiiv.github.io/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-base font-semibold text-primary hover:text-primary/80 transition-all duration-300 hover:scale-105"
+        >
+          Made By Sanjeev Kumar
+        </a>
+
+        <p className="text-sm text-muted-foreground text-center md:text-right">
+          © {new Date().getFullYear()} Job Resume. All rights reserved.
+        </p>
+
+      </div>
+    </div>
+
+    {/* Bottom Divider */}
+    <div className="mt-8 pt-6 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+      
+      <p>
+        Built for job-seekers with modern responsive design.
+      </p>
+
+      <div className="flex items-center gap-4">
+        <span className="hover:text-primary transition-colors cursor-pointer">
+          Fast
+        </span>
+
+        <span className="hover:text-primary transition-colors cursor-pointer">
+          ATS Friendly
+        </span>
+
+        <span className="hover:text-primary transition-colors cursor-pointer">
+          Mobile Ready
+        </span>
+      </div>
+
+    </div>
+  </div>
+</footer>
     </div>
   );
 }
