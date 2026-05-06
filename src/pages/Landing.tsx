@@ -302,13 +302,15 @@ export default function Landing() {
 
       {/* Left Side - Job Resume */}
       <a
-        href="/"
+        href="https://jobresume.lovable.app/"
+        target="_blank"
+        rel="noopener noreferrer"
         className="flex items-center gap-4 text-center md:text-left transition-all duration-300 hover:opacity-90"
       >
         <img
-          src="https://aeddf3cd-2d56-459b-af88-59f5dea58e9d.lovableproject.com/app-icon.png"
+          src="https://jobresume.lovable.app/app-icon.png"
           alt="Job Resume Logo"
-          className="w-14 h-14 object-contain hover:scale-105 transition-transform duration-300"
+          className="w-16 h-16 object-contain bg-transparent shadow-none border-0 outline-none ring-0"
         />
 
         <div>
@@ -333,7 +335,7 @@ export default function Landing() {
         <img
           src="https://isanjiiv.github.io/assets/images/favicon.png"
           alt="Sanjeev Kumar Logo"
-          className="w-12 h-12 object-contain hover:scale-105 transition-transform duration-300"
+          className="w-14 h-14 object-contain bg-transparent shadow-none border-0 outline-none ring-0"
         />
 
         <div className="text-center md:text-right">
@@ -373,6 +375,7 @@ export default function Landing() {
     </div>
 
   </div>
+</footer>
 </footer>
     </div>
   );
