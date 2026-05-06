@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
 import { ResumePreview } from "@/components/resume/ResumePreview";
@@ -6,6 +7,34 @@ import {
   Sparkles, Download, Palette, Shield, Zap, FileText,
   CheckCircle2, ArrowRight, Star, Wand2, Gauge
 } from "lucide-react";
+
+const PAGE_W = 794;
+const PAGE_H = 1123;
+
+function ScaledPreview() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setScale(el.clientWidth / PAGE_W);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className="relative rounded-2xl shadow-elegant overflow-hidden border bg-white max-w-md mx-auto animate-float w-full"
+      style={{ height: PAGE_H * scale }}
+    >
+      <div style={{ width: PAGE_W, height: PAGE_H, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+        <ResumePreview data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
+      </div>
+    </div>
+  );
+}
 
 const FEATURES = [
   { icon: Sparkles, title: "AI-Powered Writing", desc: "Generate summaries, bullet points, and skill suggestions tailored to your job title." },
