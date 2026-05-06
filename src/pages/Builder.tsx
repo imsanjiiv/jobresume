@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useResumeStore, downloadJSON } from "@/store/resumeStore";
 import { ResumePaper } from "@/components/resume/ResumePaper";
 import { PersonalStep } from "@/components/resume/steps/PersonalStep";
@@ -34,9 +34,26 @@ export default function Builder() {
   const [step, setStep] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const updateData = (updater: (d: ResumeData) => ResumeData) => setData(updater(data));
   const updateSettings = (updater: (s: ResumeSettings) => ResumeSettings) => setSettings(updater(settings));
+
+  // Apply ?template=ID from URL once on mount so template choice from Landing carries over
+  useEffect(() => {
+    const t = searchParams.get("template");
+    if (t && t !== settings.template) {
+      const valid = ["modern","professional","creative","minimal","executive","elegant","tech","compact","twoColumn","classic"];
+      if (valid.includes(t)) {
+        setSettings({ ...settings, template: t as ResumeSettings["template"] });
+      }
+    }
+    if (t) {
+      searchParams.delete("template");
+      setSearchParams(searchParams, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));

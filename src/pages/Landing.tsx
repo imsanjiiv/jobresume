@@ -109,7 +109,7 @@ export default function Landing() {
             {TEMPLATES.map((t) => (
               <Link
                 key={t.id}
-                to="/builder"
+                to={`/builder?template=${t.id}`}
                 className="group rounded-xl border bg-card overflow-hidden hover:shadow-elegant transition-smooth hover:-translate-y-1"
               >
                 <div className="aspect-[8.5/11] overflow-hidden bg-muted">
