@@ -146,25 +146,25 @@ export default function Builder() {
     <div className="min-h-screen bg-background">
       {/* Top bar */}
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b no-print">
-        <div className="container flex items-center justify-between h-14 gap-3">
-          <Link to="/" className="flex items-center gap-2 font-display font-bold">
+        <div className="container flex items-center justify-between h-14 gap-2 px-3 sm:px-6">
+          <Link to="/" className="flex items-center gap-2 font-display font-bold shrink-0">
             <img src="/app-icon.png" alt="Job Resume logo" className="w-7 h-7" />
             <span className="hidden sm:inline">Job Resume</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <input ref={fileRef} type="file" accept="application/json" onChange={handleImport} className="hidden" />
-            <Button size="sm" variant="ghost" onClick={() => fileRef.current?.click()} title="Import JSON"><Upload className="w-4 h-4" /></Button>
-            <Button size="sm" variant="ghost" onClick={() => downloadJSON(data, settings)} title="Backup JSON"><FileJson className="w-4 h-4" /></Button>
-            <Button size="sm" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset"><RotateCcw className="w-4 h-4" /></Button>
-            <Button size="sm" variant="ghost" onClick={() => window.print()} title="Print"><Printer className="w-4 h-4" /></Button>
-            <Button size="sm" variant="outline" onClick={downloadDOCX}><FileType className="w-4 h-4" /> DOCX</Button>
+            <Button size="icon" variant="ghost" onClick={() => fileRef.current?.click()} title="Import JSON" className="hidden sm:inline-flex h-9 w-9"><Upload className="w-4 h-4" /></Button>
+            <Button size="icon" variant="ghost" onClick={() => downloadJSON(data, settings)} title="Backup JSON" className="hidden sm:inline-flex h-9 w-9"><FileJson className="w-4 h-4" /></Button>
+            <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
+            <Button size="icon" variant="ghost" onClick={() => window.print()} title="Print" className="hidden md:inline-flex h-9 w-9"><Printer className="w-4 h-4" /></Button>
+            <Button size="sm" variant="outline" onClick={downloadDOCX} className="hidden sm:inline-flex"><FileType className="w-4 h-4" /> <span className="hidden md:inline">DOCX</span></Button>
             <Button size="sm" onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> PDF</Button>
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
               <SheetTrigger asChild>
-                <Button size="sm" variant="outline" className="lg:hidden"><Eye className="w-4 h-4" /></Button>
+                <Button size="icon" variant="outline" className="lg:hidden h-9 w-9"><Eye className="w-4 h-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto">
+              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-4">
                 <div className="pt-4">
                   <ResumePaper data={data} settings={settings} />
                 </div>
@@ -174,11 +174,11 @@ export default function Builder() {
         </div>
       </header>
 
-      <div className="container py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="container py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 px-3 sm:px-6">
         {/* Left: form */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
           {/* Step progress */}
-          <div className="rounded-2xl border bg-card p-4 shadow-sm">
+          <div className="rounded-2xl border bg-card p-3 sm:p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-medium text-muted-foreground">Step {step + 1} of {STEPS.length}</p>
               <p className="text-xs font-medium text-muted-foreground">{Math.round(progress)}%</p>
@@ -195,7 +195,7 @@ export default function Builder() {
                   <button
                     key={s.id}
                     onClick={() => setStep(i)}
-                    className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
+                    className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth min-h-[44px] ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
                   >
                     <Icon className="w-4 h-4" />
                     <span className="text-[10px] font-medium hidden sm:inline">{s.label}</span>
@@ -205,18 +205,24 @@ export default function Builder() {
             </div>
           </div>
 
-          <div className="rounded-2xl border bg-card p-5 shadow-sm min-h-[400px]">
-            <h2 className="font-display text-xl font-bold mb-4">{STEPS[step].label}</h2>
+          <div className="rounded-2xl border bg-card p-4 sm:p-5 shadow-sm min-h-[400px]">
+            <h2 className="font-display text-lg sm:text-xl font-bold mb-4">{STEPS[step].label}</h2>
             {renderStep()}
           </div>
 
-          <div className="flex justify-between">
-            <Button variant="outline" onClick={prev} disabled={step === 0}><ArrowLeft className="w-4 h-4" /> Back</Button>
+          <div className="flex justify-between gap-2">
+            <Button variant="outline" onClick={prev} disabled={step === 0} className="flex-1 sm:flex-none"><ArrowLeft className="w-4 h-4" /> Back</Button>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} className="gradient-hero text-primary-foreground">Next <ArrowRight className="w-4 h-4" /></Button>
+              <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 sm:flex-none">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
-              <Button onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> Download PDF</Button>
+              <Button onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow flex-1 sm:flex-none"><Download className="w-4 h-4" /> Download PDF</Button>
             )}
+          </div>
+
+          {/* Mobile inline preview */}
+          <div className="lg:hidden rounded-2xl border bg-card p-3 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Live Preview</p>
+            <ResumePaper data={data} settings={settings} />
           </div>
 
           {/* Customize / Score tabs (mobile) */}
