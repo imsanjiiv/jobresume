@@ -1,8 +1,22 @@
 {
-  "name": "vite_react_shadcn_ts",
-  "private": true,
-  "version": "0.0.0",
+  "name": "jobresume",
+  "version": "1.0.0",
+  "description": "Live resume builder with realtime preview, PDF export, and Supabase integration.",
+  "private": false,
   "type": "module",
+  "homepage": "https://jobresume.lovable.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/isanjiiv/jobresume.git"
+  },
+  "bugs": {
+    "url": "https://github.com/isanjiiv/jobresume/issues"
+  },
+  "author": "Sanjeev Kumar <sanjeev753304@gmail.com>",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
