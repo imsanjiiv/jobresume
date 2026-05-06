@@ -69,18 +69,21 @@ export default function Landing() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-glow pointer-events-none" />
-        <div className="container relative py-20 md:py-28 grid lg:grid-cols-2 gap-12 items-center">
+        <div className="container relative py-20 md:py-28 grid lg:grid-cols-2 gap-12 items-center overflow-hidden px-4">
           <div className="space-y-6 animate-fade-in">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
               <Sparkles className="w-3.5 h-3.5" /> AI-powered · No login required
             </span>
-            <h1 className="font-display text-4xl md:text-6xl font-extrabold leading-[1.05] tracking-tight">
-              Build a job winning <span className="text-gradient">resume in minutes.</span>
-            </h1>
+            <h1 className="font-display text-3xl sm:text-4xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
+  Build a job winning{" "}
+  <span className="text-gradient break-words">
+    resume in minutes.
+  </span>
+</h1>
             <p className="text-lg text-muted-foreground max-w-xl">
               Beautiful templates. Smart AI suggestions. Real-time ATS scoring. Free, private, and instant your resume, perfected.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full">
               <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow">
                 <Link to="/builder">Start Building Free <ArrowRight className="w-4 h-4" /></Link>
               </Button>
