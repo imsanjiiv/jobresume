@@ -4,7 +4,7 @@
   "description": "Live resume builder with realtime preview, PDF export, and Supabase integration.",
   "private": false,
   "type": "module",
-  "homepage": "https://isanjiiv.github.io/jobresume/",
+  "homepage": ".",
   "repository": {
     "type": "git",
     "url": "https://github.com/isanjiiv/jobresume.git"
