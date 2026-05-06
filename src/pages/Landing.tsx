@@ -68,7 +68,17 @@ export default function Landing() {
           <div className="relative animate-scale-in">
             <div className="absolute -inset-6 gradient-hero opacity-20 blur-3xl rounded-full" />
             <div className="relative rounded-2xl shadow-elegant overflow-hidden border bg-white aspect-[8.5/11] max-w-md mx-auto animate-float">
-              <ResumePreview data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
+              <div
+                className="origin-top-left"
+                style={{
+                  width: 794,
+                  height: 1123,
+                  transform: "scale(var(--hero-scale, 0.55))",
+                  transformOrigin: "top left",
+                }}
+              >
+                <ResumePreview data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
+              </div>
             </div>
           </div>
         </div>
