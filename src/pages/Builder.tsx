@@ -146,25 +146,25 @@ export default function Builder() {
     <div className="min-h-screen bg-background">
       {/* Top bar */}
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b no-print">
-        <div className="container flex items-center justify-between h-14 gap-3">
-          <Link to="/" className="flex items-center gap-2 font-display font-bold">
+        <div className="container flex items-center justify-between h-14 gap-2 px-3 sm:px-6">
+          <Link to="/" className="flex items-center gap-2 font-display font-bold shrink-0">
             <img src="/app-icon.png" alt="Job Resume logo" className="w-7 h-7" />
             <span className="hidden sm:inline">Job Resume</span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <input ref={fileRef} type="file" accept="application/json" onChange={handleImport} className="hidden" />
-            <Button size="sm" variant="ghost" onClick={() => fileRef.current?.click()} title="Import JSON"><Upload className="w-4 h-4" /></Button>
-            <Button size="sm" variant="ghost" onClick={() => downloadJSON(data, settings)} title="Backup JSON"><FileJson className="w-4 h-4" /></Button>
-            <Button size="sm" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset"><RotateCcw className="w-4 h-4" /></Button>
-            <Button size="sm" variant="ghost" onClick={() => window.print()} title="Print"><Printer className="w-4 h-4" /></Button>
-            <Button size="sm" variant="outline" onClick={downloadDOCX}><FileType className="w-4 h-4" /> DOCX</Button>
+            <Button size="icon" variant="ghost" onClick={() => fileRef.current?.click()} title="Import JSON" className="hidden sm:inline-flex h-9 w-9"><Upload className="w-4 h-4" /></Button>
+            <Button size="icon" variant="ghost" onClick={() => downloadJSON(data, settings)} title="Backup JSON" className="hidden sm:inline-flex h-9 w-9"><FileJson className="w-4 h-4" /></Button>
+            <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
+            <Button size="icon" variant="ghost" onClick={() => window.print()} title="Print" className="hidden md:inline-flex h-9 w-9"><Printer className="w-4 h-4" /></Button>
+            <Button size="sm" variant="outline" onClick={downloadDOCX} className="hidden sm:inline-flex"><FileType className="w-4 h-4" /> <span className="hidden md:inline">DOCX</span></Button>
             <Button size="sm" onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> PDF</Button>
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
               <SheetTrigger asChild>
-                <Button size="sm" variant="outline" className="lg:hidden"><Eye className="w-4 h-4" /></Button>
+                <Button size="icon" variant="outline" className="lg:hidden h-9 w-9"><Eye className="w-4 h-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto">
+              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-4">
                 <div className="pt-4">
                   <ResumePaper data={data} settings={settings} />
                 </div>
