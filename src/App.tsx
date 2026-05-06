@@ -17,16 +17,15 @@ const App = () => (
       <Sonner />
 
       <BrowserRouter>
-        {/* Scroll To Top Button */}
+
         <ScrollToTop />
 
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/builder" element={<Builder />} />
-          
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+
       </BrowserRouter>
 
     </TooltipProvider>
