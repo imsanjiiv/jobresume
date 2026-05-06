@@ -158,7 +158,7 @@ export const DEFAULT_RESUME: ResumeData = {
   education: [
     {
       id: "ed1",
-      degree: "B.A. Human-Computer Interaction",
+      degree: "Computer Science",
       school: "Indira Gandhi Open University",
       location: "Noida,New Delhi",
       startDate: "2014-09",
@@ -199,7 +199,7 @@ export const DEFAULT_RESUME: ResumeData = {
       "RDP",
       "Acronis",
       "Ai App Building"
-      ,
+,
     ],
     soft: ["Communication", "Mentorship", "Cross-functional Collaboration",],
   },
