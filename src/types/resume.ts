@@ -130,7 +130,7 @@ export const DEFAULT_RESUME: ResumeData = {
     languages: "",
   },
   summary:
-    "IT Engineer & System Administrator based in Noida with expertise in Windows Server, Networking, Firewall Security, Cloud (AWS & Azure), WordPress, Web Designing, AI Agents, AI Prompting, and AI Custom App Development.",
+    "Specializing in Windows Server Administration, Networking, Cloud Infrastructure (AWS & Azure), Firewall Security (Fortinet), and Cybersecurity. I design, manage, and secure reliable IT environments that improve performance, reduce downtime, and support business growth. Passionate about solving technical challenges, optimizing systems, and helping teams deploy faster, work smarter, and stay secure in modern digital environments.",
   experience: [
     {
       id: "e1",
@@ -141,28 +141,28 @@ export const DEFAULT_RESUME: ResumeData = {
       endDate: "",
       current: true,
       description:
-        "Led end-to-end redesign of core dashboard.",
+        "Led end-to-end redesign of core dashboard.Managing office IT infrastructure and day-to-day technical operations.Administering Windows Server environments including Active Directory and Group Policy.",
     },
     {
       id: "e2",
-      title: "Desktop Engineer",
+      title: "Desktop Support Engineer",
       company: "Grain Milling Solutions Pvt Ltd",
       location: "Noida, Delhi",
       startDate: "2018-06",
       endDate: "2022-02",
       current: false,
       description:
-        "Designed onboarding flow that reduced drop-off by 27%.",
+        "Designed onboarding flow that reduced drop-off by 27%. Provided technical support for desktops, laptops, printers, and office IT infrastructure.",
      },
   ],
   education: [
     {
       id: "ed1",
       degree: "B.A. Human-Computer Interaction",
-      school: "University of Washington",
-      location: "Seattle, WA",
+      school: "Indira Gandhi Open University",
+      location: "Noida,New Delhi",
       startDate: "2014-09",
-      endDate: "2018-05",
+      endDate: "2022-05",
       description: "Graduated with honors. Capstone on accessible mobile interfaces.",
     },
   ],
@@ -178,18 +178,25 @@ export const DEFAULT_RESUME: ResumeData = {
   ],
   skills: {
     technical: [
-      "Figma",
-      "Design Systems",
-      "Prototyping",
-      "Interaction Design",
-      "Accessibility",
-      "Data Visualization",
+      "AWS",
+      "Design Systems Networks",
+      "WordPress",
+      "CISCO",
+      "GitHub",
+      "Lovable AI",
       "HTML/CSS",
+      "IT Security",
+      "Fortinet Firewall",
+      "Google Admin",
+      "RDP",
+      "Acronis",
+      "Ai App Building"
+      ,
     ],
-    soft: ["Communication", "Mentorship", "Cross-functional Collaboration"],
+    soft: ["Communication", "Mentorship", "Cross-functional Collaboration",],
   },
   certifications: [
-    { id: "c1", name: "Nielsen Norman UX Certification", issuer: "NN/g", date: "2021-08" },
+    { id: "c1", name: "AWS Certification", issuer: "Simplilearn", date: "2025-08" },
   ],
 };
 
