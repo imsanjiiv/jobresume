@@ -210,62 +210,80 @@ export default function Landing() {
 
       <footer className="border-t bg-gradient-to-b from-background to-secondary/30 py-10 mt-16">
   <div className="container px-4 md:px-6">
-    
-    <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-      
-      {/* Left Side */}
-      <div className="text-center md:text-left">
-        <h3 className="text-2xl font-bold text-foreground tracking-tight">
-          Job Resume
-        </h3>
 
-        <p className="text-sm text-muted-foreground mt-2 max-w-md">
-          Create professional ATS-friendly resumes in minutes with modern
-          templates, AI-powered suggestions, and instant export support.
-        </p>
+    <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+
+      {/* Left Side - Job Resume */}
+      <div className="flex items-center gap-4 text-center md:text-left">
+
+        <img
+          src="https://aeddf3cd-2d56-459b-af88-59f5dea58e9d.lovableproject.com/app-icon.png"
+          alt="Job Resume Logo"
+          className="w-14 h-14 rounded-2xl shadow-md hover:scale-105 transition-transform duration-300"
+        />
+
+        <div>
+          <h3 className="text-2xl font-bold text-foreground tracking-tight">
+            Job Resume
+          </h3>
+
+          <p className="text-sm text-muted-foreground mt-1 max-w-md">
+            Create professional ATS-friendly resumes in minutes with modern
+            templates and AI-powered tools.
+          </p>
+        </div>
       </div>
 
-      {/* Right Side */}
-      <div className="flex flex-col items-center md:items-end gap-2">
-        
-        <a
-          href="https://isanjiiv.github.io/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-base font-semibold text-primary hover:text-primary/80 transition-all duration-300 hover:scale-105"
-        >
-          Made By Sanjeev Kumar
-        </a>
+      {/* Right Side - Sanjeev Kumar */}
+      <div className="flex items-center gap-3">
 
-        <p className="text-sm text-muted-foreground text-center md:text-right">
-          © {new Date().getFullYear()} Job Resume. All rights reserved.
-        </p>
+        <img
+          src="https://isanjiiv.github.io/assets/images/favicon.png"
+          alt="Sanjeev Kumar Logo"
+          className="w-12 h-12 rounded-full shadow-md border border-border hover:scale-105 transition-transform duration-300"
+        />
 
+        <div className="text-center md:text-right">
+          <a
+            href="https://isanjiiv.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-lg font-semibold text-primary hover:text-primary/80 transition-all duration-300"
+          >
+            Sanjeev Kumar
+          </a>
+
+          <p className="text-sm text-muted-foreground">
+            IT Engineer & Developer
+          </p>
+        </div>
       </div>
+
     </div>
 
-    {/* Bottom Divider */}
-    <div className="mt-8 pt-6 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-      
-      <p>
-        Built for job-seekers with modern responsive design.
+    {/* Bottom Section */}
+    <div className="mt-8 pt-6 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+
+      <p className="text-center sm:text-left">
+        © {new Date().getFullYear()} Job Resume. All rights reserved.
       </p>
 
-      <div className="flex items-center gap-4">
-        <span className="hover:text-primary transition-colors cursor-pointer">
-          Fast
-        </span>
-
+      <div className="flex items-center gap-4 flex-wrap justify-center">
         <span className="hover:text-primary transition-colors cursor-pointer">
           ATS Friendly
         </span>
 
         <span className="hover:text-primary transition-colors cursor-pointer">
-          Mobile Ready
+          Mobile Optimized
+        </span>
+
+        <span className="hover:text-primary transition-colors cursor-pointer">
+          Fast & Responsive
         </span>
       </div>
 
     </div>
+
   </div>
 </footer>
     </div>
