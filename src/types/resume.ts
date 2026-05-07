@@ -80,7 +80,14 @@ export type TemplateId =
   | "tech"
   | "compact"
   | "twoColumn"
-  | "classic";
+  | "classic"
+  | "bold"
+  | "monogram"
+  | "sidebar"
+  | "timeline"
+  | "gradient"
+  | "academic"
+  | "infographic";
 
 export type FontKey = "inter" | "jakarta" | "lora" | "merri" | "mont" | "source";
 
@@ -113,6 +120,13 @@ export const TEMPLATES: { id: TemplateId; name: string; category: string }[] = [
   { id: "minimal", name: "Minimal", category: "Minimal" },
   { id: "compact", name: "Compact", category: "Minimal" },
   { id: "classic", name: "Classic", category: "Professional" },
+  { id: "bold", name: "Bold", category: "Modern" },
+  { id: "monogram", name: "Monogram", category: "Creative" },
+  { id: "sidebar", name: "Sidebar", category: "Modern" },
+  { id: "timeline", name: "Timeline", category: "Creative" },
+  { id: "gradient", name: "Gradient", category: "Creative" },
+  { id: "academic", name: "Academic", category: "Professional" },
+  { id: "infographic", name: "Infographic", category: "Creative" },
 ];
 
 export const DEFAULT_RESUME: ResumeData = {
