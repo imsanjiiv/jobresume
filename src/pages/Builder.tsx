@@ -43,7 +43,7 @@ export default function Builder() {
   useEffect(() => {
     const t = searchParams.get("template");
     if (t && t !== settings.template) {
-      const valid = ["modern","professional","creative","minimal","executive","elegant","tech","compact","twoColumn","classic"];
+      const valid = ["modern","professional","creative","minimal","executive","elegant","tech","compact","twoColumn","classic","bold","monogram","sidebar","timeline","gradient","academic","infographic"];
       if (valid.includes(t)) {
         setSettings({ ...settings, template: t as ResumeSettings["template"] });
       }
