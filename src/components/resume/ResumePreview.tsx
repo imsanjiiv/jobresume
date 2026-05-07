@@ -459,6 +459,256 @@ export function ResumePreview({ data, settings }: Props) {
     );
   }
 
+  if (settings.template === "bold") {
+    return (
+      <div className={wrapper}>
+        <header className="mb-6 p-5 rounded" style={{ background: accent }}>
+          <h1 className="text-4xl font-extrabold uppercase tracking-tight text-white">{personal.fullName || "Your Name"}</h1>
+          <p className="text-white/90 font-semibold mt-1">{personal.jobTitle}</p>
+          <div className="mt-2 text-white/90 text-[11px] flex flex-wrap gap-x-3">
+            {[personal.email, personal.phone, personal.location, personal.linkedin].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}
+          </div>
+        </header>
+        {summary && <section className={sp.sec}><SectionTitle>Summary</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock />
+        {experience.length > 0 && <section className={sp.sec}><SectionTitle>Experience</SectionTitle>
+          {experience.map((e) => (
+            <div key={e.id} className="mb-2">
+              <div className="flex justify-between"><p className="font-bold uppercase text-sm">{e.title} · {e.company}</p><p className="text-[11px] text-neutral-500">{dateRange(e.startDate, e.endDate, e.current)}</p></div>
+              <ul className="mt-1 list-disc ml-5 space-y-0.5">{bullets(e.description).map((b, i) => <li key={i}>{b}</li>)}</ul>
+            </div>
+          ))}
+        </section>}
+        <ProjectsBlock />
+        {education.length > 0 && <section className={sp.sec}><SectionTitle>Education</SectionTitle>
+          {education.map((ed) => <p key={ed.id}><strong>{ed.degree}</strong> — {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
+        </section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle>Skills</SectionTitle>
+          <div className="flex flex-wrap gap-1.5">{[...skills.technical, ...skills.soft].map((s) => <span key={s} className="text-[11px] px-2 py-0.5 font-bold text-white" style={{ background: accent }}>{s}</span>)}</div>
+        </section>}
+      </div>
+    );
+  }
+
+  if (settings.template === "monogram") {
+    const initials = (personal.fullName || "Y N").split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+    return (
+      <div className={wrapper}>
+        <header className="mb-6 flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full flex items-center justify-center text-white text-2xl font-bold" style={{ background: accent }}>{initials}</div>
+          <div>
+            <h1 className="text-3xl font-bold">{personal.fullName || "Your Name"}</h1>
+            <p className="text-sm text-neutral-600">{personal.jobTitle}</p>
+            <div className="mt-1"><ContactLine /></div>
+          </div>
+        </header>
+        {summary && <section className={sp.sec}><SectionTitle>Profile</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock />
+        {experience.length > 0 && <section className={sp.sec}><SectionTitle>Experience</SectionTitle>
+          {experience.map((e) => (
+            <div key={e.id} className="mb-2">
+              <div className="flex justify-between"><p className="font-semibold">{e.title} · {e.company}</p><p className="text-[11px] text-neutral-500">{dateRange(e.startDate, e.endDate, e.current)}</p></div>
+              <ul className="mt-1 list-disc ml-5 space-y-0.5">{bullets(e.description).map((b, i) => <li key={i}>{b}</li>)}</ul>
+            </div>
+          ))}
+        </section>}
+        {education.length > 0 && <section className={sp.sec}><SectionTitle>Education</SectionTitle>
+          {education.map((ed) => <p key={ed.id}>{ed.degree} — {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
+        </section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle>Skills</SectionTitle>
+          <p>{[...skills.technical, ...skills.soft].join(" · ")}</p>
+        </section>}
+      </div>
+    );
+  }
+
+  if (settings.template === "sidebar") {
+    return (
+      <div className={wrapper + " p-0"}>
+        <div className="grid grid-cols-[35%_65%] h-full">
+          <aside className="p-6 bg-neutral-100">
+            <h1 className="text-xl font-bold leading-tight">{personal.fullName || "Your Name"}</h1>
+            <p className="text-[11px] mt-1" style={{ color: accent }}>{personal.jobTitle}</p>
+            <div className="mt-4 text-[11px] space-y-0.5">
+              {personal.email && <div>{personal.email}</div>}
+              {personal.phone && <div>{personal.phone}</div>}
+              {personal.location && <div>{personal.location}</div>}
+              {personal.linkedin && <div>{personal.linkedin}</div>}
+            </div>
+            {(skills.technical.length + skills.soft.length) > 0 && (
+              <div className="mt-5">
+                <h3 className="text-[10px] uppercase tracking-widest font-bold mb-1" style={{ color: accent }}>Skills</h3>
+                <ul className="text-[11px] space-y-0.5">{[...skills.technical, ...skills.soft].map(s => <li key={s}>• {s}</li>)}</ul>
+              </div>
+            )}
+            {education.length > 0 && (
+              <div className="mt-5">
+                <h3 className="text-[10px] uppercase tracking-widest font-bold mb-1" style={{ color: accent }}>Education</h3>
+                {education.map(ed => (
+                  <div key={ed.id} className="text-[11px] mb-2">
+                    <p className="font-semibold">{ed.degree}</p>
+                    <p>{ed.school}</p>
+                    <p className="text-neutral-500">{dateRange(ed.startDate, ed.endDate)}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </aside>
+          <main className="p-7">
+            {summary && <section className={sp.sec}><SectionTitle>Summary</SectionTitle><p>{summary}</p></section>}
+            <PersonalDetailsBlock />
+            {experience.length > 0 && <section className={sp.sec}><SectionTitle>Experience</SectionTitle>
+              {experience.map(e => (
+                <div key={e.id} className="mb-2">
+                  <p className="font-semibold">{e.title}</p>
+                  <p className="text-[11px] text-neutral-600">{e.company} · {dateRange(e.startDate, e.endDate, e.current)}</p>
+                  <ul className="mt-1 list-disc ml-4 space-y-0.5">{bullets(e.description).map((b, i) => <li key={i}>{b}</li>)}</ul>
+                </div>
+              ))}
+            </section>}
+            <ProjectsBlock />
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  if (settings.template === "timeline") {
+    return (
+      <div className={wrapper}>
+        <header className="mb-6">
+          <h1 className="text-3xl font-bold">{personal.fullName || "Your Name"}</h1>
+          <p className="text-sm" style={{ color: accent }}>{personal.jobTitle}</p>
+          <div className="mt-2"><ContactLine /></div>
+        </header>
+        {summary && <section className={sp.sec}><SectionTitle>Summary</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock />
+        {experience.length > 0 && <section className={sp.sec}><SectionTitle>Experience</SectionTitle>
+          <div className="relative pl-5 border-l-2" style={{ borderColor: accent }}>
+            {experience.map(e => (
+              <div key={e.id} className="mb-3 relative">
+                <span className="absolute -left-[27px] top-1 w-3 h-3 rounded-full" style={{ background: accent }} />
+                <p className="font-semibold">{e.title} · <span className="font-normal text-neutral-600">{e.company}</span></p>
+                <p className="text-[11px] text-neutral-500">{dateRange(e.startDate, e.endDate, e.current)}</p>
+                <ul className="mt-1 list-disc ml-4 space-y-0.5">{bullets(e.description).map((b, i) => <li key={i}>{b}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </section>}
+        {education.length > 0 && <section className={sp.sec}><SectionTitle>Education</SectionTitle>
+          {education.map(ed => <p key={ed.id}>{ed.degree} — {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
+        </section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle>Skills</SectionTitle>
+          <div className="flex flex-wrap gap-1.5">{[...skills.technical, ...skills.soft].map(s => <span key={s} className="text-[11px] px-2 py-0.5 rounded" style={{ background: `${accent}20`, color: accent }}>{s}</span>)}</div>
+        </section>}
+      </div>
+    );
+  }
+
+  if (settings.template === "gradient") {
+    return (
+      <div className={wrapper + " p-0"}>
+        <header className="p-8 text-white" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}80)` }}>
+          <h1 className="text-4xl font-extrabold">{personal.fullName || "Your Name"}</h1>
+          <p className="opacity-90 mt-1">{personal.jobTitle}</p>
+          <div className="text-[11px] mt-3 opacity-90 flex flex-wrap gap-x-3">{[personal.email, personal.phone, personal.location, personal.linkedin].filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</div>
+        </header>
+        <div className="p-8">
+          {summary && <section className={sp.sec}><SectionTitle>About</SectionTitle><p>{summary}</p></section>}
+          <PersonalDetailsBlock />
+          {experience.length > 0 && <section className={sp.sec}><SectionTitle>Experience</SectionTitle>
+            {experience.map(e => (
+              <div key={e.id} className="mb-2">
+                <div className="flex justify-between"><p className="font-semibold">{e.title} · {e.company}</p><p className="text-[11px] text-neutral-500">{dateRange(e.startDate, e.endDate, e.current)}</p></div>
+                <ul className="mt-1 list-disc ml-5 space-y-0.5">{bullets(e.description).map((b, i) => <li key={i}>{b}</li>)}</ul>
+              </div>
+            ))}
+          </section>}
+          {education.length > 0 && <section className={sp.sec}><SectionTitle>Education</SectionTitle>
+            {education.map(ed => <p key={ed.id}>{ed.degree} — {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
+          </section>}
+          {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle>Skills</SectionTitle>
+            <div className="flex flex-wrap gap-1.5">{[...skills.technical, ...skills.soft].map(s => <span key={s} className="text-[11px] px-2 py-0.5 rounded-full text-white" style={{ background: accent }}>{s}</span>)}</div>
+          </section>}
+        </div>
+      </div>
+    );
+  }
+
+  if (settings.template === "academic") {
+    return (
+      <div className={wrapper + " font-serif"}>
+        <header className="text-center mb-5 pb-3 border-b border-neutral-400">
+          <h1 className="text-2xl font-bold">{personal.fullName || "Your Name"}</h1>
+          <p className="text-xs italic">{personal.jobTitle}</p>
+          <div className="text-[11px] mt-1 text-neutral-700">{[personal.email, personal.phone, personal.location].filter(Boolean).join(" · ")}</div>
+        </header>
+        {summary && <section className={sp.sec}><SectionTitle variant="classic">Research Interests</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock variant="classic" />
+        {education.length > 0 && <section className={sp.sec}><SectionTitle variant="classic">Education</SectionTitle>
+          {education.map(ed => (
+            <div key={ed.id} className="mb-1.5">
+              <div className="flex justify-between"><p><strong>{ed.degree}</strong>, {ed.school}</p><p className="text-[11px]">{dateRange(ed.startDate, ed.endDate)}</p></div>
+              {ed.description && <p className="text-[11px] italic text-neutral-600">{ed.description}</p>}
+            </div>
+          ))}
+        </section>}
+        {experience.length > 0 && <section className={sp.sec}><SectionTitle variant="classic">Experience</SectionTitle>
+          {experience.map(e => (
+            <div key={e.id} className="mb-2">
+              <div className="flex justify-between"><p><strong>{e.title}</strong>, {e.company}</p><p className="text-[11px]">{dateRange(e.startDate, e.endDate, e.current)}</p></div>
+              <ul className="mt-1 list-disc ml-5 space-y-0.5">{bullets(e.description).map((b, i) => <li key={i}>{b}</li>)}</ul>
+            </div>
+          ))}
+        </section>}
+        {certifications.length > 0 && <section className={sp.sec}><SectionTitle variant="classic">Certifications</SectionTitle>
+          {certifications.map(c => <p key={c.id} className="text-[11px]"><strong>{c.name}</strong> — {c.issuer} ({formatDate(c.date)})</p>)}
+        </section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="classic">Skills</SectionTitle><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
+      </div>
+    );
+  }
+
+  if (settings.template === "infographic") {
+    return (
+      <div className={wrapper}>
+        <header className="mb-5 pb-3 border-b-4" style={{ borderColor: accent }}>
+          <h1 className="text-3xl font-extrabold" style={{ color: accent }}>{personal.fullName || "Your Name"}</h1>
+          <p className="text-sm font-semibold">{personal.jobTitle}</p>
+          <div className="mt-2"><ContactLine /></div>
+        </header>
+        {summary && <section className={sp.sec}><SectionTitle>Summary</SectionTitle><p>{summary}</p></section>}
+        <PersonalDetailsBlock />
+        {(skills.technical.length + skills.soft.length) > 0 && (
+          <section className={sp.sec}>
+            <SectionTitle>Skills</SectionTitle>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+              {[...skills.technical, ...skills.soft].map((s, i) => (
+                <div key={s} className="text-[11px]">
+                  <div className="flex justify-between mb-0.5"><span>{s}</span></div>
+                  <div className="h-1.5 rounded-full bg-neutral-200">
+                    <div className="h-full rounded-full" style={{ background: accent, width: `${70 + ((i * 7) % 30)}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+        {experience.length > 0 && <section className={sp.sec}><SectionTitle>Experience</SectionTitle>
+          {experience.map(e => (
+            <div key={e.id} className="mb-2">
+              <div className="flex justify-between"><p className="font-semibold">{e.title} · {e.company}</p><p className="text-[11px] text-neutral-500">{dateRange(e.startDate, e.endDate, e.current)}</p></div>
+              <ul className="mt-1 list-disc ml-5 space-y-0.5">{bullets(e.description).map((b, i) => <li key={i}>{b}</li>)}</ul>
+            </div>
+          ))}
+        </section>}
+        {education.length > 0 && <section><SectionTitle>Education</SectionTitle>
+          {education.map(ed => <p key={ed.id}>{ed.degree} — {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
+        </section>}
+      </div>
+    );
+  }
+
   // professional (default fallback)
   return (
     <div className={wrapper}>
