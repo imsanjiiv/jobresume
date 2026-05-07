@@ -266,7 +266,7 @@ export default function Builder() {
       </div>
 
       {/* Hidden export node — full-size A4 for PDF generation */}
-      <div className="fixed -left-[9999px] top-0 no-print" aria-hidden>
+      <div className="resume-export-wrapper fixed -left-[9999px] top-0" aria-hidden>
         <div id="resume-export">
           <ResumePaper data={data} settings={settings} exportMode />
         </div>
