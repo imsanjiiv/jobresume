@@ -216,7 +216,7 @@ export default function Landing() {
               href="https://jobresume.lovable.app/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-4 text-center md:text-left transition-all duration-300 hover:opacity-90"
+              className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left transition-all duration-300 hover:opacity-90"
             >
               <img
                 src="/app-icon.png"
@@ -239,14 +239,14 @@ export default function Landing() {
               href="https://isanjiiv.github.io/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 transition-all duration-300 hover:opacity-90"
+              className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-right transition-all duration-300 hover:opacity-90"
             >
               <img
                 src="https://isanjiiv.github.io/assets/images/favicon.png"
                 alt="Sanjeev Kumar Logo"
                 className="w-14 h-14 object-contain rounded-full"
               />
-              <div className="text-center md:text-right">
+              <div>
                 <h4 className="text-lg font-semibold text-primary hover:text-primary/80 transition-all duration-300">
                   Sanjeev Kumar
                 </h4>
