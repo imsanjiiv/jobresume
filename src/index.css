@@ -189,6 +189,7 @@ body,
   html, body { background: #fff !important; }
   body * { visibility: hidden !important; }
   .no-print { display: none !important; }
+  .resume-export-wrapper { position: static !important; left: auto !important; top: auto !important; }
   #resume-export, #resume-export * { visibility: visible !important; }
   #resume-export {
     position: absolute !important;
