@@ -185,19 +185,25 @@ body,
 
 /* Print styles for resume export */
 @media print {
-  body * {
-    visibility: hidden;
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  .no-print { display: none !important; }
+  .resume-export-wrapper { position: static !important; left: auto !important; top: auto !important; }
+  #resume-export, #resume-export * { visibility: visible !important; }
+  #resume-export {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
   }
-  .resume-print, .resume-print * {
-    visibility: visible;
+  #resume-export .resume-page {
+    page-break-after: always;
+    break-after: page;
+    box-shadow: none !important;
   }
-  .resume-print {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-  }
-  .no-print {
-    display: none !important;
+  #resume-export .resume-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
   }
 }
