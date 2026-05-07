@@ -133,7 +133,7 @@ export default function Landing() {
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="font-display text-3xl md:text-4xl font-bold">Pick your perfect template</h2>
-            <p className="text-muted-foreground mt-3">10 professionally designed templates. Switch anytime, customize colors and fonts.</p>
+            <p className="text-muted-foreground mt-3">10+ professionally designed templates. Switch anytime, customize colors and fonts.</p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {TEMPLATES.map((t) => (
