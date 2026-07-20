@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ResumeData, ResumeSettings } from "@/types/resume";
-import { ResumePreview } from "./ResumePreview";
+import { ResumePreview, TEMPLATE_META } from "./ResumePreview";
 
 interface Props {
   data: ResumeData;
@@ -12,23 +12,25 @@ interface Props {
 // A4 @ 96dpi
 export const A4_WIDTH = 794;
 export const A4_HEIGHT = 1123;
-const PAGE_PADDING = 40; // px (matches p-10 in templates)
 
 /**
- * Single-source-of-truth pagination:
- *  1. Renders <ResumePreview/> off-screen at A4 width.
- *  2. Splits its top-level children (header + sections) into A4-height pages,
- *     keeping each section intact so nothing is cut mid-line.
- *  3. Re-renders the same children into visible .resume-page frames.
+ * Pagination model:
+ *  - "flow" templates: measure top-level section children and pack them into A4
+ *    frames without splitting a section mid-way.
+ *  - "fixed" templates (2-column / full-bleed): render as a single A4 frame; if
+ *    content overflows we allow additional pages by rendering the same template
+ *    with subsequent groups of children hidden (see flow logic), but most fixed
+ *    templates are designed to fit one page.
  *
- * Used identically for the on-screen preview and the PDF export node, so the
- * PDF is a pixel-perfect copy of what the user sees.
+ * The visible preview and the export node use the same paginated .resume-page
+ * frames, so PDF is a pixel-perfect copy of what the user sees.
  */
 export function ResumePaper({ data, settings, exportMode = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sourceRef = useRef<HTMLDivElement>(null);
   const [pageGroups, setPageGroups] = useState<number[][]>([[0]]);
   const [scale, setScale] = useState(1);
+  const layout = TEMPLATE_META[settings.template] ?? "flow";
 
   // Measure children of the rendered preview and group them into A4 pages.
   useLayoutEffect(() => {
@@ -36,22 +38,45 @@ export function ResumePaper({ data, settings, exportMode = false }: Props) {
     if (!root) return;
 
     const measureAndGroup = () => {
-      // ResumePreview renders a single root <div>. Its direct children are the sections.
       const previewRoot = root.firstElementChild as HTMLElement | null;
       if (!previewRoot) return;
+
+      // Fixed layouts: single page (they own their own inner scroll / fit).
+      if (layout === "fixed") {
+        setPageGroups([[-1]]); // sentinel = render whole preview
+        return;
+      }
+
       const children = Array.from(previewRoot.children) as HTMLElement[];
       if (children.length === 0) {
         setPageGroups([[]]);
         return;
       }
-      const limit = A4_HEIGHT - PAGE_PADDING * 2; // usable content height
+
+      // Templates own their own padding (p-10 / p-8). Use full A4 height minus
+      // a small safety gutter to avoid sub-pixel rounding cutting the last row.
+      const SAFETY = 4;
+      const limit = A4_HEIGHT - SAFETY;
       const groups: number[][] = [[]];
       let used = 0;
+      // Account for wrapper padding-top consumed on the first page only.
+      const wrapperStyle = getComputedStyle(previewRoot);
+      const padTop = parseFloat(wrapperStyle.paddingTop || "0");
+      const padBottom = parseFloat(wrapperStyle.paddingBottom || "0");
+      used = padTop;
+
       children.forEach((el, idx) => {
-        const h = el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom || "0");
-        if (used + h > limit && groups[groups.length - 1].length > 0) {
+        const cs = getComputedStyle(el);
+        const h =
+          el.offsetHeight +
+          parseFloat(cs.marginTop || "0") +
+          parseFloat(cs.marginBottom || "0");
+        if (
+          used + h + padBottom > limit &&
+          groups[groups.length - 1].length > 0
+        ) {
           groups.push([idx]);
-          used = h;
+          used = padTop + h; // continuation page keeps padding
         } else {
           groups[groups.length - 1].push(idx);
           used += h;
@@ -64,7 +89,7 @@ export function ResumePaper({ data, settings, exportMode = false }: Props) {
     const ro = new ResizeObserver(measureAndGroup);
     ro.observe(root);
     return () => ro.disconnect();
-  }, [data, settings]);
+  }, [data, settings, layout]);
 
   // Fit-to-container scaling for on-screen preview
   useEffect(() => {
@@ -99,16 +124,13 @@ export function ResumePaper({ data, settings, exportMode = false }: Props) {
     </div>
   );
 
-  // For each page, render the full preview but mask all children NOT in this page's group
-  // via a CSS rule that hides siblings by index. We do this by rendering the preview
-  // and post-applying display:none on non-included children through a key-based wrapper.
-  const pages = useMemo(() => pageGroups, [pageGroups]);
-
   const Page = ({ indices, pageIdx }: { indices: number[]; pageIdx: number }) => {
     const pageRef = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
       const root = pageRef.current?.firstElementChild as HTMLElement | null;
       if (!root) return;
+      // Sentinel [-1] = render everything (fixed layout).
+      if (indices.length === 1 && indices[0] === -1) return;
       const kids = Array.from(root.children) as HTMLElement[];
       const set = new Set(indices);
       kids.forEach((k, i) => {
@@ -122,6 +144,8 @@ export function ResumePaper({ data, settings, exportMode = false }: Props) {
     );
   };
 
+  const pages = useMemo(() => pageGroups, [pageGroups]);
+
   if (exportMode) {
     return (
       <>
@@ -130,7 +154,12 @@ export function ResumePaper({ data, settings, exportMode = false }: Props) {
             <div
               key={i}
               className="resume-page bg-white"
-              style={{ width: A4_WIDTH, height: A4_HEIGHT, overflow: "hidden" }}
+              style={{
+                width: A4_WIDTH,
+                height: A4_HEIGHT,
+                overflow: "hidden",
+                position: "relative",
+              }}
             >
               <Page indices={indices} pageIdx={i} />
             </div>
