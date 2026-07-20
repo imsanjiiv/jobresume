@@ -80,20 +80,28 @@ export default function Builder() {
     if (!root || !wrapper) return;
     toast.loading("Generating PDF…", { id: "pdf" });
     window.scrollTo(0, 0);
-    // Move export node on-screen (invisible) so webfonts/layout are identical to preview
+    // Move export node on-screen (invisible) so webfonts/layout are identical to preview.
+    // Critical: html-to-image serialises the DOM into an SVG <foreignObject> which the
+    // browser itself paints, so it needs the node to be part of a real layout.
     const prev = wrapper.getAttribute("style") || "";
     wrapper.setAttribute(
       "style",
       "position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1;"
     );
     try {
-      const [{ jsPDF }, html2canvasMod] = await Promise.all([
+      const [{ jsPDF }, htmlToImage] = await Promise.all([
         import("jspdf"),
-        import("html2canvas"),
+        import("html-to-image"),
       ]);
-      const html2canvas = html2canvasMod.default;
-      // Wait a frame so layout settles at the new position
+      // Wait for webfonts (Inter / Plus Jakarta Sans / etc.) so the exact family +
+      // weight used in the preview is what gets rasterised — no fallback substitution.
+      if (document.fonts && (document.fonts as unknown as { ready?: Promise<unknown> }).ready) {
+        await (document.fonts as unknown as { ready: Promise<unknown> }).ready;
+      }
+      // Two rAFs so layout settles at the new position before capture.
       await new Promise((r) => requestAnimationFrame(() => r(null)));
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+
       const pages = Array.from(root.querySelectorAll<HTMLElement>(".resume-page"));
       if (pages.length === 0) {
         toast.error("Nothing to export", { id: "pdf" });
@@ -105,20 +113,25 @@ export default function Builder() {
       const A4_W_PX = 794;
       const A4_H_PX = 1123;
       for (let i = 0; i < pages.length; i++) {
-        const canvas = await html2canvas(pages[i], {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-          logging: false,
+        // html-to-image renders through the browser's own layout engine via
+        // <foreignObject>, so flex centering, line-height, letter-spacing, and font
+        // metrics on section headings match the preview exactly.
+        const dataUrl = await htmlToImage.toPng(pages[i], {
+          pixelRatio: 2,
           width: A4_W_PX,
           height: A4_H_PX,
-          windowWidth: A4_W_PX,
-          windowHeight: A4_H_PX,
+          canvasWidth: A4_W_PX * 2,
+          canvasHeight: A4_H_PX * 2,
+          backgroundColor: "#ffffff",
+          cacheBust: true,
+          skipFonts: false,
+          style: {
+            transform: "none",
+            margin: "0",
+          },
         });
-        const img = canvas.toDataURL("image/jpeg", 0.98);
         if (i > 0) pdf.addPage();
-        // Force image to fill the exact A4 page — the canvas is already A4-proportioned
-        pdf.addImage(img, "JPEG", 0, 0, PW, PH, undefined, "FAST");
+        pdf.addImage(dataUrl, "PNG", 0, 0, PW, PH, undefined, "FAST");
       }
       pdf.save(`${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`);
       toast.success("PDF downloaded", { id: "pdf" });
@@ -129,6 +142,7 @@ export default function Builder() {
       wrapper.setAttribute("style", prev);
     }
   };
+
 
 
   const downloadDOCX = () => {
