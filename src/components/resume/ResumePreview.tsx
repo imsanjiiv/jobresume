@@ -251,7 +251,7 @@ export function ResumePreview({ data, settings }: Props) {
             <h1 className="text-2xl font-bold leading-tight">{personal.fullName || "Your Name"}</h1>
             <p className="text-xs mt-1 opacity-90">{personal.jobTitle}</p>
             <div className="mt-5">
-              <h3 className="text-[10px] uppercase tracking-widest opacity-80 mb-1">Contact</h3>
+              <h3 className="flex items-center leading-none py-1 mb-1 text-[10px] uppercase tracking-widest opacity-80">Contact</h3>
               <div className="text-[11px] space-y-0.5 opacity-95">
                 {personal.email && <div>{personal.email}</div>}
                 {personal.phone && <div>{personal.phone}</div>}
@@ -262,13 +262,13 @@ export function ResumePreview({ data, settings }: Props) {
             </div>
             {(skills.technical.length + skills.soft.length) > 0 && (
               <div className="mt-5">
-                <h3 className="text-[10px] uppercase tracking-widest opacity-80 mb-1">Skills</h3>
+                <h3 className="flex items-center leading-none py-1 mb-1 text-[10px] uppercase tracking-widest opacity-80">Skills</h3>
                 <ul className="text-[11px] space-y-0.5">{[...skills.technical, ...skills.soft].map((s: string) => <li key={s}>• {s}</li>)}</ul>
               </div>
             )}
             {education.length > 0 && (
               <div className="mt-5">
-                <h3 className="text-[10px] uppercase tracking-widest opacity-80 mb-1">Education</h3>
+                <h3 className="flex items-center leading-none py-1 mb-1 text-[10px] uppercase tracking-widest opacity-80">Education</h3>
                 {education.map((ed) => (
                   <div key={ed.id} className="mb-2 text-[11px]">
                     <p className="font-semibold">{ed.degree}</p>
@@ -586,13 +586,13 @@ export function ResumePreview({ data, settings }: Props) {
             </div>
             {(skills.technical.length + skills.soft.length) > 0 && (
               <div className="mt-5">
-                <h3 className="text-[10px] uppercase tracking-widest font-bold mb-1" style={{ color: accent }}>Skills</h3>
+                <h3 className="flex items-center leading-none py-1 mb-1 text-[10px] uppercase tracking-widest font-bold" style={{ color: accent }}>Skills</h3>
                 <ul className="text-[11px] space-y-0.5">{[...skills.technical, ...skills.soft].map(s => <li key={s}>• {s}</li>)}</ul>
               </div>
             )}
             {education.length > 0 && (
               <div className="mt-5">
-                <h3 className="text-[10px] uppercase tracking-widest font-bold mb-1" style={{ color: accent }}>Education</h3>
+                <h3 className="flex items-center leading-none py-1 mb-1 text-[10px] uppercase tracking-widest font-bold" style={{ color: accent }}>Education</h3>
                 {education.map(ed => (
                   <div key={ed.id} className="text-[11px] mb-2">
                     <p className="font-semibold">{ed.degree}</p>
