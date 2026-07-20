@@ -436,9 +436,9 @@ export function ResumePreview({ data, settings }: Props) {
           <p className="italic text-neutral-600 mt-1">{personal.jobTitle}</p>
           <div className="mt-2"><ContactLine /></div>
         </header>
-        {summary && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Summary</h2><p>{summary}</p></section>}
+        {summary && <section className={sp.sec}><SectionTitle variant="elegant">Summary</SectionTitle><p>{summary}</p></section>}
         <PersonalDetailsBlock />
-        {experience.length > 0 && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Experience</h2>
+        {experience.length > 0 && <section className={sp.sec}><SectionTitle variant="elegant">Experience</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-2">
               <div className="flex justify-between"><p><strong>{e.title}</strong>, {e.company}</p><p className="text-[11px] text-neutral-500">{dateRange(e.startDate, e.endDate, e.current)}</p></div>
@@ -446,10 +446,10 @@ export function ResumePreview({ data, settings }: Props) {
             </div>
           ))}
         </section>}
-        {education.length > 0 && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Education</h2>
+        {education.length > 0 && <section className={sp.sec}><SectionTitle variant="elegant">Education</SectionTitle>
           {education.map((ed) => <p key={ed.id}>{ed.degree} — {ed.school}, {dateRange(ed.startDate, ed.endDate)}</p>)}
         </section>}
-        {(skills.technical.length + skills.soft.length) > 0 && <section><h2 className="text-lg italic mb-1" style={{ color: accent }}>Skills</h2><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="elegant">Skills</SectionTitle><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
       </div>
     );
   }
