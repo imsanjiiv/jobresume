@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
 import { ResumePreview } from "@/components/resume/ResumePreview";
+import { UploadResumeDialog } from "@/components/UploadResumeDialog";
 import {
   Sparkles, Download, Palette, Shield, Zap, FileText,
-  CheckCircle2, ArrowRight, Star, Wand2, Gauge
+  CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload
 } from "lucide-react";
 
 const PAGE_W = 794;
