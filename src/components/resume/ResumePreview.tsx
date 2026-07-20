@@ -67,31 +67,58 @@ export function ResumePreview({ data, settings }: Props) {
     { label: "Language Known", value: personal.languages },
   ].filter((x) => x.value);
 
-  // Shared section heading helper
+  // Shared section heading helper — flex-centered so heading text is vertically
+  // aligned inside any colored background / bordered strip, identical in preview & PDF.
   const SectionTitle = ({ children, variant = "modern" }: { children: React.ReactNode; variant?: string }) => {
+    // Base: flex + line-height 1 + equal top/bottom padding, no margin/translate hacks.
+    const base = "flex items-center leading-none";
     if (variant === "minimal")
-      return <h2 className="text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-500 mb-2">{children}</h2>;
+      return (
+        <h2 className={`${base} text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-500 mb-2 py-0.5`}>
+          {children}
+        </h2>
+      );
     if (variant === "classic")
       return (
-        <h2 className="text-sm uppercase tracking-widest font-bold text-neutral-800 border-b border-neutral-300 pb-1 mb-2">
+        <h2
+          className={`${base} text-sm uppercase tracking-widest font-bold text-neutral-800 border-b border-neutral-300 mb-2 py-1`}
+        >
           {children}
         </h2>
       );
     if (variant === "creative")
       return (
-        <h2 className="text-sm font-bold mb-2 inline-block px-2 py-0.5 rounded text-white" style={{ background: accent }}>
+        <h2
+          className={`${base} justify-start text-sm font-bold mb-2 rounded text-white self-start px-2 py-1`}
+          style={{ background: accent }}
+        >
           {children}
         </h2>
       );
     if (variant === "tech")
       return (
-        <h2 className="text-xs font-mono uppercase tracking-wider mb-2" style={{ color: accent }}>
+        <h2 className={`${base} text-xs font-mono uppercase tracking-wider mb-2 py-0.5`} style={{ color: accent }}>
           # {children}
+        </h2>
+      );
+    if (variant === "elegant")
+      return (
+        <h2 className={`${base} text-lg italic mb-1 py-0.5`} style={{ color: accent }}>
+          {children}
+        </h2>
+      );
+    if (variant === "gradient")
+      return (
+        <h2
+          className={`${base} font-bold border-b mb-1 py-1`}
+          style={{ borderColor: accent }}
+        >
+          {children}
         </h2>
       );
     // modern default
     return (
-      <h2 className="text-xs uppercase tracking-[0.18em] font-bold mb-2" style={{ color: accent }}>
+      <h2 className={`${base} text-xs uppercase tracking-[0.18em] font-bold mb-2 py-0.5`} style={{ color: accent }}>
         {children}
       </h2>
     );
