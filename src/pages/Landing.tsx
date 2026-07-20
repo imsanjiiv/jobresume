@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
 import { ResumePreview } from "@/components/resume/ResumePreview";
+import { UploadResumeDialog } from "@/components/UploadResumeDialog";
 import {
   Sparkles, Download, Palette, Shield, Zap, FileText,
-  CheckCircle2, ArrowRight, Star, Wand2, Gauge
+  CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload
 } from "lucide-react";
 
 const PAGE_W = 794;
@@ -87,11 +88,19 @@ export default function Landing() {
               <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow">
                 <Link to="/builder">Start Building Free <ArrowRight className="w-4 h-4" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
+              <UploadResumeDialog
+                trigger={
+                  <Button size="lg" variant="outline">
+                    <Upload className="w-4 h-4" /> Upload Existing Resume
+                  </Button>
+                }
+              />
+              <Button asChild size="lg" variant="ghost">
                 <a href="#templates">Browse Templates</a>
               </Button>
             </div>
             <div className="flex items-center gap-6 pt-2 text-sm text-muted-foreground">
+
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No signup</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No watermark</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> 100% free</span>
