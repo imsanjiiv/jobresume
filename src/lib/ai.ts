@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type AIMode = "summary" | "bullets" | "skills" | "improve";
+export type AIMode = "summary" | "bullets" | "skills" | "improve" | "parse";
 
 export async function callAI(payload: {
   mode: AIMode;
