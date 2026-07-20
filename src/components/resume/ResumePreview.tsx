@@ -67,31 +67,58 @@ export function ResumePreview({ data, settings }: Props) {
     { label: "Language Known", value: personal.languages },
   ].filter((x) => x.value);
 
-  // Shared section heading helper
+  // Shared section heading helper — flex-centered so heading text is vertically
+  // aligned inside any colored background / bordered strip, identical in preview & PDF.
   const SectionTitle = ({ children, variant = "modern" }: { children: React.ReactNode; variant?: string }) => {
+    // Base: flex + line-height 1 + equal top/bottom padding, no margin/translate hacks.
+    const base = "flex items-center leading-none";
     if (variant === "minimal")
-      return <h2 className="text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-500 mb-2">{children}</h2>;
+      return (
+        <h2 className={`${base} text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-500 mb-2 py-0.5`}>
+          {children}
+        </h2>
+      );
     if (variant === "classic")
       return (
-        <h2 className="text-sm uppercase tracking-widest font-bold text-neutral-800 border-b border-neutral-300 pb-1 mb-2">
+        <h2
+          className={`${base} text-sm uppercase tracking-widest font-bold text-neutral-800 border-b border-neutral-300 mb-2 py-1`}
+        >
           {children}
         </h2>
       );
     if (variant === "creative")
       return (
-        <h2 className="text-sm font-bold mb-2 inline-block px-2 py-0.5 rounded text-white" style={{ background: accent }}>
+        <h2
+          className={`${base} justify-center w-fit text-sm font-bold mb-2 rounded text-white px-2 py-1`}
+          style={{ background: accent }}
+        >
           {children}
         </h2>
       );
     if (variant === "tech")
       return (
-        <h2 className="text-xs font-mono uppercase tracking-wider mb-2" style={{ color: accent }}>
+        <h2 className={`${base} text-xs font-mono uppercase tracking-wider mb-2 py-0.5`} style={{ color: accent }}>
           # {children}
+        </h2>
+      );
+    if (variant === "elegant")
+      return (
+        <h2 className={`${base} text-lg italic mb-1 py-0.5`} style={{ color: accent }}>
+          {children}
+        </h2>
+      );
+    if (variant === "gradient")
+      return (
+        <h2
+          className={`${base} font-bold border-b mb-1 py-1`}
+          style={{ borderColor: accent }}
+        >
+          {children}
         </h2>
       );
     // modern default
     return (
-      <h2 className="text-xs uppercase tracking-[0.18em] font-bold mb-2" style={{ color: accent }}>
+      <h2 className={`${base} text-xs uppercase tracking-[0.18em] font-bold mb-2 py-0.5`} style={{ color: accent }}>
         {children}
       </h2>
     );
@@ -409,9 +436,9 @@ export function ResumePreview({ data, settings }: Props) {
           <p className="italic text-neutral-600 mt-1">{personal.jobTitle}</p>
           <div className="mt-2"><ContactLine /></div>
         </header>
-        {summary && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Summary</h2><p>{summary}</p></section>}
+        {summary && <section className={sp.sec}><SectionTitle variant="elegant">Summary</SectionTitle><p>{summary}</p></section>}
         <PersonalDetailsBlock />
-        {experience.length > 0 && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Experience</h2>
+        {experience.length > 0 && <section className={sp.sec}><SectionTitle variant="elegant">Experience</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-2">
               <div className="flex justify-between"><p><strong>{e.title}</strong>, {e.company}</p><p className="text-[11px] text-neutral-500">{dateRange(e.startDate, e.endDate, e.current)}</p></div>
@@ -419,10 +446,10 @@ export function ResumePreview({ data, settings }: Props) {
             </div>
           ))}
         </section>}
-        {education.length > 0 && <section className={sp.sec}><h2 className="text-lg italic mb-1" style={{ color: accent }}>Education</h2>
+        {education.length > 0 && <section className={sp.sec}><SectionTitle variant="elegant">Education</SectionTitle>
           {education.map((ed) => <p key={ed.id}>{ed.degree} — {ed.school}, {dateRange(ed.startDate, ed.endDate)}</p>)}
         </section>}
-        {(skills.technical.length + skills.soft.length) > 0 && <section><h2 className="text-lg italic mb-1" style={{ color: accent }}>Skills</h2><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="elegant">Skills</SectionTitle><p>{[...skills.technical, ...skills.soft].join(", ")}</p></section>}
       </div>
     );
   }
@@ -443,7 +470,7 @@ export function ResumePreview({ data, settings }: Props) {
         </header>
         {summary && <p className="mb-3">{summary}</p>}
         <PersonalDetailsBlock />
-        {experience.length > 0 && <section className="mb-3"><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>EXPERIENCE</h2>
+        {experience.length > 0 && <section className="mb-3"><SectionTitle variant="gradient">EXPERIENCE</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-1.5">
               <p><strong>{e.title}</strong>, {e.company} <span className="text-neutral-500">({dateRange(e.startDate, e.endDate, e.current)})</span></p>
@@ -451,10 +478,10 @@ export function ResumePreview({ data, settings }: Props) {
             </div>
           ))}
         </section>}
-        {education.length > 0 && <section className="mb-3"><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>EDUCATION</h2>
+        {education.length > 0 && <section className="mb-3"><SectionTitle variant="gradient">EDUCATION</SectionTitle>
           {education.map((ed) => <p key={ed.id}>{ed.degree}, {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
         </section>}
-        {(skills.technical.length + skills.soft.length) > 0 && <section><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>SKILLS</h2><p>{[...skills.technical, ...skills.soft].join(" • ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="gradient">SKILLS</SectionTitle><p>{[...skills.technical, ...skills.soft].join(" • ")}</p></section>}
       </div>
     );
   }

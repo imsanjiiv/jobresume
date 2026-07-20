@@ -1,55 +1,33 @@
 
 ## Goal
-Downloaded PDF (and browser Print) must match the on-screen preview exactly for all 17 templates — no cropping on the right/bottom edge, no missing sidebars on page 2, no extra top gap, no mid-section cuts.
+Fix vertical misalignment of colored section headings across every resume template — text sits too high/low inside its colored background — without touching each template's colors, fonts, sizes, or layout.
 
-## Root causes found in the current code
+## Root cause
+`SectionTitle` in `src/components/resume/ResumePreview.tsx` renders `<h2>` variants that rely on the browser's default block line-box + inherited `Plus Jakarta Sans` line-height (~1.25). For variants with a colored/filled background or a border (e.g. `bold` chip `px-2 py-0.5`, `elegant`/`gradient` filled bars, `academic`/`sidebar` bordered), the glyph baseline sits above center, so text visually clings to the top edge. A few templates also bypass `SectionTitle` entirely (elegant, gradient, sidebar `<h3>` labels) and each hand-rolls its own heading, so the fix must be centralized.
 
-1. **Wrong page-height budget.** `ResumePaper` computes usable height as `A4_HEIGHT - 40*2 = 1043px`, but most templates already include their own `p-10` (or `p-8`) padding inside the wrapper. The outer 80px subtraction is applied on top of the template's own padding, so sections get pushed to the next page prematurely and the last page ends with a big blank strip.
+## Approach
+1. Refactor `SectionTitle` into a single reusable component that:
+   - Renders `<h2>` with `display:flex; align-items:center; justify-content:flex-start` (or `center` for the `bold` chip and `gradient` bar variants that were previously centered/inline-block).
+   - Uses `line-height: 1` and equal top/bottom padding per variant, so text is mathematically centered in the colored/bordered box.
+   - Sets a `min-height` per variant sized to `fontSize + 2*padding` so heights are consistent within a template.
+   - Removes all margin/translateY/line-height hacks; keeps existing `mb-2`/`mb-1` spacing between heading and body via the outer `<section>` (already provided by `sp.sec`).
+   - Preserves existing per-variant colors, font families, letter-spacing, border-radius, and font-size exactly.
+2. Replace every ad-hoc heading in `ResumePreview.tsx` that has a colored background/border with `SectionTitle` using the correct variant:
+   - `elegant` template's italic `<h2>` (lines ~412, 414, 422, 425) → new `variant="elegant"`.
+   - `gradient` template's `border-b` `<h2>` (lines ~446, 454, 457) → new `variant="gradient"`.
+   - `sidebar` template's `<h3>` labels (lines ~231, 242, 248) and other `<h3>` labels inside sidebars (~566, 572) → new small-label variant so the sidebar labels also center.
+3. Keep the `SectionTitle` component defined inside `ResumePreview.tsx` (same file, no new file) to minimize surface area, but structured so each template calls it identically.
+4. No changes to `ResumePaper.tsx` pagination, no changes to PDF export in `Builder.tsx`, no changes to print CSS in `src/index.css`. Because headings are pure CSS/HTML using standard flex + padding (no transforms, no absolute positioning), html2canvas and print will render them identically to preview — this is exactly what the requirements demand.
 
-2. **Top-level children pagination breaks 2-column templates.** Templates like `sidebar`, `two-column`, `gradient-header`, `infographic` render a single `grid grid-cols-…` / flex row as their outer child. Splitting "top-level children" across pages either (a) drops the sidebar on page 2, or (b) puts the whole grid on one page and leaves overflow clipped by `overflow:hidden`.
+## Files changed
+- `src/components/resume/ResumePreview.tsx` — rewrite `SectionTitle`, add `elegant`/`gradient`/sidebar-label variants, replace inline `<h2>`/`<h3>` heading nodes with `SectionTitle`.
 
-3. **html2canvas capture size mismatch.** Each `.resume-page` is captured at 794×1123 CSS px and dropped into a 210×297 mm PDF page. jsPDF's mm→px ratio is 3.7795, so 210mm = 793.7px and 297mm = 1122.5px — a ~0.3px rounding drift that becomes a visible right/bottom strip when combined with html2canvas's own sub-pixel rounding. Currently no fit/positioning correction is applied.
+## Verification
+- Visual check in preview across all 17 templates (modern, professional, creative, minimal, executive, elegant, tech, compact, twoColumn, classic, bold, monogram, sidebar, timeline, gradient, academic, infographic).
+- Export PDF for the `bold`, `elegant`, `gradient`, and `sidebar` templates (the ones with filled/bordered heading backgrounds) and confirm heading text is vertically centered in the colored box, identical to the live preview.
+- Browser Print preview spot-check for `bold` and `gradient`.
+- `tsgo` typecheck.
 
-4. **Print CSS resets the wrapper to `width:100%`** (`#resume-export { width: 100% !important }`) — on A4 paper that's 210mm, but the resume renders at 794px CSS; the browser rescales, shifting alignment differently from the PDF path.
-
-## Fix plan
-
-### 1. Normalize the template contract
-Add a small `templateMeta` map (in `ResumePreview.tsx`) tagging each template as either:
-- `flow` — stack of sections (modern, professional, minimal, bold, monogram, timeline, academic, elegant, classic, compact, executive).
-- `fixed` — two-column / full-bleed layout that must render as a single A4 frame (sidebar, gradient, infographic, creative, two-column).
-
-`ResumePaper` reads this meta to choose the correct paginator.
-
-### 2. Rewrite `ResumePaper` pagination
-
-- **flow templates**: keep the measure-and-group approach but
-  - Use `A4_HEIGHT` (1123px) as the raw limit; do NOT subtract padding — templates already own their padding.
-  - When emitting a page, render the template wrapper once and hide the non-included direct children (unchanged) but also strip the wrapper's outer padding on pages > 1 only at the top (`paddingTop: 0`) so continuation pages start flush.
-  - Guard against a single section being taller than one page — in that case render it alone on its own page and let it clip naturally (documented limit), rather than infinite-looping.
-
-- **fixed templates**: render exactly one A4 frame. If measured content height exceeds A4, append a second "continuation" page that reuses only the main column's overflow content (sidebar rendered once, empty placeholder on continuation to preserve column alignment). This keeps two-column templates visually consistent instead of dropping the sidebar.
-
-### 3. Pixel-perfect PDF export in `Builder.tsx`
-
-- Compute the exact mm size from the captured canvas: `imgHmm = (canvas.height * PW) / canvas.width;` and add the image with `pdf.addImage(img, 'JPEG', 0, 0, PW, imgHmm)` clamped to `PH`. This eliminates the 0.3px right/bottom strip.
-- Capture with `scale: 2`, `useCORS: true`, `backgroundColor: '#ffffff'`, and pin `windowWidth: A4_WIDTH`, `width: A4_WIDTH`, `height: A4_HEIGHT` so html2canvas always renders at the exact A4 pixel box regardless of the page's actual DOM size.
-- Temporarily move `#resume-export` on-screen (`position: fixed; left: 0; top: 0; opacity: 0; pointerEvents: none`) during capture — off-screen negative-left rendering causes some browsers to skip webfont/layout work and produces subtly different metrics than the preview.
-
-### 4. Fix `@media print` block in `src/index.css`
-- Remove the `width: 100%` override on `#resume-export`; force `width: 210mm; height: 297mm` on `.resume-page` and set the internal wrapper to `794px` with `transform: scale(calc(210mm / 794px))` origin top-left so print matches PDF exactly.
-- Add `-webkit-print-color-adjust: exact; print-color-adjust: exact;` so colored headers/sidebars render in print.
-
-### 5. QA pass
-For each of the 17 templates:
-1. Fill with the sample Sanjeev Kumar dataset (short) → export PDF → verify one page, no right/bottom crop, header aligned.
-2. Add long experience list to force page 2 → verify sections don't split mid-bullet, sidebar (fixed templates) still visible on page 2, continuation starts flush.
-3. Trigger browser Print preview → verify identical to PDF.
-
-## Files touched
-- `src/components/resume/ResumePreview.tsx` — export a `templateMeta` map, no visual changes.
-- `src/components/resume/ResumePaper.tsx` — rewrite paginator to honor `templateMeta`, fix height budget, add fixed-template continuation logic.
-- `src/pages/Builder.tsx` — update `downloadPDF` capture options + mm sizing + temporary on-screen positioning.
-- `src/index.css` — rewrite `@media print` block.
-
-No changes to data model, forms, wizard, or template visual styling.
+## Out of scope
+- No color, font, size, radius, or spacing changes to any template.
+- No changes to form steps, store, PDF pipeline, or pagination.
