@@ -8,9 +8,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    // Cap raw payload size to mitigate oversized abuse
+    // Cap raw payload size to mitigate oversized abuse (larger cap for parse mode)
     const raw = await req.text();
-    if (raw.length > 8 * 1024) {
+    if (raw.length > 64 * 1024) {
       return new Response(JSON.stringify({ error: "Payload too large" }), {
         status: 413,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const ALLOWED_MODES = new Set(["summary", "bullets", "skills", "improve"]);
+    const ALLOWED_MODES = new Set(["summary", "bullets", "skills", "improve", "parse"]);
     const MAX_FIELD = 2000;
     const safe = (v: unknown, max = MAX_FIELD) =>
       typeof v === "string" ? v.replace(/[\u0000-\u001F\u007F]/g, " ").slice(0, max).trim() : "";
@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
     const experience = safe(body.experience, 1500);
     const summary = safe(body.summary, 2000);
     const context = safe(body.context, 1500);
+    const rawText = safe(body.rawText, 16000);
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
@@ -66,6 +67,35 @@ Deno.serve(async (req) => {
         });
       }
       userPrompt = `Rewrite the following resume text to be more impactful, concise and ATS-friendly. Keep the same intent. Output only the rewritten text.\n\n${summary}`;
+    } else if (mode === "parse") {
+      if (!rawText) {
+        return new Response(JSON.stringify({ error: "Missing rawText" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      userPrompt = `Extract structured resume data from the raw text below. Return ONLY a single JSON object (no markdown fences, no prose) matching this TypeScript shape exactly:
+
+{
+  "personal": { "fullName": string, "jobTitle": string, "email": string, "phone": string, "location": string, "website": string, "linkedin": string, "dateOfBirth": string, "gender": string, "maritalStatus": string, "languages": string },
+  "summary": string,
+  "experience": [{ "title": string, "company": string, "location": string, "startDate": string, "endDate": string, "current": boolean, "description": string }],
+  "education": [{ "degree": string, "school": string, "location": string, "startDate": string, "endDate": string, "description": string }],
+  "projects": [{ "name": string, "techStack": string, "link": string, "description": string }],
+  "skills": { "technical": string[], "soft": string[] },
+  "certifications": [{ "name": string, "issuer": string, "date": string }]
+}
+
+Rules:
+- Use "" for missing strings and [] for missing arrays. Never invent facts.
+- Dates in YYYY-MM if possible.
+- "description" fields: newline-separated bullet points, no leading dashes.
+- Split skills: technical/hard skills vs soft skills.
+
+Raw text:
+"""
+${rawText}
+"""`;
     }
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
