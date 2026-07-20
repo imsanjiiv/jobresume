@@ -3,13 +3,34 @@ import { supabase } from "@/integrations/supabase/client";
 
 // ---------- Text extraction ----------
 
+let pdfjsPromise: Promise<any> | null = null;
+async function loadPdfjs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = (async () => {
+      const pdfjs: any = await import("pdfjs-dist");
+      try {
+        // Vite-recommended pattern: bundle worker as module
+        const worker = new Worker(
+          new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
+          { type: "module" },
+        );
+        pdfjs.GlobalWorkerOptions.workerPort = worker;
+      } catch (e) {
+        // Fallback to CDN worker matching installed version
+        const version = pdfjs.version || "4.0.379";
+        pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.mjs`;
+        console.warn("pdfjs local worker failed, using CDN fallback", e);
+      }
+      return pdfjs;
+    })();
+  }
+  return pdfjsPromise;
+}
+
 async function extractPdfText(file: File): Promise<string> {
-  const pdfjs: any = await import("pdfjs-dist");
-  // @ts-ignore vite ?url import
-  const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
-  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+  const pdfjs = await loadPdfjs();
   const buf = await file.arrayBuffer();
-  const doc = await pdfjs.getDocument({ data: buf }).promise;
+  const doc = await pdfjs.getDocument({ data: buf, disableWorker: false }).promise;
   let text = "";
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
@@ -21,16 +42,26 @@ async function extractPdfText(file: File): Promise<string> {
 }
 
 async function extractDocxText(file: File): Promise<string> {
-  const mammoth: any = await import("mammoth/mammoth.browser");
+  const mammoth: any = await import("mammoth/mammoth.browser.js");
   const buf = await file.arrayBuffer();
-  const res = await mammoth.extractRawText({ arrayBuffer: buf });
+  const lib = mammoth.default || mammoth;
+  const res = await lib.extractRawText({ arrayBuffer: buf });
   return res.value || "";
 }
 
 export async function extractTextFromFile(file: File): Promise<string> {
   const name = file.name.toLowerCase();
-  if (name.endsWith(".pdf")) return extractPdfText(file);
-  if (name.endsWith(".docx")) return extractDocxText(file);
+  try {
+    if (name.endsWith(".pdf")) return await extractPdfText(file);
+    if (name.endsWith(".docx")) return await extractDocxText(file);
+  } catch (e: any) {
+    console.error("Text extraction failed", e);
+    throw new Error(
+      name.endsWith(".pdf")
+        ? "Couldn't read this PDF. Try re-exporting as a text-based PDF (not a scan)."
+        : "Couldn't read this DOCX file.",
+    );
+  }
   throw new Error("Unsupported file type. Upload a .pdf or .docx.");
 }
 
@@ -38,8 +69,8 @@ export async function extractTextFromFile(file: File): Promise<string> {
 
 const SECTION_HEADS = [
   "summary", "profile", "objective", "about",
-  "experience", "work experience", "employment", "professional experience",
-  "education", "academic",
+  "experience", "work experience", "employment", "professional experience", "work history",
+  "education", "academic", "academics",
   "skills", "technical skills", "core competencies",
   "projects",
   "certifications", "certificates", "licenses",
@@ -55,12 +86,10 @@ function heuristicParse(raw: string): ResumeData {
   const linkedin = text.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/[^\s]+/i)?.[0] || "";
   const website = text.match(/(?:https?:\/\/)?(?:www\.)?(?!linkedin)[a-z0-9-]+\.(?:com|io|dev|me|net|org|github\.io)[^\s]*/i)?.[0] || "";
 
-  // First non-empty line that isn't an email/phone as a rough name
   const fullName = lines.find(
     (l) => l.length < 60 && !/@|\d{3}/.test(l) && /^[A-Za-z][A-Za-z .'-]+$/.test(l),
   ) || "";
 
-  // Split into sections
   const sections: Record<string, string[]> = {};
   let current = "_head";
   sections[current] = [];
@@ -76,6 +105,8 @@ function heuristicParse(raw: string): ResumeData {
   }
 
   const summary = (sections["summary"] || sections["profile"] || sections["objective"] || sections["about"] || []).join(" ").slice(0, 800);
+  const experienceText = (sections["experience"] || sections["work experience"] || sections["employment"] || sections["professional experience"] || sections["work history"] || []).join("\n");
+  const educationText = (sections["education"] || sections["academic"] || sections["academics"] || []).join("\n");
 
   const skillsRaw = (sections["skills"] || sections["technical skills"] || sections["core competencies"] || []).join(", ");
   const technical = skillsRaw.split(/[,•·\n|/]/).map((s) => s.trim()).filter((s) => s && s.length < 40).slice(0, 20);
@@ -97,8 +128,12 @@ function heuristicParse(raw: string): ResumeData {
       languages: "",
     },
     summary,
-    experience: [],
-    education: [],
+    experience: experienceText
+      ? [{ id: "e1", title: "", company: "", location: "", startDate: "", endDate: "", current: false, description: experienceText }]
+      : [],
+    education: educationText
+      ? [{ id: "ed1", degree: "", school: "", location: "", startDate: "", endDate: "", description: educationText }]
+      : [],
     projects: [],
     certifications: [],
     skills: { technical, soft: [] },
@@ -107,18 +142,46 @@ function heuristicParse(raw: string): ResumeData {
 
 // ---------- AI structuring pass ----------
 
-async function aiStructure(rawText: string, heuristic: ResumeData): Promise<ResumeData | null> {
+function extractJsonBlock(content: string): any | null {
+  if (!content) return null;
+  // Strip markdown fences
+  let s = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+  try {
+    return JSON.parse(s);
+  } catch {}
+  // Find largest {...} substring by scanning braces
+  const first = s.indexOf("{");
+  const last = s.lastIndexOf("}");
+  if (first >= 0 && last > first) {
+    const candidate = s.slice(first, last + 1);
+    try {
+      return JSON.parse(candidate);
+    } catch (e) {
+      console.warn("AI JSON parse failed", e, candidate.slice(0, 200));
+    }
+  }
+  return null;
+}
+
+async function aiStructure(rawText: string): Promise<ResumeData | null> {
   try {
     const { data, error } = await supabase.functions.invoke("ai-resume", {
-      body: { mode: "parse", rawText: rawText.slice(0, 12000), heuristic },
+      body: { mode: "parse", rawText: rawText.slice(0, 12000) },
     });
-    if (error) throw error;
+    if (error) {
+      console.error("ai-resume invoke error", error);
+      return null;
+    }
+    if ((data as any)?.error) {
+      console.error("ai-resume returned error", (data as any).error);
+      return null;
+    }
     const content: string = (data as any)?.content || "";
-    if (!content) return null;
-    // Extract JSON block
-    const jsonStr = content.match(/\{[\s\S]*\}/)?.[0];
-    if (!jsonStr) return null;
-    const parsed = JSON.parse(jsonStr);
+    const parsed = extractJsonBlock(content);
+    if (!parsed) {
+      console.warn("ai-resume: no JSON parsed from content", content.slice(0, 300));
+      return null;
+    }
     return parsed as ResumeData;
   } catch (e) {
     console.warn("AI structuring failed", e);
@@ -136,13 +199,13 @@ function mergeResume(heur: ResumeData, ai: ResumeData | null): ResumeData {
     ...ai,
     personal: { ...DEFAULT_RESUME.personal, ...heur.personal, ...(ai.personal || {}) },
     summary: ai.summary || heur.summary || "",
-    experience: withId(ai.experience, "e"),
-    education: withId(ai.education, "ed"),
+    experience: withId(ai.experience?.length ? ai.experience : heur.experience, "e"),
+    education: withId(ai.education?.length ? ai.education : heur.education, "ed"),
     projects: withId(ai.projects, "p"),
     certifications: withId(ai.certifications, "c"),
     skills: {
       technical: ai.skills?.technical?.length ? ai.skills.technical : heur.skills.technical,
-      soft: ai.skills?.soft || [],
+      soft: ai.skills?.soft?.length ? ai.skills.soft : [],
     },
   };
 }
@@ -154,6 +217,6 @@ export async function parseResumeFile(file: File): Promise<{ data: ResumeData; u
     throw new Error("Couldn't find text in this file. If it's a scanned PDF, try a text-based export.");
   }
   const heur = heuristicParse(raw);
-  const ai = await aiStructure(raw, heur);
+  const ai = await aiStructure(raw);
   return { data: mergeResume(heur, ai), usedAI: !!ai };
 }
