@@ -1,41 +1,40 @@
-# Plan: Add Missing Professional Fields
 
-## What's already there
-- `personal.linkedin` and `personal.website` inputs + render in `ContactLine` (all templates).
-- Professional Summary section (form + preview, top of page).
-- Certifications dynamic section (`CertificationsStep` + render in templates).
+## Goal
+Let users upload an existing resume (PDF or DOCX) from the Landing page, extract its content, pick a template, then land in the Builder pre-filled and ready to refine into an ATS-friendly resume.
 
-So work focuses on: Projects (new), categorized Skills (refactor), polishing contact icons + ensuring conditional hiding everywhere.
+## Flow
+1. Landing hero → new "Upload existing resume" button next to the current CTA.
+2. User picks a `.pdf` or `.docx` file (max 5 MB).
+3. Client extracts raw text (basic parser):
+   - PDF → `pdfjs-dist` (text layer per page).
+   - DOCX → `mammoth` (`extractRawText`).
+4. Regex/heuristic pass pulls easy fields: name (first non-empty line), email, phone, links (LinkedIn/website), and rough section splits (Summary/Experience/Education/Skills/Projects/Certifications).
+5. Send the raw text + heuristic draft to the existing `ai-resume` edge function (new `mode: "parse"`) which returns a strict JSON `ResumeData` shape via Lovable AI (`google/gemini-3.5-flash`). Merge AI output over the heuristic draft; fall back to heuristics if AI fails.
+6. Show a template picker modal (reuses the same template cards from Landing).
+7. On template select → save extracted data + settings to the resume store and navigate to `/builder`.
 
 ## Changes
 
-### 1. Types (`src/types/resume.ts`)
-- Add `ProjectItem { id, name, techStack, link?, description }`.
-- Change `ResumeData.skills` from `string[]` to `{ technical: string[]; soft: string[] }`.
-- Add `projects: ProjectItem[]` to `ResumeData`.
-- Update `DEFAULT_RESUME` accordingly (split current skills into technical, leave soft empty, add 1 demo project).
+### New files
+- `src/lib/resumeParser.ts` — `extractTextFromFile(file)`, `heuristicParse(text)`, `parseResumeFile(file)` orchestrating extract → heuristic → AI merge → return `ResumeData`.
+- `src/components/UploadResumeDialog.tsx` — dialog with drop zone, progress states (uploading / extracting / analyzing), errors, and a template picker step after parse succeeds. On confirm: calls `importJSON({ data, settings: { ...current, template } })` and navigates to `/builder`.
 
-### 2. Store backward-compat (`src/store/resumeStore.ts`)
-- In `load()` / `importJSON()`, migrate legacy `skills: string[]` -> `{ technical: [...], soft: [] }` and default `projects: []` so existing localStorage doesn't break.
+### Edits
+- `src/pages/Landing.tsx` — add "Upload Resume" button in hero opening the dialog.
+- `supabase/functions/ai-resume/index.ts` — add `mode: "parse"` branch: system prompt instructs Gemini to return strict JSON matching `ResumeData` (fields listed), input is raw resume text. Keep existing input-length validation.
+- `src/lib/ai.ts` — extend `AIMode` with `"parse"`; add optional `rawText` field; `callAI` already forwards payload.
+- `src/store/resumeStore.ts` — expose `importJSON` (already there) — no change needed beyond confirming migration handles new shape.
+- `package.json` — add `pdfjs-dist` and `mammoth`.
 
-### 3. Form steps
-- **SkillsStep**: two tag-input groups (Technical, Soft). Each with its own input + AI Suggest button (technical uses existing AI mode; soft uses a small static suggestion or same endpoint with a `kind` hint — keep simple: reuse existing endpoint, append to chosen group).
-- **New `ProjectsStep`** mirroring `ExperienceStep` pattern: fields Project Name, Tech Stack, Link, Description (textarea, bullets), with add/remove/reorder buttons styled identically.
-- **Builder.tsx**: insert "Projects" step (icon `FolderGit2`) between Experience and Education in `STEPS`, wire into `renderStep` switch.
-- **PersonalStep**: no field changes (linkedin + website already present); just relabel "Website / Portfolio" → "Portfolio / Website URL" and "LinkedIn" → "LinkedIn URL" for clarity.
-
-### 4. Preview (`src/components/resume/ResumePreview.tsx`)
-- **ContactLine**: render email/phone/location as plain text; render website + linkedin as anchor-style entries prefixed with small lucide icons (`Globe`, `Linkedin`, `Mail`, `Phone`, `MapPin`) — keep existing inline/wrap layout, no layout shift.
-- **Skills rendering**: replace single skills list with two labeled subgroups ("Technical" + "Soft") in every template. Hide a subgroup if its array is empty. Hide whole section if both empty.
-- **Projects section**: add a new `Projects` block (title + repeated entries: name • tech stack • link, then bullets) rendered in every template using the same `SectionTitle` helper. Place after Experience. Hide if `projects.length === 0`.
-- All sections already use `array.length > 0 &&` / `summary &&` guards — extend the same pattern to projects and skill subgroups so blanks collapse cleanly.
-
-### 5. Score (`src/lib/resumeScore.ts`)
-- Update any `skills.length` references to `skills.technical.length + skills.soft.length` and add small bonus for projects. (Read file first; minimal edits.)
-
-### 6. PDF export
-- No changes needed — `html2pdf` captures `#resume-export` which renders the same `ResumePreview`. Verify after build that new sections fit; existing `overflow-hidden` on the A4 wrapper already handles overflow.
+## Technical notes
+- pdfjs-dist worker: use `pdfjs-dist/build/pdf.worker.min.mjs` via Vite `?url` import to avoid CDN dependency.
+- All parsing runs client-side; only the extracted plain text is sent to the edge function (no file upload storage needed).
+- Enforce 5 MB limit and file type check before parsing.
+- If AI returns invalid JSON, keep heuristic result and toast a soft warning ("Some fields may need review").
+- Preserve existing Landing template-card click behavior; the new upload path uses the same template ID list, so the URL `?template=` allowlist stays valid.
+- No design/color/layout changes; dialog uses existing shadcn `Dialog`, `Button`, `Card` styles.
 
 ## Out of scope
-- No design-system, color, or layout changes.
-- No new backend/edge function changes (skills AI reuses existing `callAI({ mode: "skills", ... })`).
+- OCR for scanned/image-only PDFs (will show "No text found" error).
+- Multi-file/batch upload.
+- Server-side file storage.
