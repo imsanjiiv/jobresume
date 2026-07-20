@@ -89,7 +89,7 @@ export function ResumePreview({ data, settings }: Props) {
     if (variant === "creative")
       return (
         <h2
-          className={`${base} justify-start text-sm font-bold mb-2 rounded text-white self-start px-2 py-1`}
+          className={`${base} justify-center w-fit text-sm font-bold mb-2 rounded text-white px-2 py-1`}
           style={{ background: accent }}
         >
           {children}
