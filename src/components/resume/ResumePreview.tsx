@@ -67,29 +67,28 @@ export function ResumePreview({ data, settings }: Props) {
     { label: "Language Known", value: personal.languages },
   ].filter((x) => x.value);
 
-  // Shared section heading helper — flex-centered so heading text is vertically
-  // aligned inside any colored background / bordered strip, identical in preview & PDF.
+  // Shared section heading helper — every variant uses the exact same alignment
+  // primitives (flex + items-center + leading-none + identical padding/margin).
+  // Only color, font-size/weight, border, and background differ per variant so
+  // heading text is vertically centered identically across preview, print, and PDF.
   const SectionTitle = ({ children, variant = "modern" }: { children: React.ReactNode; variant?: string }) => {
-    // Base: flex + line-height 1 + equal top/bottom padding, no margin/translate hacks.
-    const base = "flex items-center leading-none";
+    const base = "flex items-center leading-none py-1 mb-2";
     if (variant === "minimal")
       return (
-        <h2 className={`${base} text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-500 mb-2 py-0.5`}>
+        <h2 className={`${base} text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-500`}>
           {children}
         </h2>
       );
     if (variant === "classic")
       return (
-        <h2
-          className={`${base} text-sm uppercase tracking-widest font-bold text-neutral-800 border-b border-neutral-300 mb-2 py-1`}
-        >
+        <h2 className={`${base} text-sm uppercase tracking-widest font-bold text-neutral-800 border-b border-neutral-300`}>
           {children}
         </h2>
       );
     if (variant === "creative")
       return (
         <h2
-          className={`${base} justify-center w-fit text-sm font-bold mb-2 rounded text-white px-2 py-1`}
+          className={`${base} w-fit text-sm font-bold rounded text-white px-2`}
           style={{ background: accent }}
         >
           {children}
@@ -97,28 +96,25 @@ export function ResumePreview({ data, settings }: Props) {
       );
     if (variant === "tech")
       return (
-        <h2 className={`${base} text-xs font-mono uppercase tracking-wider mb-2 py-0.5`} style={{ color: accent }}>
+        <h2 className={`${base} text-xs font-mono uppercase tracking-wider`} style={{ color: accent }}>
           # {children}
         </h2>
       );
     if (variant === "elegant")
       return (
-        <h2 className={`${base} text-lg italic mb-1 py-0.5`} style={{ color: accent }}>
+        <h2 className={`${base} text-lg italic`} style={{ color: accent }}>
           {children}
         </h2>
       );
     if (variant === "gradient")
       return (
-        <h2
-          className={`${base} font-bold border-b mb-1 py-1`}
-          style={{ borderColor: accent }}
-        >
+        <h2 className={`${base} font-bold border-b`} style={{ borderColor: accent }}>
           {children}
         </h2>
       );
     // modern default
     return (
-      <h2 className={`${base} text-xs uppercase tracking-[0.18em] font-bold mb-2 py-0.5`} style={{ color: accent }}>
+      <h2 className={`${base} text-xs uppercase tracking-[0.18em] font-bold`} style={{ color: accent }}>
         {children}
       </h2>
     );
