@@ -470,7 +470,7 @@ export function ResumePreview({ data, settings }: Props) {
         </header>
         {summary && <p className="mb-3">{summary}</p>}
         <PersonalDetailsBlock />
-        {experience.length > 0 && <section className="mb-3"><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>EXPERIENCE</h2>
+        {experience.length > 0 && <section className="mb-3"><SectionTitle variant="gradient">EXPERIENCE</SectionTitle>
           {experience.map((e) => (
             <div key={e.id} className="mb-1.5">
               <p><strong>{e.title}</strong>, {e.company} <span className="text-neutral-500">({dateRange(e.startDate, e.endDate, e.current)})</span></p>
@@ -478,10 +478,10 @@ export function ResumePreview({ data, settings }: Props) {
             </div>
           ))}
         </section>}
-        {education.length > 0 && <section className="mb-3"><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>EDUCATION</h2>
+        {education.length > 0 && <section className="mb-3"><SectionTitle variant="gradient">EDUCATION</SectionTitle>
           {education.map((ed) => <p key={ed.id}>{ed.degree}, {ed.school} ({dateRange(ed.startDate, ed.endDate)})</p>)}
         </section>}
-        {(skills.technical.length + skills.soft.length) > 0 && <section><h2 className="font-bold border-b mb-1" style={{ borderColor: accent }}>SKILLS</h2><p>{[...skills.technical, ...skills.soft].join(" • ")}</p></section>}
+        {(skills.technical.length + skills.soft.length) > 0 && <section><SectionTitle variant="gradient">SKILLS</SectionTitle><p>{[...skills.technical, ...skills.soft].join(" • ")}</p></section>}
       </div>
     );
   }
