@@ -186,24 +186,44 @@ body,
 /* Print styles for resume export */
 @media print {
   @page { size: A4; margin: 0; }
-  html, body { background: #fff !important; }
+  html, body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   body * { visibility: hidden !important; }
   .no-print { display: none !important; }
-  .resume-export-wrapper { position: static !important; left: auto !important; top: auto !important; }
+  .resume-export-wrapper {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    opacity: 1 !important;
+    z-index: auto !important;
+  }
   #resume-export, #resume-export * { visibility: visible !important; }
   #resume-export {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
-    width: 100% !important;
   }
   #resume-export .resume-page {
+    width: 210mm !important;
+    height: 297mm !important;
     page-break-after: always;
     break-after: page;
     box-shadow: none !important;
+    overflow: hidden !important;
+  }
+  /* Scale the 794px inner frame to exactly 210mm so print matches PDF & preview */
+  #resume-export .resume-page > div {
+    transform: scale(calc(210mm / 794px));
+    transform-origin: top left;
+    width: 794px !important;
+    height: 1123px !important;
   }
   #resume-export .resume-page:last-child {
     page-break-after: auto;
     break-after: auto;
   }
 }
+

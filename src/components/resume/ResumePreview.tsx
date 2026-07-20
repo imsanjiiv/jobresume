@@ -1,9 +1,35 @@
-import { ResumeData, ResumeSettings, FONT_MAP } from "@/types/resume";
+import { ResumeData, ResumeSettings, FONT_MAP, TemplateId } from "@/types/resume";
 
 interface Props {
   data: ResumeData;
   settings: ResumeSettings;
 }
+
+/**
+ * Template layout metadata used by ResumePaper to choose the right paginator.
+ * - "flow"  → stacked sections (safe to split by top-level children across pages)
+ * - "fixed" → 2-column / full-bleed layout that must render as a single A4 frame
+ */
+export const TEMPLATE_META: Record<TemplateId, "flow" | "fixed"> = {
+  modern: "flow",
+  professional: "flow",
+  creative: "flow",
+  minimal: "flow",
+  executive: "flow",
+  elegant: "flow",
+  tech: "flow",
+  compact: "flow",
+  twoColumn: "fixed",
+  classic: "flow",
+  bold: "flow",
+  monogram: "flow",
+  sidebar: "fixed",
+  timeline: "flow",
+  gradient: "fixed",
+  academic: "flow",
+  infographic: "fixed",
+};
+
 
 const formatDate = (s: string) => {
   if (!s) return "";

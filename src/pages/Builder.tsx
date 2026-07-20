@@ -75,16 +75,25 @@ export default function Builder() {
   };
 
   const downloadPDF = async () => {
+    const wrapper = document.querySelector<HTMLElement>(".resume-export-wrapper");
     const root = document.getElementById("resume-export");
-    if (!root) return;
+    if (!root || !wrapper) return;
     toast.loading("Generating PDF…", { id: "pdf" });
     window.scrollTo(0, 0);
+    // Move export node on-screen (invisible) so webfonts/layout are identical to preview
+    const prev = wrapper.getAttribute("style") || "";
+    wrapper.setAttribute(
+      "style",
+      "position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1;"
+    );
     try {
       const [{ jsPDF }, html2canvasMod] = await Promise.all([
         import("jspdf"),
         import("html2canvas"),
       ]);
       const html2canvas = html2canvasMod.default;
+      // Wait a frame so layout settles at the new position
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
       const pages = Array.from(root.querySelectorAll<HTMLElement>(".resume-page"));
       if (pages.length === 0) {
         toast.error("Nothing to export", { id: "pdf" });
@@ -93,25 +102,34 @@ export default function Builder() {
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const PW = 210;
       const PH = 297;
+      const A4_W_PX = 794;
+      const A4_H_PX = 1123;
       for (let i = 0; i < pages.length; i++) {
         const canvas = await html2canvas(pages[i], {
           scale: 2,
           useCORS: true,
           backgroundColor: "#ffffff",
           logging: false,
-          windowWidth: pages[i].offsetWidth,
+          width: A4_W_PX,
+          height: A4_H_PX,
+          windowWidth: A4_W_PX,
+          windowHeight: A4_H_PX,
         });
         const img = canvas.toDataURL("image/jpeg", 0.98);
         if (i > 0) pdf.addPage();
-        pdf.addImage(img, "JPEG", 0, 0, PW, PH);
+        // Force image to fill the exact A4 page — the canvas is already A4-proportioned
+        pdf.addImage(img, "JPEG", 0, 0, PW, PH, undefined, "FAST");
       }
       pdf.save(`${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`);
       toast.success("PDF downloaded", { id: "pdf" });
     } catch (e) {
       console.error(e);
       toast.error("PDF export failed", { id: "pdf" });
+    } finally {
+      wrapper.setAttribute("style", prev);
     }
   };
+
 
   const downloadDOCX = () => {
     // Lightweight HTML-as-DOC approach (opens in Word)
