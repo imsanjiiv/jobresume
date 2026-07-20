@@ -113,31 +113,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Upload CTA band */}
-      <section className="py-12 border-y bg-secondary/40">
-        <div className="container text-center">
-          <h2 className="font-display text-2xl md:text-3xl font-bold mb-2">Already have a resume?</h2>
-          <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
-            Upload your existing PDF or DOCX. We'll extract the content with AI and let you pick a fresh ATS-friendly template.
-          </p>
-          <div className="flex justify-center">
-            <UploadResumeDialog
-              trigger={
-                <Button
-                  size="lg"
-                  className="h-14 px-10 text-base bg-primary text-primary-foreground shadow-glow hover:bg-primary/90"
-                >
-                  <Upload className="w-5 h-5" /> Upload Existing Resume
-                </Button>
-              }
-            />
-          </div>
-          <p className="text-xs text-muted-foreground mt-4">
-            PDF or DOCX · Extracted with AI · Stays in your browser
-          </p>
-        </div>
-      </section>
-
       {/* Features */}
       <section id="features" className="py-20 bg-secondary/30">
         <div className="container">
