@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useResumeStore, downloadJSON } from "@/store/resumeStore";
+import { useResumeStore } from "@/store/resumeStore";
 import { ResumePaper } from "@/components/resume/ResumePaper";
 import { PersonalStep } from "@/components/resume/steps/PersonalStep";
 import { SummaryStep } from "@/components/resume/steps/SummaryStep";
@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
-  ArrowLeft, ArrowRight, Download, FileJson, Printer, RotateCcw, Eye,
-  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, Upload, FileType
+  ArrowLeft, ArrowRight, Download, RotateCcw, Eye,
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge
 } from "lucide-react";
 import { toast } from "sonner";
 import { ResumeData, ResumeSettings } from "@/types/resume";
@@ -30,10 +30,9 @@ const STEPS = [
 ] as const;
 
 export default function Builder() {
-  const { data, setData, settings, setSettings, reset, importJSON } = useResumeStore();
+  const { data, setData, settings, setSettings, reset } = useResumeStore();
   const [step, setStep] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const updateData = (updater: (d: ResumeData) => ResumeData) => setData(updater(data));
@@ -58,21 +57,6 @@ export default function Builder() {
   const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const parsed = JSON.parse(r.result as string);
-        importJSON(parsed);
-        toast.success("Resume imported");
-      } catch {
-        toast.error("Invalid JSON file");
-      }
-    };
-    r.readAsText(f);
-  };
 
   const downloadPDF = async () => {
     const wrapper = document.querySelector<HTMLElement>(".resume-export-wrapper");
@@ -144,22 +128,6 @@ export default function Builder() {
   };
 
 
-
-  const downloadDOCX = () => {
-    // Lightweight HTML-as-DOC approach (opens in Word)
-    const el = document.getElementById("resume-export");
-    if (!el) return;
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Resume</title></head><body>${el.innerHTML}</body></html>`;
-    const blob = new Blob(["\ufeff", html], { type: "application/msword" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.doc`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("DOC downloaded");
-  };
-
   const renderStep = () => {
     switch (STEPS[step].id) {
       case "personal": return <PersonalStep data={data} setData={updateData} />;
@@ -184,12 +152,7 @@ export default function Builder() {
             <span className="hidden sm:inline">Job Resume</span>
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <input ref={fileRef} type="file" accept="application/json" onChange={handleImport} className="hidden" />
-            <Button size="icon" variant="ghost" onClick={() => fileRef.current?.click()} title="Import JSON" className="hidden sm:inline-flex h-9 w-9"><Upload className="w-4 h-4" /></Button>
-            <Button size="icon" variant="ghost" onClick={() => downloadJSON(data, settings)} title="Backup JSON" className="hidden sm:inline-flex h-9 w-9"><FileJson className="w-4 h-4" /></Button>
             <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
-            <Button size="icon" variant="ghost" onClick={() => window.print()} title="Print" className="hidden md:inline-flex h-9 w-9"><Printer className="w-4 h-4" /></Button>
-            <Button size="sm" variant="outline" onClick={downloadDOCX} className="hidden sm:inline-flex"><FileType className="w-4 h-4" /> <span className="hidden md:inline">DOCX</span></Button>
             <Button size="sm" onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> PDF</Button>
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
