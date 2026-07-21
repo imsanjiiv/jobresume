@@ -269,7 +269,7 @@ export default function Builder() {
         </div>
       </header>
 
-      <div className="container py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 px-3 sm:px-6">
+      <div className="container py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 pb-28 lg:pb-6">
         {/* Left: form */}
         <div className="lg:col-span-7 space-y-4 min-w-0">
           {/* Step progress */}
@@ -281,7 +281,32 @@ export default function Builder() {
             <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
               <div className="h-full gradient-hero transition-smooth" style={{ width: `${progress}%` }} />
             </div>
-            <div className="mt-4 grid grid-cols-6 gap-1">
+
+            {/* Mobile: horizontal scroll pill row */}
+            <div className="mt-4 -mx-3 sm:hidden">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 snap-x">
+                {STEPS.map((s, i) => {
+                  const Icon = s.icon;
+                  const active = i === step;
+                  const done = i < step;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => setStep(i)}
+                      className={`snap-start shrink-0 flex flex-col items-center gap-1 px-3 py-2 rounded-xl border transition-smooth min-w-[72px] min-h-[56px] ${
+                        active ? "bg-primary/10 text-primary border-primary/40" : done ? "text-foreground border-border" : "text-muted-foreground border-border"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span className="text-[11px] font-medium">{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop: 6-column grid */}
+            <div className="mt-4 hidden sm:grid grid-cols-6 gap-1">
               {STEPS.map((s, i) => {
                 const Icon = s.icon;
                 const active = i === step;
@@ -293,7 +318,7 @@ export default function Builder() {
                     className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth min-h-[44px] ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
                   >
                     <Icon className="w-4 h-4" />
-                    <span className="text-[10px] font-medium hidden sm:inline">{s.label}</span>
+                    <span className="text-[10px] font-medium">{s.label}</span>
                   </button>
                 );
               })}
@@ -305,35 +330,14 @@ export default function Builder() {
             {renderStep()}
           </div>
 
-          <div className="flex justify-between gap-2">
-            <Button variant="outline" onClick={prev} disabled={step === 0} className="flex-1 sm:flex-none"><ArrowLeft className="w-4 h-4" /> Back</Button>
+          {/* Desktop nav buttons (mobile uses sticky bottom bar) */}
+          <div className="hidden sm:flex justify-between gap-2">
+            <Button variant="outline" onClick={prev} disabled={step === 0}><ArrowLeft className="w-4 h-4" /> Back</Button>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 sm:flex-none">Next <ArrowRight className="w-4 h-4" /></Button>
+              <Button onClick={next} className="gradient-hero text-primary-foreground">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
               <ExportMenu label="Download Resume" />
             )}
-          </div>
-
-          {/* Mobile inline preview */}
-          <div className="lg:hidden rounded-2xl border bg-card p-3 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Live Preview</p>
-            <ResumePaper data={data} settings={settings} />
-          </div>
-
-          {/* Customize / Score tabs (mobile) */}
-          <div className="lg:hidden">
-            <Tabs defaultValue="customize">
-              <TabsList className="w-full">
-                <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Customize</TabsTrigger>
-                <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
-              </TabsList>
-              <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-2">
-                <CustomizePanel settings={settings} setSettings={updateSettings} />
-              </TabsContent>
-              <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-2">
-                <ScorePanel data={data} />
-              </TabsContent>
-            </Tabs>
           </div>
         </div>
 
