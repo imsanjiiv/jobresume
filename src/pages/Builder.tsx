@@ -364,6 +364,46 @@ export default function Builder() {
         </div>
       </div>
 
+      {/* Mobile sticky bottom nav bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t safe-bottom no-print">
+        <div className="flex items-center gap-2 px-3 pt-2">
+          <Button variant="outline" onClick={prev} disabled={step === 0} className="flex-1 tap-44">
+            <ArrowLeft className="w-4 h-4" /> Back
+          </Button>
+          {/* Style / Score sheet trigger */}
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="tap-44" aria-label="Style and score">
+                <SlidersHorizontal className="w-4 h-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="max-h-[85vh] overflow-auto p-4 rounded-t-2xl">
+              <div className="pt-4">
+                <Tabs defaultValue="customize">
+                  <TabsList className="w-full">
+                    <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Style</TabsTrigger>
+                    <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-3">
+                    <CustomizePanel settings={settings} setSettings={updateSettings} />
+                  </TabsContent>
+                  <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-3">
+                    <ScorePanel data={data} />
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </SheetContent>
+          </Sheet>
+          {step < STEPS.length - 1 ? (
+            <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 tap-44">
+              Next <ArrowRight className="w-4 h-4" />
+            </Button>
+          ) : (
+            <div className="flex-1"><ExportMenu label="Download" /></div>
+          )}
+        </div>
+      </div>
+
       {/* Hidden export node — full-size A4 for PDF generation */}
       <div className="resume-export-wrapper fixed -left-[9999px] top-0" aria-hidden>
         <div id="resume-export">
