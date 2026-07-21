@@ -20,7 +20,7 @@ import {
   ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown,
   User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown
 } from "lucide-react";
-import { exportResumeAsDocx } from "@/lib/exportDocx";
+import { buildDocxFromPageImages } from "@/lib/exportDocx";
 import { toast } from "sonner";
 import { ResumeData, ResumeSettings } from "@/types/resume";
 
