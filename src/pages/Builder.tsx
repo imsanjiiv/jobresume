@@ -128,22 +128,6 @@ export default function Builder() {
   };
 
 
-
-  const downloadDOCX = () => {
-    // Lightweight HTML-as-DOC approach (opens in Word)
-    const el = document.getElementById("resume-export");
-    if (!el) return;
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Resume</title></head><body>${el.innerHTML}</body></html>`;
-    const blob = new Blob(["\ufeff", html], { type: "application/msword" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.doc`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("DOC downloaded");
-  };
-
   const renderStep = () => {
     switch (STEPS[step].id) {
       case "personal": return <PersonalStep data={data} setData={updateData} />;
