@@ -6,7 +6,7 @@ import { WeightsEditor } from "@/components/resume/WeightsEditor";
 import { useResumeStore } from "@/store/resumeStore";
 import { parseResumeFile } from "@/lib/resumeParser";
 import { ResumeData } from "@/types/resume";
-import { CategoryWeights, loadWeights, saveWeights } from "@/lib/resumeScore";
+import { CategoryWeights, computeScore, loadWeights, saveWeights } from "@/lib/resumeScore";
 import { toast } from "sonner";
 import { ArrowLeft, FileUp, Gauge, Loader2, RefreshCw, Upload } from "lucide-react";
 
@@ -16,6 +16,7 @@ export default function ATSScore() {
   const [parsing, setParsing] = useState(false);
   const [weights, setWeights] = useState<CategoryWeights>(() => loadWeights());
   const fileRef = useRef<HTMLInputElement>(null);
+  const scoreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { saveWeights(weights); }, [weights]);
 
@@ -26,7 +27,10 @@ export default function ATSScore() {
     try {
       const { data, usedAI } = await parseResumeFile(f);
       setUploaded(data);
-      toast.success(usedAI ? "Resume extracted with AI" : "Resume extracted");
+      const { score } = computeScore(data, weights);
+      toast.success(`ATS score: ${score}/100${usedAI ? " · extracted with AI" : ""}`);
+      // Reveal the score panel right away
+      setTimeout(() => scoreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     } catch (e: any) {
       toast.error(e?.message || "Failed to parse resume");
     } finally {
@@ -121,11 +125,11 @@ export default function ATSScore() {
           )}
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-[1fr_320px]">
-          <div className="rounded-2xl border bg-card p-6 shadow-sm order-2 md:order-1">
+        <div ref={scoreRef} className="mt-8 grid gap-6 md:grid-cols-[1fr_320px] scroll-mt-24">
+          <div className="rounded-2xl border bg-card p-6 shadow-sm order-1">
             <ScorePanel data={active} weights={weights} />
           </div>
-          <aside className="rounded-2xl border bg-card p-6 shadow-sm h-fit md:sticky md:top-24 order-1 md:order-2">
+          <aside className="rounded-2xl border bg-card p-6 shadow-sm h-fit md:sticky md:top-24 order-2">
             <WeightsEditor value={weights} onChange={setWeights} />
             <p className="text-[11px] text-muted-foreground mt-4">
               Adjust how much each category contributes to your overall score. Saved locally in your browser.
