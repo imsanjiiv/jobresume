@@ -173,7 +173,7 @@ export default function Landing() {
             <h2 className="font-display text-3xl md:text-4xl font-bold">Everything you need to land the interview</h2>
             <p className="text-muted-foreground mt-3">Purpose-built tools for a faster, sharper resume.</p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {FEATURES.map((f) => {
               const I = f.icon;
               return (
