@@ -226,7 +226,7 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="py-20 bg-secondary/30">
+      <section id="how" className="py-14 sm:py-20 bg-secondary/30">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="font-display text-3xl md:text-4xl font-bold">Three steps to a job-ready resume</h2>
