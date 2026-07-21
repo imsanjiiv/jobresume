@@ -14,9 +14,13 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
-  ArrowLeft, ArrowRight, Download, RotateCcw, Eye,
-  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
+  ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown,
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown
 } from "lucide-react";
+import { exportResumeAsDocx } from "@/lib/exportDocx";
 import { toast } from "sonner";
 import { ResumeData, ResumeSettings } from "@/types/resume";
 
