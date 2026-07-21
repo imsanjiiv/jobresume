@@ -1,55 +1,52 @@
 ## Goal
-Rewrite the landing page copy so it accurately reflects what the app actually does, in a professional and trustworthy tone. Numbers and claims will match real features (17 templates, PDF/DOCX export — no Print, no login, browser-only storage, ATS score with configurable weights, AI polish, resume upload/parse).
 
-## Copy corrections needed (facts vs current text)
-- "10+ Premium Templates" → **17 professional templates** (real count).
-- "PDF, DOCX & Print" → **PDF & DOCX export** (Print was removed).
-- "Loads in under 2 seconds" → remove unverifiable claim; replace with "Autosaves to your browser as you type."
-- "Join thousands…" → replace social-proof claim with a factual benefit statement.
-- 5-star rating row on final CTA → remove (no real reviews).
-- Hero subheading grammar fix ("instant your resume" → clean sentence).
+Keep desktop/tablet layouts intact while making mobile screens significantly friendlier: bigger tap targets, no accidental zoom on inputs, tighter vertical rhythm, cleaner nav, and no horizontal overflow.
 
-## Changes to `src/pages/Landing.tsx`
+## Changes
 
-### Nav
-- Keep as-is (labels already accurate).
+### 1. Global mobile polish — `src/index.css`
+- Add `input, select, textarea { font-size: 16px; }` for `@media (max-width: 640px)` so iOS Safari doesn't zoom on focus.
+- Add `.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }` and `.safe-top` for notched devices.
+- Add utility `.tap-44 { min-height: 44px; min-width: 44px; }` for icon buttons.
+- Widen the `.container` gutter override to `padding-inline: 1rem` on mobile (avoids the 0-gutter feel from shadcn default).
 
-### Hero
-- Eyebrow: "AI-assisted · No sign-up · Runs in your browser"
-- H1: "Build an interview-ready resume in minutes."
-- Sub: "Pick from 17 professional templates, refine your content with AI assistance, and check your ATS score in real time. No account, no watermark, no cost."
-- Buttons: keep "Start Building Free" / "Upload Existing Resume" / "Browse Templates"
-- Checklist row: "No sign-up required" · "No watermark" · "Free forever"
+### 2. Landing page — `src/pages/Landing.tsx`
+- Header: add a mobile hamburger (Sheet) that lists Features / Templates / ATS Score / How it works / Build Resume. Keep desktop nav as-is. Trim right-side CTA on `< sm` to icon-only Gauge link.
+- Hero: reduce `py-20 md:py-28` → `py-12 sm:py-16 md:py-24`; heading `text-3xl` → `text-4xl` on `sm`; stack CTA buttons full-width on mobile (`w-full sm:w-auto`); collapse the three checkmark lines into a wrapped row (`flex-wrap`, smaller gap).
+- Hide the floating hero preview on `< sm` (it eats a whole viewport). Show a compact "Preview a template ↓" chip instead.
+- Templates grid: keep 2 columns on mobile but shrink card padding + label to fit; add `snap-x` horizontal scroll fallback isn't needed — just ensure `min-w-0`.
+- "Final CTA" card: reduce `p-10 md:p-16` → `p-6 sm:p-10 md:p-16` and heading sizes accordingly.
+- Footer: already stacks; only ensure logos don't exceed viewport (`max-w-full`).
 
-### Features grid (6 cards)
-1. **AI writing assistance** — "Generate professional summaries, bullet points, and skill suggestions tailored to your role."
-2. **17 professional templates** — "Modern, classic, minimal, creative and sidebar layouts. Switch anytime with live preview."
-3. **Real-time ATS scoring** — "Score your resume, adjust category weights, and match keywords against target job descriptions."
-4. **PDF & DOCX export** — "Pixel-perfect downloads in both formats. No watermark on any export."
-5. **Private by design** — "No account required. Your resume data stays in your browser — nothing is uploaded."
-6. **Import your existing resume** — "Upload a PDF or DOCX and we'll extract your details into any template automatically."
+### 3. Builder — `src/pages/Builder.tsx`
+- Top bar: keep. Ensure export button label collapses to icon on `< sm` (`hidden sm:inline` on "Export").
+- Step selector: switch from `grid-cols-6` icons to a horizontally scrollable pill row on mobile (`flex overflow-x-auto snap-x`, each pill `min-w-[72px]`), showing icon + label always. Desktop keeps the 6-column grid.
+- Remove the redundant **inline** mobile preview block. On mobile users open preview via the Sheet (Eye button). This reclaims a full screen of scroll.
+- Add a **sticky bottom action bar** on mobile only: Back / Next (or Download on last step) with `.safe-bottom` and `.tap-44`. The existing in-flow Back/Next buttons stay hidden on mobile (`hidden sm:flex`), remain on desktop.
+- Move Customize/Score Tabs into a bottom Sheet triggered by a floating "Style · Score" chip so the form column stays focused on mobile. Desktop right-column layout is unchanged.
+- Sheet preview: add `p-3` on mobile, header showing template name + a "Download" button inside.
 
-### Section headings & subheads
-- Features: "Everything you need to land the interview" (keep) — sub: "Purpose-built tools for a faster, sharper resume."
-- Templates: "Choose from 17 professional templates" — sub: "Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable."
-- How it works: "Three steps to a job-ready resume" — cards:
-  1. "Add your details" — "Move through a guided step-by-step wizard. Sample content is pre-filled so you can start editing right away."
-  2. "Refine with AI" — "Generate summaries, achievement-focused bullet points, and role-specific skills."
-  3. "Export and apply" — "Download a pixel-perfect PDF or DOCX. No watermark, ever."
+### 4. ATS Score — `src/pages/ATSScore.tsx`
+- Reduce top padding on mobile (`py-6 sm:py-10 md:py-14`).
+- Drop the two-column `md:grid-cols-[1fr_320px]` — already `md:`, so mobile is fine; make the WeightsEditor a collapsible `<details>` on mobile so the score is the first thing visible after upload.
+- Enlarge upload dropzone tap area only slightly; keep click behaviour.
 
-### Final CTA
-- Remove 5-star row.
-- H2: "Start building your next resume today."
-- Sub: "Free to use, no account required. Your data never leaves your browser."
-- Button text: keep "Start Building Now".
+### 5. Steps forms (Personal / Experience / Education / Projects / Skills / Certifications)
+- Confirm every grid is `grid-cols-1 md:grid-cols-2` (Personal, Experience already are). Fix any leftover `grid-cols-2` on mobile inside Experience date row → keep as 2-col (they're short YYYY-MM inputs, still fits on 320px).
+- Add `.tap-44` (or `size="sm"` → default) on icon-only Move up/down/Delete buttons in Experience/Projects/Certifications so they meet 44px.
+- Ensure all `Textarea` uses `min-h-[120px]` on mobile so users can type meaningfully without expanding.
 
-### Footer
-- Tagline under Job Resume: "Create ATS-friendly resumes in minutes with 17 modern templates and AI-powered writing tools."
-- Bottom pill list: "17 templates" · "ATS score checker" · "PDF & DOCX export" · "Private & offline-friendly"
+### 6. Upload dialog — `src/components/UploadResumeDialog.tsx`
+- Dialog: on mobile use `max-w-[calc(100vw-1rem)] max-h-[92vh]`, reduce internal padding.
+- Template grid: keep 2 cols on mobile; scaled preview at `scale-[0.24]` is fine.
 
-## Meta tags (`index.html`)
-Out of scope per the answered question (Landing page only) — will not touch.
+## Out of scope
+
+- No changes to resume templates themselves, PDF/DOCX capture size (must stay 794×1123), pagination logic, AI/parser, or data model.
+- No new dependencies.
+- No dark-mode revamp.
 
 ## Verification
-- Build check.
-- Visually confirm each rewritten string appears on the page and no layout breaks.
+
+- Load `/`, `/builder`, `/ats-score` at 375×667 viewport via Playwright, screenshot each, confirm: no horizontal scroll, no cut controls, sticky bottom bar visible in Builder, hamburger opens Landing nav.
+- Also screenshot at 768 (tablet) and 1280 (desktop) to confirm no regression.

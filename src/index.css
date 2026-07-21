@@ -145,6 +145,18 @@ body,
   }
 }
 
+/* Prevent iOS Safari from zooming when focusing inputs */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .container {
+    padding-inline: 1rem;
+  }
+}
+
 @layer utilities {
   .gradient-hero {
     background: var(--gradient-hero);
