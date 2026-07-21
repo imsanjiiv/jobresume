@@ -274,9 +274,10 @@ export default function Landing() {
               © {new Date().getFullYear()} Job Resume. All rights reserved.
             </p>
             <div className="flex items-center gap-4 flex-wrap justify-center">
-              <span className="hover:text-primary transition-colors cursor-pointer">ATS Friendly</span>
-              <span className="hover:text-primary transition-colors cursor-pointer">Mobile Optimized</span>
-              <span className="hover:text-primary transition-colors cursor-pointer">Fast & Responsive</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">17 templates</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">ATS score checker</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">PDF & DOCX export</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">Private & offline-friendly</span>
             </div>
           </div>
         </div>
