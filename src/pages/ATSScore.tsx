@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import SEO from "@/components/SEO";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ScorePanel } from "@/components/resume/ScorePanel";
@@ -52,6 +53,20 @@ export default function ATSScore() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="ATS Score Checker — Test Your Resume for Free | Job Resume"
+        description="Upload a resume or use your saved draft to get an instant ATS compatibility score with configurable weights for skills, experience, education, and keywords."
+        path="/ats-score"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Job Resume ATS Score Checker",
+          url: "https://jobresume.lovable.app/ats-score",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }}
+      />
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b">
         <div className="container flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">

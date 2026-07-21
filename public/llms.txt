@@ -1,0 +1,11 @@
+# Job Resume
+
+> Free AI resume builder that runs entirely in the browser — no login, no watermark, PDF and DOCX export.
+
+Job Resume helps job seekers create ATS-friendly resumes in minutes using 17 professional templates, AI-assisted writing, and an ATS scoring tool. All data stays in the user's browser via localStorage.
+
+## Pages
+
+- [Home](/): Landing page with feature overview and template previews.
+- [Resume Builder](/builder): Step-by-step wizard to create and export a resume as PDF or DOCX.
+- [ATS Score Check](/ats-score): Upload or use a saved resume to get an ATS compatibility score with configurable weights.
