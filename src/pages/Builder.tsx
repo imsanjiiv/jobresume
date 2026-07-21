@@ -184,12 +184,7 @@ export default function Builder() {
             <span className="hidden sm:inline">Job Resume</span>
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <input ref={fileRef} type="file" accept="application/json" onChange={handleImport} className="hidden" />
-            <Button size="icon" variant="ghost" onClick={() => fileRef.current?.click()} title="Import JSON" className="hidden sm:inline-flex h-9 w-9"><Upload className="w-4 h-4" /></Button>
-            <Button size="icon" variant="ghost" onClick={() => downloadJSON(data, settings)} title="Backup JSON" className="hidden sm:inline-flex h-9 w-9"><FileJson className="w-4 h-4" /></Button>
             <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
-            <Button size="icon" variant="ghost" onClick={() => window.print()} title="Print" className="hidden md:inline-flex h-9 w-9"><Printer className="w-4 h-4" /></Button>
-            <Button size="sm" variant="outline" onClick={downloadDOCX} className="hidden sm:inline-flex"><FileType className="w-4 h-4" /> <span className="hidden md:inline">DOCX</span></Button>
             <Button size="sm" onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> PDF</Button>
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
