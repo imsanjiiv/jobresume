@@ -79,16 +79,16 @@ export default function Landing() {
         <div className="container relative py-20 md:py-28 grid lg:grid-cols-2 gap-12 items-center overflow-hidden px-4">
           <div className="space-y-6 animate-fade-in">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-              <Sparkles className="w-3.5 h-3.5" /> AI-powered · No login required
+              <Sparkles className="w-3.5 h-3.5" /> AI-assisted · No sign-up · Runs in your browser
             </span>
             <h1 className="font-display text-3xl sm:text-4xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
-  Build a job winning{" "}
+  Build an interview-ready{" "}
   <span className="text-gradient break-words">
     resume in minutes.
   </span>
 </h1>
             <p className="text-lg text-muted-foreground max-w-xl">
-              Beautiful templates. Smart AI suggestions. Real-time ATS scoring. Free, private, and instant your resume, perfected.
+              Pick from 17 professional templates, refine your content with AI assistance, and check your ATS score in real time. No account, no watermark, no cost.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full">
               <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow">
@@ -107,9 +107,9 @@ export default function Landing() {
             </div>
             <div className="flex items-center gap-6 pt-2 text-sm text-muted-foreground">
 
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No signup</span>
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No sign-up required</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No watermark</span>
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> 100% free</span>
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> Free forever</span>
             </div>
           </div>
           <div className="relative animate-scale-in">
