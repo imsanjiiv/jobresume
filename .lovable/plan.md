@@ -1,33 +1,34 @@
-
 ## Goal
-Fix vertical misalignment of colored section headings across every resume template — text sits too high/low inside its colored background — without touching each template's colors, fonts, sizes, or layout.
+Make DOCX export visually reflect the selected template while keeping text fully editable in Word. Build 4 DOCX style variants and route each of the 17 templates to the closest one.
 
-## Root cause
-`SectionTitle` in `src/components/resume/ResumePreview.tsx` renders `<h2>` variants that rely on the browser's default block line-box + inherited `Plus Jakarta Sans` line-height (~1.25). For variants with a colored/filled background or a border (e.g. `bold` chip `px-2 py-0.5`, `elegant`/`gradient` filled bars, `academic`/`sidebar` bordered), the glyph baseline sits above center, so text visually clings to the top edge. A few templates also bypass `SectionTitle` entirely (elegant, gradient, sidebar `<h3>` labels) and each hand-rolls its own heading, so the fix must be centralized.
+## Template → DOCX style mapping
+- **Modern** (accent color headings, clean single column): modern, gradient, bold, infographic, monogram
+- **Classic** (serif, centered name, ruled headings): classic, professional, executive, academic, elegant
+- **Sidebar** (two-column table: left contact/skills, right experience/education): sidebar, timeline, creative
+- **Minimal** (no color, thin rules, tight spacing): minimal, compact, technical, simple
 
-## Approach
-1. Refactor `SectionTitle` into a single reusable component that:
-   - Renders `<h2>` with `display:flex; align-items:center; justify-content:flex-start` (or `center` for the `bold` chip and `gradient` bar variants that were previously centered/inline-block).
-   - Uses `line-height: 1` and equal top/bottom padding per variant, so text is mathematically centered in the colored/bordered box.
-   - Sets a `min-height` per variant sized to `fontSize + 2*padding` so heights are consistent within a template.
-   - Removes all margin/translateY/line-height hacks; keeps existing `mb-2`/`mb-1` spacing between heading and body via the outer `<section>` (already provided by `sp.sec`).
-   - Preserves existing per-variant colors, font families, letter-spacing, border-radius, and font-size exactly.
-2. Replace every ad-hoc heading in `ResumePreview.tsx` that has a colored background/border with `SectionTitle` using the correct variant:
-   - `elegant` template's italic `<h2>` (lines ~412, 414, 422, 425) → new `variant="elegant"`.
-   - `gradient` template's `border-b` `<h2>` (lines ~446, 454, 457) → new `variant="gradient"`.
-   - `sidebar` template's `<h3>` labels (lines ~231, 242, 248) and other `<h3>` labels inside sidebars (~566, 572) → new small-label variant so the sidebar labels also center.
-3. Keep the `SectionTitle` component defined inside `ResumePreview.tsx` (same file, no new file) to minimize surface area, but structured so each template calls it identically.
-4. No changes to `ResumePaper.tsx` pagination, no changes to PDF export in `Builder.tsx`, no changes to print CSS in `src/index.css`. Because headings are pure CSS/HTML using standard flex + padding (no transforms, no absolute positioning), html2canvas and print will render them identically to preview — this is exactly what the requirements demand.
+## Changes
 
-## Files changed
-- `src/components/resume/ResumePreview.tsx` — rewrite `SectionTitle`, add `elegant`/`gradient`/sidebar-label variants, replace inline `<h2>`/`<h3>` heading nodes with `SectionTitle`.
+### `src/lib/exportDocx.ts` (rewrite)
+- Export `exportResumeAsDocx(data, templateId)` — accept the current template id.
+- Add `resolveDocxStyle(templateId): "modern" | "classic" | "sidebar" | "minimal"` using the mapping above (default `modern`).
+- Split rendering into 4 builders, each returning `Document`:
+  - `buildModernDocx` — sky-blue (#0EA5E9) uppercase headings with bottom border, left-aligned name (28pt bold), single column. Calibri.
+  - `buildClassicDocx` — centered name (Georgia/serif 30pt), small-caps headings with full-width top+bottom rule, justified body. Cambria.
+  - `buildSidebarDocx` — one full-width `Table` (no visible borders) with 35/65 column split. Left cell: name, contact stack, Skills, Languages, Personal Details. Right cell: Summary, Experience, Projects, Education, Certifications. Accent color fill on left cell (light sky tint `E0F2FE`). Calibri.
+  - `buildMinimalDocx` — no color, name 24pt bold, headings 12pt bold uppercase with letter-spacing, thin gray rule under headings, tighter spacing. Inter/Calibri.
+- Share existing helpers (`fmtDate`, bullet/date formatting). Each builder consumes the same normalized section list so Personal Details, Summary, Experience, Projects, Education, Skills (technical/soft), Certifications are all included.
+- Keep page margins ~0.5–0.75", A4/Letter default, `Packer.toBlob`.
 
-## Verification
-- Visual check in preview across all 17 templates (modern, professional, creative, minimal, executive, elegant, tech, compact, twoColumn, classic, bold, monogram, sidebar, timeline, gradient, academic, infographic).
-- Export PDF for the `bold`, `elegant`, `gradient`, and `sidebar` templates (the ones with filled/bordered heading backgrounds) and confirm heading text is vertically centered in the colored box, identical to the live preview.
-- Browser Print preview spot-check for `bold` and `gradient`.
-- `tsgo` typecheck.
+### `src/pages/Builder.tsx`
+- In the DOCX export handler, pass the current `templateId` (already in state) to `exportResumeAsDocx`.
+- No UI changes; dropdown stays "PDF / DOCX".
 
 ## Out of scope
-- No color, font, size, radius, or spacing changes to any template.
-- No changes to form steps, store, PDF pipeline, or pagination.
+- Pixel-perfect visual parity with the HTML preview (chose editable route).
+- New template picker inside DOCX flow — style is auto-derived from the selected template.
+- Font embedding: DOCX will reference Calibri/Cambria/Georgia (system fonts in Word); web fonts like Plus Jakarta Sans aren't embedded.
+
+## Verification
+- Build check.
+- Manually export each style family (pick one template per group) and confirm: headings render with correct color/border, sidebar layout uses a 2-column table, bullets appear under Experience/Projects, all Personal Details fields present, text is selectable/editable in Word/Google Docs.
