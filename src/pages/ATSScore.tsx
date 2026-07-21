@@ -79,15 +79,15 @@ export default function ATSScore() {
         </div>
       </header>
 
-      <main className="container py-10 md:py-14 max-w-3xl">
-        <div className="text-center mb-8">
+      <main className="container py-6 sm:py-10 md:py-14 max-w-3xl">
+        <div className="text-center mb-6 sm:mb-8">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
             <Gauge className="w-3.5 h-3.5" /> ATS Score Checker
           </span>
-          <h1 className="font-display text-3xl md:text-4xl font-extrabold mt-4">
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold mt-4">
             Check your resume's ATS score
           </h1>
-          <p className="text-muted-foreground mt-3">
+          <p className="text-sm sm:text-base text-muted-foreground mt-3">
             Upload a PDF/DOCX or score the resume you're building. Paste a job description for keyword matching.
           </p>
         </div>
