@@ -30,10 +30,9 @@ const STEPS = [
 ] as const;
 
 export default function Builder() {
-  const { data, setData, settings, setSettings, reset, importJSON } = useResumeStore();
+  const { data, setData, settings, setSettings, reset } = useResumeStore();
   const [step, setStep] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const updateData = (updater: (d: ResumeData) => ResumeData) => setData(updater(data));
