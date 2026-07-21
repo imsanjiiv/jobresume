@@ -252,7 +252,7 @@ export default function Builder() {
             {step < STEPS.length - 1 ? (
               <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 sm:flex-none">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
-              <Button onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow flex-1 sm:flex-none"><Download className="w-4 h-4" /> Download PDF</Button>
+              <ExportMenu label="Download Resume" />
             )}
           </div>
 
