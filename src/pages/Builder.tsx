@@ -132,9 +132,47 @@ export default function Builder() {
   };
 
   const downloadDOCX = async () => {
+    const wrapper = document.querySelector<HTMLElement>(".resume-export-wrapper");
+    const root = document.getElementById("resume-export");
+    if (!root || !wrapper) return;
     toast.loading("Generating DOCX…", { id: "docx" });
+    window.scrollTo(0, 0);
+    const prevStyle = wrapper.getAttribute("style") || "";
+    wrapper.setAttribute(
+      "style",
+      "position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1;"
+    );
     try {
-      const blob = await exportResumeAsDocx(data, settings.template);
+      const htmlToImage = await import("html-to-image");
+      if (document.fonts && (document.fonts as unknown as { ready?: Promise<unknown> }).ready) {
+        await (document.fonts as unknown as { ready: Promise<unknown> }).ready;
+      }
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+
+      const pages = Array.from(root.querySelectorAll<HTMLElement>(".resume-page"));
+      if (pages.length === 0) {
+        toast.error("Nothing to export", { id: "docx" });
+        return;
+      }
+      const A4_W_PX = 794;
+      const A4_H_PX = 1123;
+      const pageImages: string[] = [];
+      for (const page of pages) {
+        const dataUrl = await htmlToImage.toPng(page, {
+          pixelRatio: 2,
+          width: A4_W_PX,
+          height: A4_H_PX,
+          canvasWidth: A4_W_PX * 2,
+          canvasHeight: A4_H_PX * 2,
+          backgroundColor: "#ffffff",
+          cacheBust: true,
+          skipFonts: false,
+          style: { transform: "none", margin: "0" },
+        });
+        pageImages.push(dataUrl);
+      }
+      const blob = await buildDocxFromPageImages(pageImages);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -147,8 +185,11 @@ export default function Builder() {
     } catch (e) {
       console.error(e);
       toast.error("DOCX export failed", { id: "docx" });
+    } finally {
+      wrapper.setAttribute("style", prevStyle);
     }
   };
+
 
   const ExportMenu = ({ variant = "hero", size = "sm", label = "Download" }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string }) => (
     <DropdownMenu>
