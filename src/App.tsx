@@ -8,6 +8,7 @@ import ScrollToTop from "./components/ScrollToTop";
 
 import Index from "./pages/Index";
 import Builder from "./pages/Builder";
+import ATSScore from "./pages/ATSScore";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
