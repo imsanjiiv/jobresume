@@ -252,9 +252,9 @@ export default function Landing() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20">
+      <section className="py-14 sm:py-20">
         <div className="container">
-          <div className="rounded-3xl gradient-hero p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
+          <div className="rounded-3xl gradient-hero p-6 sm:p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
             <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 30%, white, transparent 50%)" }} />
             <div className="relative">
               <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
