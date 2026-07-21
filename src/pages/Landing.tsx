@@ -182,13 +182,13 @@ export default function Landing() {
       <section id="how" className="py-20 bg-secondary/30">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">3 steps to a stunning resume</h2>
+            <h2 className="font-display text-3xl md:text-4xl font-bold">Three steps to a job-ready resume</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              { n: "01", icon: FileText, t: "Fill in your info", d: "Walk through a clean step-by-step wizard. Demo data pre-filled." },
-              { n: "02", icon: Wand2, t: "Polish with AI", d: "Generate summaries, bullet points, and skills tailored to you." },
-              { n: "03", icon: Download, t: "Export & apply", d: "Download a high-quality PDF or DOCX. No watermark, ever." },
+              { n: "01", icon: FileText, t: "Add your details", d: "Move through a guided step-by-step wizard. Sample content is pre-filled so you can start editing right away." },
+              { n: "02", icon: Wand2, t: "Refine with AI", d: "Generate summaries, achievement-focused bullet points, and role-specific skills." },
+              { n: "03", icon: Download, t: "Export and apply", d: "Download a pixel-perfect PDF or DOCX. No watermark, ever." },
             ].map((s) => {
               const I = s.icon;
               return (
