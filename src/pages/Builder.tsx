@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import SEO from "@/components/SEO";
 import { Link, useSearchParams } from "react-router-dom";
 import { useResumeStore } from "@/store/resumeStore";
 import { ResumePaper } from "@/components/resume/ResumePaper";

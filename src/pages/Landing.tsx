@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import SEO from "@/components/SEO";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
@@ -49,6 +50,30 @@ const FEATURES = [
 export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Job Resume | Free AI Resume Builder, No Login Required"
+        description="Build an ATS-friendly resume with 17 templates, AI suggestions, and instant PDF or DOCX export. 100% free, no signup, runs in your browser."
+        path="/"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: "Job Resume",
+            url: "https://jobresume.lovable.app/",
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Any",
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+            description: "Free AI-powered resume builder with ATS scoring, 17 templates, and PDF/DOCX export.",
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "Job Resume",
+            url: "https://jobresume.lovable.app/",
+            logo: "https://jobresume.lovable.app/app-icon.png",
+          },
+        ]}
+      />
       {/* Nav */}
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b">
         <div className="container flex items-center justify-between h-16">

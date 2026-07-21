@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import SEO from "@/components/SEO";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ScorePanel } from "@/components/resume/ScorePanel";
