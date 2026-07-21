@@ -2,12 +2,13 @@ import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
 import { ResumePreview } from "@/components/resume/ResumePreview";
 import { UploadResumeDialog } from "@/components/UploadResumeDialog";
 import {
   Sparkles, Download, Palette, Shield, Zap, FileText,
-  CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload
+  CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload, Menu
 } from "lucide-react";
 
 const PAGE_W = 794;
