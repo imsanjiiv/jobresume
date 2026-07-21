@@ -169,6 +169,9 @@ export default function Builder() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+
+  const renderStep = () => {
+    switch (STEPS[step].id) {
       case "personal": return <PersonalStep data={data} setData={updateData} />;
       case "summary": return <SummaryStep data={data} setData={updateData} />;
       case "experience": return <ExperienceStep data={data} setData={updateData} />;
