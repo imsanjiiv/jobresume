@@ -1,34 +1,55 @@
 ## Goal
-Make DOCX export visually reflect the selected template while keeping text fully editable in Word. Build 4 DOCX style variants and route each of the 17 templates to the closest one.
+Rewrite the landing page copy so it accurately reflects what the app actually does, in a professional and trustworthy tone. Numbers and claims will match real features (17 templates, PDF/DOCX export — no Print, no login, browser-only storage, ATS score with configurable weights, AI polish, resume upload/parse).
 
-## Template → DOCX style mapping
-- **Modern** (accent color headings, clean single column): modern, gradient, bold, infographic, monogram
-- **Classic** (serif, centered name, ruled headings): classic, professional, executive, academic, elegant
-- **Sidebar** (two-column table: left contact/skills, right experience/education): sidebar, timeline, creative
-- **Minimal** (no color, thin rules, tight spacing): minimal, compact, technical, simple
+## Copy corrections needed (facts vs current text)
+- "10+ Premium Templates" → **17 professional templates** (real count).
+- "PDF, DOCX & Print" → **PDF & DOCX export** (Print was removed).
+- "Loads in under 2 seconds" → remove unverifiable claim; replace with "Autosaves to your browser as you type."
+- "Join thousands…" → replace social-proof claim with a factual benefit statement.
+- 5-star rating row on final CTA → remove (no real reviews).
+- Hero subheading grammar fix ("instant your resume" → clean sentence).
 
-## Changes
+## Changes to `src/pages/Landing.tsx`
 
-### `src/lib/exportDocx.ts` (rewrite)
-- Export `exportResumeAsDocx(data, templateId)` — accept the current template id.
-- Add `resolveDocxStyle(templateId): "modern" | "classic" | "sidebar" | "minimal"` using the mapping above (default `modern`).
-- Split rendering into 4 builders, each returning `Document`:
-  - `buildModernDocx` — sky-blue (#0EA5E9) uppercase headings with bottom border, left-aligned name (28pt bold), single column. Calibri.
-  - `buildClassicDocx` — centered name (Georgia/serif 30pt), small-caps headings with full-width top+bottom rule, justified body. Cambria.
-  - `buildSidebarDocx` — one full-width `Table` (no visible borders) with 35/65 column split. Left cell: name, contact stack, Skills, Languages, Personal Details. Right cell: Summary, Experience, Projects, Education, Certifications. Accent color fill on left cell (light sky tint `E0F2FE`). Calibri.
-  - `buildMinimalDocx` — no color, name 24pt bold, headings 12pt bold uppercase with letter-spacing, thin gray rule under headings, tighter spacing. Inter/Calibri.
-- Share existing helpers (`fmtDate`, bullet/date formatting). Each builder consumes the same normalized section list so Personal Details, Summary, Experience, Projects, Education, Skills (technical/soft), Certifications are all included.
-- Keep page margins ~0.5–0.75", A4/Letter default, `Packer.toBlob`.
+### Nav
+- Keep as-is (labels already accurate).
 
-### `src/pages/Builder.tsx`
-- In the DOCX export handler, pass the current `templateId` (already in state) to `exportResumeAsDocx`.
-- No UI changes; dropdown stays "PDF / DOCX".
+### Hero
+- Eyebrow: "AI-assisted · No sign-up · Runs in your browser"
+- H1: "Build an interview-ready resume in minutes."
+- Sub: "Pick from 17 professional templates, refine your content with AI assistance, and check your ATS score in real time. No account, no watermark, no cost."
+- Buttons: keep "Start Building Free" / "Upload Existing Resume" / "Browse Templates"
+- Checklist row: "No sign-up required" · "No watermark" · "Free forever"
 
-## Out of scope
-- Pixel-perfect visual parity with the HTML preview (chose editable route).
-- New template picker inside DOCX flow — style is auto-derived from the selected template.
-- Font embedding: DOCX will reference Calibri/Cambria/Georgia (system fonts in Word); web fonts like Plus Jakarta Sans aren't embedded.
+### Features grid (6 cards)
+1. **AI writing assistance** — "Generate professional summaries, bullet points, and skill suggestions tailored to your role."
+2. **17 professional templates** — "Modern, classic, minimal, creative and sidebar layouts. Switch anytime with live preview."
+3. **Real-time ATS scoring** — "Score your resume, adjust category weights, and match keywords against target job descriptions."
+4. **PDF & DOCX export** — "Pixel-perfect downloads in both formats. No watermark on any export."
+5. **Private by design** — "No account required. Your resume data stays in your browser — nothing is uploaded."
+6. **Import your existing resume** — "Upload a PDF or DOCX and we'll extract your details into any template automatically."
+
+### Section headings & subheads
+- Features: "Everything you need to land the interview" (keep) — sub: "Purpose-built tools for a faster, sharper resume."
+- Templates: "Choose from 17 professional templates" — sub: "Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable."
+- How it works: "Three steps to a job-ready resume" — cards:
+  1. "Add your details" — "Move through a guided step-by-step wizard. Sample content is pre-filled so you can start editing right away."
+  2. "Refine with AI" — "Generate summaries, achievement-focused bullet points, and role-specific skills."
+  3. "Export and apply" — "Download a pixel-perfect PDF or DOCX. No watermark, ever."
+
+### Final CTA
+- Remove 5-star row.
+- H2: "Start building your next resume today."
+- Sub: "Free to use, no account required. Your data never leaves your browser."
+- Button text: keep "Start Building Now".
+
+### Footer
+- Tagline under Job Resume: "Create ATS-friendly resumes in minutes with 17 modern templates and AI-powered writing tools."
+- Bottom pill list: "17 templates" · "ATS score checker" · "PDF & DOCX export" · "Private & offline-friendly"
+
+## Meta tags (`index.html`)
+Out of scope per the answered question (Landing page only) — will not touch.
 
 ## Verification
 - Build check.
-- Manually export each style family (pick one template per group) and confirm: headings render with correct color/border, sidebar layout uses a 2-column table, bullets appear under Experience/Projects, all Personal Details fields present, text is selectable/editable in Word/Google Docs.
+- Visually confirm each rewritten string appears on the page and no layout breaks.

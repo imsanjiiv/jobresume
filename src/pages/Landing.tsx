@@ -38,12 +38,12 @@ function ScaledPreview() {
 }
 
 const FEATURES = [
-  { icon: Sparkles, title: "AI-Powered Writing", desc: "Generate summaries, bullet points, and skill suggestions tailored to your job title." },
-  { icon: Palette, title: "10+ Premium Templates", desc: "Modern, professional, creative, and minimal switch instantly with live preview." },
-  { icon: Gauge, title: "ATS Score Checker", desc: "Real-time scoring and keyword matching so you beat the resume bots." },
-  { icon: Download, title: "PDF, DOCX & Print", desc: "High-quality exports with no watermark. Your resume, your way." },
-  { icon: Shield, title: "100% Private", desc: "No login required. Everything stays in your browser." },
-  { icon: Zap, title: "Lightning Fast", desc: "Auto-saves as you type. Loads in under 2 seconds." },
+  { icon: Sparkles, title: "AI writing assistance", desc: "Generate professional summaries, bullet points, and skill suggestions tailored to your role." },
+  { icon: Palette, title: "17 professional templates", desc: "Modern, classic, minimal, creative and sidebar layouts. Switch anytime with live preview." },
+  { icon: Gauge, title: "Real-time ATS scoring", desc: "Score your resume, adjust category weights, and match keywords against target job descriptions." },
+  { icon: Download, title: "PDF & DOCX export", desc: "Pixel-perfect downloads in both formats. No watermark on any export." },
+  { icon: Shield, title: "Private by design", desc: "No account required. Your resume data stays in your browser — nothing is uploaded." },
+  { icon: Upload, title: "Import your existing resume", desc: "Upload a PDF or DOCX and we'll extract your details into any template automatically." },
 ];
 
 export default function Landing() {
