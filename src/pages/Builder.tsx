@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown,
-  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown, SlidersHorizontal
 } from "lucide-react";
 import { buildDocxFromPageImages } from "@/lib/exportDocx";
 import { toast } from "sonner";
