@@ -131,9 +131,44 @@ export default function Builder() {
     }
   };
 
+  const downloadDOCX = async () => {
+    toast.loading("Generating DOCX…", { id: "docx" });
+    try {
+      const blob = await exportResumeAsDocx(data);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success("DOCX downloaded", { id: "docx" });
+    } catch (e) {
+      console.error(e);
+      toast.error("DOCX export failed", { id: "docx" });
+    }
+  };
 
-  const renderStep = () => {
-    switch (STEPS[step].id) {
+  const ExportMenu = ({ variant = "hero", size = "sm", label = "Download" }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string }) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size={size} className="gradient-hero text-primary-foreground shadow-glow">
+          <Download className="w-4 h-4" /> {label} <ChevronDown className="w-4 h-4 opacity-80" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>Choose format</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={downloadPDF}>
+          <FileDown className="w-4 h-4 mr-2" /> Download as PDF
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={downloadDOCX}>
+          <FileType className="w-4 h-4 mr-2" /> Download as DOCX
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
       case "personal": return <PersonalStep data={data} setData={updateData} />;
       case "summary": return <SummaryStep data={data} setData={updateData} />;
       case "experience": return <ExperienceStep data={data} setData={updateData} />;
