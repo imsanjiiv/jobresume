@@ -14,9 +14,13 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
-  ArrowLeft, ArrowRight, Download, RotateCcw, Eye,
-  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
+  ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown,
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown
 } from "lucide-react";
+import { exportResumeAsDocx } from "@/lib/exportDocx";
 import { toast } from "sonner";
 import { ResumeData, ResumeSettings } from "@/types/resume";
 
@@ -127,6 +131,44 @@ export default function Builder() {
     }
   };
 
+  const downloadDOCX = async () => {
+    toast.loading("Generating DOCX…", { id: "docx" });
+    try {
+      const blob = await exportResumeAsDocx(data);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success("DOCX downloaded", { id: "docx" });
+    } catch (e) {
+      console.error(e);
+      toast.error("DOCX export failed", { id: "docx" });
+    }
+  };
+
+  const ExportMenu = ({ variant = "hero", size = "sm", label = "Download" }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string }) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size={size} className="gradient-hero text-primary-foreground shadow-glow">
+          <Download className="w-4 h-4" /> {label} <ChevronDown className="w-4 h-4 opacity-80" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>Choose format</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={downloadPDF}>
+          <FileDown className="w-4 h-4 mr-2" /> Download as PDF
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={downloadDOCX}>
+          <FileType className="w-4 h-4 mr-2" /> Download as DOCX
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
   const renderStep = () => {
     switch (STEPS[step].id) {
@@ -153,7 +195,7 @@ export default function Builder() {
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
             <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
-            <Button size="sm" onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow"><Download className="w-4 h-4" /> PDF</Button>
+            <ExportMenu label="Export" />
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
               <SheetTrigger asChild>
@@ -210,7 +252,7 @@ export default function Builder() {
             {step < STEPS.length - 1 ? (
               <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 sm:flex-none">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
-              <Button onClick={downloadPDF} className="gradient-hero text-primary-foreground shadow-glow flex-1 sm:flex-none"><Download className="w-4 h-4" /> Download PDF</Button>
+              <ExportMenu label="Download Resume" />
             )}
           </div>
 
