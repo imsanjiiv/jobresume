@@ -1,0 +1,133 @@
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { ScorePanel } from "@/components/resume/ScorePanel";
+import { useResumeStore } from "@/store/resumeStore";
+import { parseResumeFile } from "@/lib/resumeParser";
+import { ResumeData } from "@/types/resume";
+import { toast } from "sonner";
+import { ArrowLeft, FileUp, Gauge, Loader2, RefreshCw, Upload } from "lucide-react";
+
+export default function ATSScore() {
+  const { data: saved } = useResumeStore();
+  const [uploaded, setUploaded] = useState<ResumeData | null>(null);
+  const [parsing, setParsing] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const active = uploaded || saved;
+
+  const handleFile = async (f: File) => {
+    setParsing(true);
+    try {
+      const { data, usedAI } = await parseResumeFile(f);
+      setUploaded(data);
+      toast.success(usedAI ? "Resume extracted with AI" : "Resume extracted");
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to parse resume");
+    } finally {
+      setParsing(false);
+    }
+  };
+
+  const onPick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f) handleFile(f);
+    e.target.value = "";
+  };
+
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files?.[0];
+    if (f) handleFile(f);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b">
+        <div className="container flex items-center justify-between h-16">
+          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
+            <img src="/app-icon.png" alt="Job Resume logo" className="w-8 h-8" />
+            Job Resume
+          </Link>
+          <Button asChild variant="ghost" size="sm">
+            <Link to="/"><ArrowLeft className="w-4 h-4" /> Back</Link>
+          </Button>
+        </div>
+      </header>
+
+      <main className="container py-10 md:py-14 max-w-3xl">
+        <div className="text-center mb-8">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+            <Gauge className="w-3.5 h-3.5" /> ATS Score Checker
+          </span>
+          <h1 className="font-display text-3xl md:text-4xl font-extrabold mt-4">
+            Check your resume's ATS score
+          </h1>
+          <p className="text-muted-foreground mt-3">
+            Upload a PDF/DOCX or score the resume you're building. Paste a job description for keyword matching.
+          </p>
+        </div>
+
+        <div
+          onDrop={onDrop}
+          onDragOver={(e) => e.preventDefault()}
+          className="border-2 border-dashed rounded-2xl p-8 text-center hover:border-primary transition-smooth cursor-pointer bg-card"
+          onClick={() => !parsing && fileRef.current?.click()}
+        >
+          {parsing ? (
+            <div className="space-y-2">
+              <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary" />
+              <p className="font-medium">Extracting your resume…</p>
+            </div>
+          ) : (
+            <>
+              <FileUp className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+              <p className="font-medium">
+                {uploaded ? "Upload a different resume" : "Upload a resume to score"}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Supports .pdf and .docx · Stays in your browser
+              </p>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                className="hidden"
+                onChange={onPick}
+              />
+            </>
+          )}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+          <span>
+            Scoring:{" "}
+            <span className="font-medium text-foreground">
+              {uploaded ? "Uploaded resume" : "Your saved builder resume"}
+            </span>
+          </span>
+          {uploaded && (
+            <button
+              className="inline-flex items-center gap-1 hover:text-foreground"
+              onClick={() => setUploaded(null)}
+            >
+              <RefreshCw className="w-3 h-3" /> Use saved resume
+            </button>
+          )}
+        </div>
+
+        <div className="mt-8 rounded-2xl border bg-card p-6 shadow-sm">
+          <ScorePanel data={active} />
+        </div>
+
+        <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+          <Button asChild className="gradient-hero text-primary-foreground shadow-glow">
+            <Link to="/builder">
+              <Upload className="w-4 h-4" /> Improve in Builder
+            </Link>
+          </Button>
+        </div>
+      </main>
+    </div>
+  );
+}

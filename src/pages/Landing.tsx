@@ -59,11 +59,17 @@ export default function Landing() {
           <nav className="hidden md:flex items-center gap-8 text-sm">
             <a href="#features" className="text-muted-foreground hover:text-foreground transition-smooth">Features</a>
             <a href="#templates" className="text-muted-foreground hover:text-foreground transition-smooth">Templates</a>
+            <Link to="/ats-score" className="text-muted-foreground hover:text-foreground transition-smooth">ATS Score</Link>
             <a href="#how" className="text-muted-foreground hover:text-foreground transition-smooth">How it works</a>
           </nav>
-          <Button asChild className="gradient-hero text-primary-foreground shadow-glow">
-            <Link to="/builder">Build Resume <ArrowRight className="w-4 h-4" /></Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <Link to="/ats-score"><Gauge className="w-4 h-4" /> ATS Score</Link>
+            </Button>
+            <Button asChild className="gradient-hero text-primary-foreground shadow-glow">
+              <Link to="/builder">Build Resume <ArrowRight className="w-4 h-4" /></Link>
+            </Button>
+          </div>
         </div>
       </header>
 
