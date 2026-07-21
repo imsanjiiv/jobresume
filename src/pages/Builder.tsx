@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
-  ArrowLeft, ArrowRight, Download, FileJson, Printer, RotateCcw, Eye,
-  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, Upload, FileType
+  ArrowLeft, ArrowRight, Download, RotateCcw, Eye,
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge
 } from "lucide-react";
 import { toast } from "sonner";
 import { ResumeData, ResumeSettings } from "@/types/resume";
