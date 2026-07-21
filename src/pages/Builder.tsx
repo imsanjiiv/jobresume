@@ -192,11 +192,13 @@ export default function Builder() {
   };
 
 
-  const ExportMenu = ({ variant = "hero", size = "sm", label = "Download" }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string }) => (
+  const ExportMenu = ({ variant = "hero", size = "sm", label = "Download", compactLabel = false }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string; compactLabel?: boolean }) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size={size} className="gradient-hero text-primary-foreground shadow-glow">
-          <Download className="w-4 h-4" /> {label} <ChevronDown className="w-4 h-4 opacity-80" />
+          <Download className="w-4 h-4" />
+          <span className={compactLabel ? "hidden sm:inline" : ""}>{label}</span>
+          <ChevronDown className="w-4 h-4 opacity-80" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
