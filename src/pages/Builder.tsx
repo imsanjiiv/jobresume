@@ -57,21 +57,6 @@ export default function Builder() {
   const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));
 
-  const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const parsed = JSON.parse(r.result as string);
-        importJSON(parsed);
-        toast.success("Resume imported");
-      } catch {
-        toast.error("Invalid JSON file");
-      }
-    };
-    r.readAsText(f);
-  };
 
   const downloadPDF = async () => {
     const wrapper = document.querySelector<HTMLElement>(".resume-export-wrapper");
