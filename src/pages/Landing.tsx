@@ -191,13 +191,13 @@ export default function Landing() {
       </section>
 
       {/* Templates */}
-      <section id="templates" className="py-20">
+      <section id="templates" className="py-14 sm:py-20">
         <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">Choose from 17 professional templates</h2>
-            <p className="text-muted-foreground mt-3">Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable.</p>
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold">Choose from 17 professional templates</h2>
+            <p className="text-sm sm:text-base text-muted-foreground mt-3">Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable.</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             {TEMPLATES.map((t) => (
               <Link
                 key={t.id}
