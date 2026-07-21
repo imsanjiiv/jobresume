@@ -210,11 +210,8 @@ export default function Landing() {
           <div className="rounded-3xl gradient-hero p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
             <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 30%, white, transparent 50%)" }} />
             <div className="relative">
-              <div className="flex justify-center gap-1 mb-4">
-                {[...Array(5)].map((_, i) => <Star key={i} className="w-5 h-5 fill-current" />)}
-              </div>
-              <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Your dream job is one resume away.</h2>
-              <p className="opacity-90 mb-6 max-w-xl mx-auto">Join thousands building beautiful, ATS-friendly resumes in minutes no account needed.</p>
+              <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
+              <p className="opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your data never leaves your browser.</p>
               <Button asChild size="lg" variant="secondary" className="text-foreground">
                 <Link to="/builder">Start Building Now <ArrowRight className="w-4 h-4" /></Link>
               </Button>
