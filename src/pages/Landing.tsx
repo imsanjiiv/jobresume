@@ -257,8 +257,8 @@ export default function Landing() {
           <div className="rounded-3xl gradient-hero p-6 sm:p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
             <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 30%, white, transparent 50%)" }} />
             <div className="relative">
-              <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
-              <p className="opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your data never leaves your browser.</p>
+              <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
+              <p className="text-sm sm:text-base opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your data never leaves your browser.</p>
               <Button asChild size="lg" variant="secondary" className="text-foreground">
                 <Link to="/builder">Start Building Now <ArrowRight className="w-4 h-4" /></Link>
               </Button>
