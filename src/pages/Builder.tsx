@@ -253,14 +253,14 @@ export default function Builder() {
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
             <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
-            <ExportMenu label="Export" />
+            <ExportMenu label="Export" compactLabel />
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
               <SheetTrigger asChild>
-                <Button size="icon" variant="outline" className="lg:hidden h-9 w-9"><Eye className="w-4 h-4" /></Button>
+                <Button size="icon" variant="outline" className="lg:hidden tap-44" aria-label="Preview resume"><Eye className="w-4 h-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-4">
-                <div className="pt-4">
+              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-3 sm:p-4">
+                <div className="pt-6">
                   <ResumePaper data={data} settings={settings} />
                 </div>
               </SheetContent>
