@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown,
-  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown, SlidersHorizontal
 } from "lucide-react";
 import { buildDocxFromPageImages } from "@/lib/exportDocx";
 import { toast } from "sonner";
@@ -192,11 +192,13 @@ export default function Builder() {
   };
 
 
-  const ExportMenu = ({ variant = "hero", size = "sm", label = "Download" }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string }) => (
+  const ExportMenu = ({ variant = "hero", size = "sm", label = "Download", compactLabel = false }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string; compactLabel?: boolean }) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size={size} className="gradient-hero text-primary-foreground shadow-glow">
-          <Download className="w-4 h-4" /> {label} <ChevronDown className="w-4 h-4 opacity-80" />
+          <Download className="w-4 h-4" />
+          <span className={compactLabel ? "hidden sm:inline" : ""}>{label}</span>
+          <ChevronDown className="w-4 h-4 opacity-80" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
@@ -251,14 +253,14 @@ export default function Builder() {
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
             <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
-            <ExportMenu label="Export" />
+            <ExportMenu label="Export" compactLabel />
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
               <SheetTrigger asChild>
-                <Button size="icon" variant="outline" className="lg:hidden h-9 w-9"><Eye className="w-4 h-4" /></Button>
+                <Button size="icon" variant="outline" className="lg:hidden tap-44" aria-label="Preview resume"><Eye className="w-4 h-4" /></Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-4">
-                <div className="pt-4">
+              <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-3 sm:p-4">
+                <div className="pt-6">
                   <ResumePaper data={data} settings={settings} />
                 </div>
               </SheetContent>
@@ -267,7 +269,7 @@ export default function Builder() {
         </div>
       </header>
 
-      <div className="container py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 px-3 sm:px-6">
+      <div className="container py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 pb-28 lg:pb-6">
         {/* Left: form */}
         <div className="lg:col-span-7 space-y-4 min-w-0">
           {/* Step progress */}
@@ -279,7 +281,32 @@ export default function Builder() {
             <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
               <div className="h-full gradient-hero transition-smooth" style={{ width: `${progress}%` }} />
             </div>
-            <div className="mt-4 grid grid-cols-6 gap-1">
+
+            {/* Mobile: horizontal scroll pill row */}
+            <div className="mt-4 -mx-3 sm:hidden">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 snap-x">
+                {STEPS.map((s, i) => {
+                  const Icon = s.icon;
+                  const active = i === step;
+                  const done = i < step;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => setStep(i)}
+                      className={`snap-start shrink-0 flex flex-col items-center gap-1 px-3 py-2 rounded-xl border transition-smooth min-w-[72px] min-h-[56px] ${
+                        active ? "bg-primary/10 text-primary border-primary/40" : done ? "text-foreground border-border" : "text-muted-foreground border-border"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span className="text-[11px] font-medium">{s.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop: 6-column grid */}
+            <div className="mt-4 hidden sm:grid grid-cols-6 gap-1">
               {STEPS.map((s, i) => {
                 const Icon = s.icon;
                 const active = i === step;
@@ -291,7 +318,7 @@ export default function Builder() {
                     className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth min-h-[44px] ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
                   >
                     <Icon className="w-4 h-4" />
-                    <span className="text-[10px] font-medium hidden sm:inline">{s.label}</span>
+                    <span className="text-[10px] font-medium">{s.label}</span>
                   </button>
                 );
               })}
@@ -303,35 +330,14 @@ export default function Builder() {
             {renderStep()}
           </div>
 
-          <div className="flex justify-between gap-2">
-            <Button variant="outline" onClick={prev} disabled={step === 0} className="flex-1 sm:flex-none"><ArrowLeft className="w-4 h-4" /> Back</Button>
+          {/* Desktop nav buttons (mobile uses sticky bottom bar) */}
+          <div className="hidden sm:flex justify-between gap-2">
+            <Button variant="outline" onClick={prev} disabled={step === 0}><ArrowLeft className="w-4 h-4" /> Back</Button>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 sm:flex-none">Next <ArrowRight className="w-4 h-4" /></Button>
+              <Button onClick={next} className="gradient-hero text-primary-foreground">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
               <ExportMenu label="Download Resume" />
             )}
-          </div>
-
-          {/* Mobile inline preview */}
-          <div className="lg:hidden rounded-2xl border bg-card p-3 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Live Preview</p>
-            <ResumePaper data={data} settings={settings} />
-          </div>
-
-          {/* Customize / Score tabs (mobile) */}
-          <div className="lg:hidden">
-            <Tabs defaultValue="customize">
-              <TabsList className="w-full">
-                <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Customize</TabsTrigger>
-                <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
-              </TabsList>
-              <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-2">
-                <CustomizePanel settings={settings} setSettings={updateSettings} />
-              </TabsContent>
-              <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-2">
-                <ScorePanel data={data} />
-              </TabsContent>
-            </Tabs>
           </div>
         </div>
 
@@ -355,6 +361,46 @@ export default function Builder() {
               </TabsContent>
             </Tabs>
           </div>
+        </div>
+      </div>
+
+      {/* Mobile sticky bottom nav bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t safe-bottom no-print">
+        <div className="flex items-center gap-2 px-3 pt-2">
+          <Button variant="outline" onClick={prev} disabled={step === 0} className="flex-1 tap-44">
+            <ArrowLeft className="w-4 h-4" /> Back
+          </Button>
+          {/* Style / Score sheet trigger */}
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="icon" className="tap-44" aria-label="Style and score">
+                <SlidersHorizontal className="w-4 h-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="bottom" className="max-h-[85vh] overflow-auto p-4 rounded-t-2xl">
+              <div className="pt-4">
+                <Tabs defaultValue="customize">
+                  <TabsList className="w-full">
+                    <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Style</TabsTrigger>
+                    <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-3">
+                    <CustomizePanel settings={settings} setSettings={updateSettings} />
+                  </TabsContent>
+                  <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-3">
+                    <ScorePanel data={data} />
+                  </TabsContent>
+                </Tabs>
+              </div>
+            </SheetContent>
+          </Sheet>
+          {step < STEPS.length - 1 ? (
+            <Button onClick={next} className="gradient-hero text-primary-foreground flex-1 tap-44">
+              Next <ArrowRight className="w-4 h-4" />
+            </Button>
+          ) : (
+            <div className="flex-1"><ExportMenu label="Download" /></div>
+          )}
         </div>
       </div>
 

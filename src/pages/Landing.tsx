@@ -2,12 +2,13 @@ import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
 import { ResumePreview } from "@/components/resume/ResumePreview";
 import { UploadResumeDialog } from "@/components/UploadResumeDialog";
 import {
   Sparkles, Download, Palette, Shield, Zap, FileText,
-  CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload
+  CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload, Menu
 } from "lucide-react";
 
 const PAGE_W = 794;
@@ -76,8 +77,8 @@ export default function Landing() {
       />
       {/* Nav */}
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b">
-        <div className="container flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
+        <div className="container flex items-center justify-between h-16 gap-2">
+          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold shrink-0">
             <img src="/app-icon.png" alt="Job Resume logo" className="w-8 h-8" />
             Job Resume
           </Link>
@@ -91,9 +92,31 @@ export default function Landing() {
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link to="/ats-score"><Gauge className="w-4 h-4" /> ATS Score</Link>
             </Button>
-            <Button asChild className="gradient-hero text-primary-foreground shadow-glow">
+            <Button asChild className="gradient-hero text-primary-foreground shadow-glow hidden sm:inline-flex">
               <Link to="/builder">Build Resume <ArrowRight className="w-4 h-4" /></Link>
             </Button>
+            <Button asChild size="sm" className="gradient-hero text-primary-foreground shadow-glow sm:hidden">
+              <Link to="/builder">Build</Link>
+            </Button>
+            {/* Mobile hamburger */}
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button size="icon" variant="ghost" className="md:hidden tap-44" aria-label="Open menu">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-72">
+                <nav className="flex flex-col gap-1 pt-8 text-base">
+                  <a href="#features" className="px-3 py-3 rounded-lg hover:bg-secondary">Features</a>
+                  <a href="#templates" className="px-3 py-3 rounded-lg hover:bg-secondary">Templates</a>
+                  <Link to="/ats-score" className="px-3 py-3 rounded-lg hover:bg-secondary">ATS Score</Link>
+                  <a href="#how" className="px-3 py-3 rounded-lg hover:bg-secondary">How it works</a>
+                  <Link to="/builder" className="mt-3 px-3 py-3 rounded-lg gradient-hero text-primary-foreground text-center font-medium">
+                    Build Resume
+                  </Link>
+                </nav>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </header>
@@ -101,43 +124,42 @@ export default function Landing() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-glow pointer-events-none" />
-        <div className="container relative py-20 md:py-28 grid lg:grid-cols-2 gap-12 items-center overflow-hidden px-4">
-          <div className="space-y-6 animate-fade-in">
+        <div className="container relative py-12 sm:py-16 md:py-24 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center overflow-hidden">
+          <div className="space-y-5 sm:space-y-6 animate-fade-in">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
               <Sparkles className="w-3.5 h-3.5" /> AI-assisted · No sign-up · Runs in your browser
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
-  Build an interview-ready{" "}
-  <span className="text-gradient break-words">
-    resume in minutes.
-  </span>
-</h1>
-            <p className="text-lg text-muted-foreground max-w-xl">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
+              Build an interview-ready{" "}
+              <span className="text-gradient break-words">
+                resume in minutes.
+              </span>
+            </h1>
+            <p className="text-base sm:text-lg text-muted-foreground max-w-xl">
               Pick from 17 professional templates, refine your content with AI assistance, and check your ATS score in real time. No account, no watermark, no cost.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full">
-              <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow">
+              <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow w-full sm:w-auto">
                 <Link to="/builder">Start Building Free <ArrowRight className="w-4 h-4" /></Link>
               </Button>
               <UploadResumeDialog
                 trigger={
-                  <Button size="lg" variant="outline">
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto">
                     <Upload className="w-4 h-4" /> Upload Existing Resume
                   </Button>
                 }
               />
-              <Button asChild size="lg" variant="ghost">
+              <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
                 <a href="#templates">Browse Templates</a>
               </Button>
             </div>
-            <div className="flex items-center gap-6 pt-2 text-sm text-muted-foreground">
-
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs sm:text-sm text-muted-foreground">
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No sign-up required</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No watermark</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> Free forever</span>
             </div>
           </div>
-          <div className="relative animate-scale-in">
+          <div className="relative animate-scale-in hidden sm:block">
             <div className="absolute -inset-6 gradient-hero opacity-20 blur-3xl rounded-full" />
             <ScaledPreview />
           </div>
@@ -145,13 +167,13 @@ export default function Landing() {
       </section>
 
       {/* Features */}
-      <section id="features" className="py-20 bg-secondary/30">
+      <section id="features" className="py-14 sm:py-20 bg-secondary/30">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="font-display text-3xl md:text-4xl font-bold">Everything you need to land the interview</h2>
             <p className="text-muted-foreground mt-3">Purpose-built tools for a faster, sharper resume.</p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {FEATURES.map((f) => {
               const I = f.icon;
               return (
@@ -169,13 +191,13 @@ export default function Landing() {
       </section>
 
       {/* Templates */}
-      <section id="templates" className="py-20">
+      <section id="templates" className="py-14 sm:py-20">
         <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">Choose from 17 professional templates</h2>
-            <p className="text-muted-foreground mt-3">Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable.</p>
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold">Choose from 17 professional templates</h2>
+            <p className="text-sm sm:text-base text-muted-foreground mt-3">Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable.</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
             {TEMPLATES.map((t) => (
               <Link
                 key={t.id}
@@ -204,7 +226,7 @@ export default function Landing() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="py-20 bg-secondary/30">
+      <section id="how" className="py-14 sm:py-20 bg-secondary/30">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="font-display text-3xl md:text-4xl font-bold">Three steps to a job-ready resume</h2>
@@ -230,13 +252,13 @@ export default function Landing() {
       </section>
 
       {/* Final CTA */}
-      <section className="py-20">
+      <section className="py-14 sm:py-20">
         <div className="container">
-          <div className="rounded-3xl gradient-hero p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
+          <div className="rounded-3xl gradient-hero p-6 sm:p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
             <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 30%, white, transparent 50%)" }} />
             <div className="relative">
-              <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
-              <p className="opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your data never leaves your browser.</p>
+              <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
+              <p className="text-sm sm:text-base opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your data never leaves your browser.</p>
               <Button asChild size="lg" variant="secondary" className="text-foreground">
                 <Link to="/builder">Start Building Now <ArrowRight className="w-4 h-4" /></Link>
               </Button>

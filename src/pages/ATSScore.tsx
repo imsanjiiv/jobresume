@@ -79,15 +79,15 @@ export default function ATSScore() {
         </div>
       </header>
 
-      <main className="container py-10 md:py-14 max-w-3xl">
-        <div className="text-center mb-8">
+      <main className="container py-6 sm:py-10 md:py-14 max-w-3xl">
+        <div className="text-center mb-6 sm:mb-8">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
             <Gauge className="w-3.5 h-3.5" /> ATS Score Checker
           </span>
-          <h1 className="font-display text-3xl md:text-4xl font-extrabold mt-4">
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold mt-4">
             Check your resume's ATS score
           </h1>
-          <p className="text-muted-foreground mt-3">
+          <p className="text-sm sm:text-base text-muted-foreground mt-3">
             Upload a PDF/DOCX or score the resume you're building. Paste a job description for keyword matching.
           </p>
         </div>
@@ -141,14 +141,19 @@ export default function ATSScore() {
         </div>
 
         <div ref={scoreRef} className="mt-8 grid gap-6 md:grid-cols-[1fr_320px] scroll-mt-24">
-          <div className="rounded-2xl border bg-card p-6 shadow-sm order-1">
+          <div className="rounded-2xl border bg-card p-4 sm:p-6 shadow-sm order-1">
             <ScorePanel data={active} weights={weights} />
           </div>
-          <aside className="rounded-2xl border bg-card p-6 shadow-sm h-fit md:sticky md:top-24 order-2">
-            <WeightsEditor value={weights} onChange={setWeights} />
-            <p className="text-[11px] text-muted-foreground mt-4">
-              Adjust how much each category contributes to your overall score. Saved locally in your browser.
-            </p>
+          <aside className="rounded-2xl border bg-card p-4 sm:p-6 shadow-sm h-fit md:sticky md:top-24 order-2">
+            <details className="md:!open" open>
+              <summary className="md:hidden cursor-pointer text-sm font-semibold mb-3 select-none">
+                Adjust scoring weights
+              </summary>
+              <WeightsEditor value={weights} onChange={setWeights} />
+              <p className="text-[11px] text-muted-foreground mt-4">
+                Adjust how much each category contributes to your overall score. Saved locally in your browser.
+              </p>
+            </details>
           </aside>
         </div>
 
