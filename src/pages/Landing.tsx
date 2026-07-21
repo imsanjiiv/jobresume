@@ -77,8 +77,8 @@ export default function Landing() {
       />
       {/* Nav */}
       <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b">
-        <div className="container flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
+        <div className="container flex items-center justify-between h-16 gap-2">
+          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold shrink-0">
             <img src="/app-icon.png" alt="Job Resume logo" className="w-8 h-8" />
             Job Resume
           </Link>
@@ -92,9 +92,31 @@ export default function Landing() {
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link to="/ats-score"><Gauge className="w-4 h-4" /> ATS Score</Link>
             </Button>
-            <Button asChild className="gradient-hero text-primary-foreground shadow-glow">
+            <Button asChild className="gradient-hero text-primary-foreground shadow-glow hidden sm:inline-flex">
               <Link to="/builder">Build Resume <ArrowRight className="w-4 h-4" /></Link>
             </Button>
+            <Button asChild size="sm" className="gradient-hero text-primary-foreground shadow-glow sm:hidden">
+              <Link to="/builder">Build</Link>
+            </Button>
+            {/* Mobile hamburger */}
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button size="icon" variant="ghost" className="md:hidden tap-44" aria-label="Open menu">
+                  <Menu className="w-5 h-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-72">
+                <nav className="flex flex-col gap-1 pt-8 text-base">
+                  <a href="#features" className="px-3 py-3 rounded-lg hover:bg-secondary">Features</a>
+                  <a href="#templates" className="px-3 py-3 rounded-lg hover:bg-secondary">Templates</a>
+                  <Link to="/ats-score" className="px-3 py-3 rounded-lg hover:bg-secondary">ATS Score</Link>
+                  <a href="#how" className="px-3 py-3 rounded-lg hover:bg-secondary">How it works</a>
+                  <Link to="/builder" className="mt-3 px-3 py-3 rounded-lg gradient-hero text-primary-foreground text-center font-medium">
+                    Build Resume
+                  </Link>
+                </nav>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </header>
@@ -102,43 +124,42 @@ export default function Landing() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-glow pointer-events-none" />
-        <div className="container relative py-20 md:py-28 grid lg:grid-cols-2 gap-12 items-center overflow-hidden px-4">
-          <div className="space-y-6 animate-fade-in">
+        <div className="container relative py-12 sm:py-16 md:py-24 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center overflow-hidden">
+          <div className="space-y-5 sm:space-y-6 animate-fade-in">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
               <Sparkles className="w-3.5 h-3.5" /> AI-assisted · No sign-up · Runs in your browser
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
-  Build an interview-ready{" "}
-  <span className="text-gradient break-words">
-    resume in minutes.
-  </span>
-</h1>
-            <p className="text-lg text-muted-foreground max-w-xl">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
+              Build an interview-ready{" "}
+              <span className="text-gradient break-words">
+                resume in minutes.
+              </span>
+            </h1>
+            <p className="text-base sm:text-lg text-muted-foreground max-w-xl">
               Pick from 17 professional templates, refine your content with AI assistance, and check your ATS score in real time. No account, no watermark, no cost.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full">
-              <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow">
+              <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow w-full sm:w-auto">
                 <Link to="/builder">Start Building Free <ArrowRight className="w-4 h-4" /></Link>
               </Button>
               <UploadResumeDialog
                 trigger={
-                  <Button size="lg" variant="outline">
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto">
                     <Upload className="w-4 h-4" /> Upload Existing Resume
                   </Button>
                 }
               />
-              <Button asChild size="lg" variant="ghost">
+              <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
                 <a href="#templates">Browse Templates</a>
               </Button>
             </div>
-            <div className="flex items-center gap-6 pt-2 text-sm text-muted-foreground">
-
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs sm:text-sm text-muted-foreground">
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No sign-up required</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No watermark</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> Free forever</span>
             </div>
           </div>
-          <div className="relative animate-scale-in">
+          <div className="relative animate-scale-in hidden sm:block">
             <div className="absolute -inset-6 gradient-hero opacity-20 blur-3xl rounded-full" />
             <ScaledPreview />
           </div>
