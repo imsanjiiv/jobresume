@@ -38,12 +38,12 @@ function ScaledPreview() {
 }
 
 const FEATURES = [
-  { icon: Sparkles, title: "AI-Powered Writing", desc: "Generate summaries, bullet points, and skill suggestions tailored to your job title." },
-  { icon: Palette, title: "10+ Premium Templates", desc: "Modern, professional, creative, and minimal switch instantly with live preview." },
-  { icon: Gauge, title: "ATS Score Checker", desc: "Real-time scoring and keyword matching so you beat the resume bots." },
-  { icon: Download, title: "PDF, DOCX & Print", desc: "High-quality exports with no watermark. Your resume, your way." },
-  { icon: Shield, title: "100% Private", desc: "No login required. Everything stays in your browser." },
-  { icon: Zap, title: "Lightning Fast", desc: "Auto-saves as you type. Loads in under 2 seconds." },
+  { icon: Sparkles, title: "AI writing assistance", desc: "Generate professional summaries, bullet points, and skill suggestions tailored to your role." },
+  { icon: Palette, title: "17 professional templates", desc: "Modern, classic, minimal, creative and sidebar layouts. Switch anytime with live preview." },
+  { icon: Gauge, title: "Real-time ATS scoring", desc: "Score your resume, adjust category weights, and match keywords against target job descriptions." },
+  { icon: Download, title: "PDF & DOCX export", desc: "Pixel-perfect downloads in both formats. No watermark on any export." },
+  { icon: Shield, title: "Private by design", desc: "No account required. Your resume data stays in your browser — nothing is uploaded." },
+  { icon: Upload, title: "Import your existing resume", desc: "Upload a PDF or DOCX and we'll extract your details into any template automatically." },
 ];
 
 export default function Landing() {
@@ -79,16 +79,16 @@ export default function Landing() {
         <div className="container relative py-20 md:py-28 grid lg:grid-cols-2 gap-12 items-center overflow-hidden px-4">
           <div className="space-y-6 animate-fade-in">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-              <Sparkles className="w-3.5 h-3.5" /> AI-powered · No login required
+              <Sparkles className="w-3.5 h-3.5" /> AI-assisted · No sign-up · Runs in your browser
             </span>
             <h1 className="font-display text-3xl sm:text-4xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
-  Build a job winning{" "}
+  Build an interview-ready{" "}
   <span className="text-gradient break-words">
     resume in minutes.
   </span>
 </h1>
             <p className="text-lg text-muted-foreground max-w-xl">
-              Beautiful templates. Smart AI suggestions. Real-time ATS scoring. Free, private, and instant your resume, perfected.
+              Pick from 17 professional templates, refine your content with AI assistance, and check your ATS score in real time. No account, no watermark, no cost.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full">
               <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow">
@@ -107,9 +107,9 @@ export default function Landing() {
             </div>
             <div className="flex items-center gap-6 pt-2 text-sm text-muted-foreground">
 
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No signup</span>
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No sign-up required</span>
               <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No watermark</span>
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> 100% free</span>
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> Free forever</span>
             </div>
           </div>
           <div className="relative animate-scale-in">
@@ -124,7 +124,7 @@ export default function Landing() {
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="font-display text-3xl md:text-4xl font-bold">Everything you need to land the interview</h2>
-            <p className="text-muted-foreground mt-3">Powerful tools that make resume writing effortless.</p>
+            <p className="text-muted-foreground mt-3">Purpose-built tools for a faster, sharper resume.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {FEATURES.map((f) => {
@@ -147,8 +147,8 @@ export default function Landing() {
       <section id="templates" className="py-20">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">Pick your perfect template</h2>
-            <p className="text-muted-foreground mt-3">10+ professionally designed templates. Switch anytime, customize colors and fonts.</p>
+            <h2 className="font-display text-3xl md:text-4xl font-bold">Choose from 17 professional templates</h2>
+            <p className="text-muted-foreground mt-3">Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable.</p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {TEMPLATES.map((t) => (
@@ -182,13 +182,13 @@ export default function Landing() {
       <section id="how" className="py-20 bg-secondary/30">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">3 steps to a stunning resume</h2>
+            <h2 className="font-display text-3xl md:text-4xl font-bold">Three steps to a job-ready resume</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              { n: "01", icon: FileText, t: "Fill in your info", d: "Walk through a clean step-by-step wizard. Demo data pre-filled." },
-              { n: "02", icon: Wand2, t: "Polish with AI", d: "Generate summaries, bullet points, and skills tailored to you." },
-              { n: "03", icon: Download, t: "Export & apply", d: "Download a high-quality PDF or DOCX. No watermark, ever." },
+              { n: "01", icon: FileText, t: "Add your details", d: "Move through a guided step-by-step wizard. Sample content is pre-filled so you can start editing right away." },
+              { n: "02", icon: Wand2, t: "Refine with AI", d: "Generate summaries, achievement-focused bullet points, and role-specific skills." },
+              { n: "03", icon: Download, t: "Export and apply", d: "Download a pixel-perfect PDF or DOCX. No watermark, ever." },
             ].map((s) => {
               const I = s.icon;
               return (
@@ -210,11 +210,8 @@ export default function Landing() {
           <div className="rounded-3xl gradient-hero p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
             <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 30%, white, transparent 50%)" }} />
             <div className="relative">
-              <div className="flex justify-center gap-1 mb-4">
-                {[...Array(5)].map((_, i) => <Star key={i} className="w-5 h-5 fill-current" />)}
-              </div>
-              <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Your dream job is one resume away.</h2>
-              <p className="opacity-90 mb-6 max-w-xl mx-auto">Join thousands building beautiful, ATS-friendly resumes in minutes no account needed.</p>
+              <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
+              <p className="opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your data never leaves your browser.</p>
               <Button asChild size="lg" variant="secondary" className="text-foreground">
                 <Link to="/builder">Start Building Now <ArrowRight className="w-4 h-4" /></Link>
               </Button>
@@ -243,8 +240,7 @@ export default function Landing() {
                   Job Resume
                 </h3>
                 <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                  Create professional ATS-friendly resumes in minutes with modern
-                  templates and AI-powered tools.
+                  Create ATS-friendly resumes in minutes with 17 modern templates and AI-powered writing tools.
                 </p>
               </div>
             </a>
@@ -278,9 +274,10 @@ export default function Landing() {
               © {new Date().getFullYear()} Job Resume. All rights reserved.
             </p>
             <div className="flex items-center gap-4 flex-wrap justify-center">
-              <span className="hover:text-primary transition-colors cursor-pointer">ATS Friendly</span>
-              <span className="hover:text-primary transition-colors cursor-pointer">Mobile Optimized</span>
-              <span className="hover:text-primary transition-colors cursor-pointer">Fast & Responsive</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">17 templates</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">ATS score checker</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">PDF & DOCX export</span>
+              <span className="hover:text-primary transition-colors cursor-pointer">Private & offline-friendly</span>
             </div>
           </div>
         </div>
