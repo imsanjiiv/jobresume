@@ -134,7 +134,7 @@ export default function Builder() {
   const downloadDOCX = async () => {
     toast.loading("Generating DOCX…", { id: "docx" });
     try {
-      const blob = await exportResumeAsDocx(data);
+      const blob = await exportResumeAsDocx(data, settings.template);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
