@@ -1,10 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ScorePanel } from "@/components/resume/ScorePanel";
+import { WeightsEditor } from "@/components/resume/WeightsEditor";
 import { useResumeStore } from "@/store/resumeStore";
 import { parseResumeFile } from "@/lib/resumeParser";
 import { ResumeData } from "@/types/resume";
+import { CategoryWeights, loadWeights, saveWeights } from "@/lib/resumeScore";
 import { toast } from "sonner";
 import { ArrowLeft, FileUp, Gauge, Loader2, RefreshCw, Upload } from "lucide-react";
 
@@ -12,7 +14,10 @@ export default function ATSScore() {
   const { data: saved } = useResumeStore();
   const [uploaded, setUploaded] = useState<ResumeData | null>(null);
   const [parsing, setParsing] = useState(false);
+  const [weights, setWeights] = useState<CategoryWeights>(() => loadWeights());
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { saveWeights(weights); }, [weights]);
 
   const active = uploaded || saved;
 
@@ -116,8 +121,16 @@ export default function ATSScore() {
           )}
         </div>
 
-        <div className="mt-8 rounded-2xl border bg-card p-6 shadow-sm">
-          <ScorePanel data={active} />
+        <div className="mt-8 grid gap-6 md:grid-cols-[1fr_320px]">
+          <div className="rounded-2xl border bg-card p-6 shadow-sm order-2 md:order-1">
+            <ScorePanel data={active} weights={weights} />
+          </div>
+          <aside className="rounded-2xl border bg-card p-6 shadow-sm h-fit md:sticky md:top-24 order-1 md:order-2">
+            <WeightsEditor value={weights} onChange={setWeights} />
+            <p className="text-[11px] text-muted-foreground mt-4">
+              Adjust how much each category contributes to your overall score. Saved locally in your browser.
+            </p>
+          </aside>
         </div>
 
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
