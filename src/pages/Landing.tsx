@@ -124,7 +124,7 @@ export default function Landing() {
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="font-display text-3xl md:text-4xl font-bold">Everything you need to land the interview</h2>
-            <p className="text-muted-foreground mt-3">Powerful tools that make resume writing effortless.</p>
+            <p className="text-muted-foreground mt-3">Purpose-built tools for a faster, sharper resume.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {FEATURES.map((f) => {
