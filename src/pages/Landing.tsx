@@ -240,8 +240,7 @@ export default function Landing() {
                   Job Resume
                 </h3>
                 <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                  Create professional ATS-friendly resumes in minutes with modern
-                  templates and AI-powered tools.
+                  Create ATS-friendly resumes in minutes with 17 modern templates and AI-powered writing tools.
                 </p>
               </div>
             </a>
