@@ -228,6 +228,20 @@ export default function Builder() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Resume Builder — Create an ATS-Friendly Resume | Job Resume"
+        description="Step-by-step resume builder with 17 templates, AI writing help, and one-click PDF or DOCX export. No signup required."
+        path="/builder"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Job Resume Builder",
+          url: "https://jobresume.lovable.app/builder",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }}
+      />
       {/* Top bar */}
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b no-print">
         <div className="container flex items-center justify-between h-14 gap-2 px-3 sm:px-6">
