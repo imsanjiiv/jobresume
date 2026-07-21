@@ -141,14 +141,19 @@ export default function ATSScore() {
         </div>
 
         <div ref={scoreRef} className="mt-8 grid gap-6 md:grid-cols-[1fr_320px] scroll-mt-24">
-          <div className="rounded-2xl border bg-card p-6 shadow-sm order-1">
+          <div className="rounded-2xl border bg-card p-4 sm:p-6 shadow-sm order-1">
             <ScorePanel data={active} weights={weights} />
           </div>
-          <aside className="rounded-2xl border bg-card p-6 shadow-sm h-fit md:sticky md:top-24 order-2">
-            <WeightsEditor value={weights} onChange={setWeights} />
-            <p className="text-[11px] text-muted-foreground mt-4">
-              Adjust how much each category contributes to your overall score. Saved locally in your browser.
-            </p>
+          <aside className="rounded-2xl border bg-card p-4 sm:p-6 shadow-sm h-fit md:sticky md:top-24 order-2">
+            <details className="md:!open" open>
+              <summary className="md:hidden cursor-pointer text-sm font-semibold mb-3 select-none">
+                Adjust scoring weights
+              </summary>
+              <WeightsEditor value={weights} onChange={setWeights} />
+              <p className="text-[11px] text-muted-foreground mt-4">
+                Adjust how much each category contributes to your overall score. Saved locally in your browser.
+              </p>
+            </details>
           </aside>
         </div>
 
