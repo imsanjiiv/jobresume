@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useResumeStore, downloadJSON } from "@/store/resumeStore";
+import { useResumeStore } from "@/store/resumeStore";
 import { ResumePaper } from "@/components/resume/ResumePaper";
 import { PersonalStep } from "@/components/resume/steps/PersonalStep";
 import { SummaryStep } from "@/components/resume/steps/SummaryStep";
