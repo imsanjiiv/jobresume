@@ -167,7 +167,7 @@ export default function Landing() {
       </section>
 
       {/* Features */}
-      <section id="features" className="py-20 bg-secondary/30">
+      <section id="features" className="py-14 sm:py-20 bg-secondary/30">
         <div className="container">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="font-display text-3xl md:text-4xl font-bold">Everything you need to land the interview</h2>
