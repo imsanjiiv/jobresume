@@ -116,35 +116,61 @@ export default function About() {
           animate="show"
           variants={fadeUp}
           transition={{ duration: 0.5 }}
-          className="text-center py-8 md:py-14"
+          className="py-8 md:py-14"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-primary" /> About Me
-          </div>
-          <p className="text-muted-foreground text-lg">Hi, I'm</p>
-          <h1 className="font-display text-4xl md:text-6xl font-bold mt-1 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-            Sanjeev Kumar
-          </h1>
-          <p className="text-lg md:text-xl mt-3 text-muted-foreground">
-            IT Engineer <span className="text-primary">|</span> System Administrator{" "}
-            <span className="text-primary">|</span> Cloud & Network Enthusiast
-          </p>
-          <p className="max-w-2xl mx-auto mt-5 text-base md:text-lg leading-relaxed text-muted-foreground">
-            I am an IT Engineer passionate about Windows Server Administration, Networking,
-            Cloud Technologies, and IT Infrastructure. I enjoy solving technical problems,
-            learning new technologies, and building reliable systems that improve business
-            productivity.
-          </p>
-          <p className="text-sm text-muted-foreground mt-4">Get to know the person behind the resume.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow transition-transform hover:scale-[1.03]">
-              <Link to="/builder">View Resume <ArrowRight className="w-4 h-4" /></Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="transition-transform hover:scale-[1.03]">
-              <a href={`mailto:${CONTACT_EMAIL}`}><Mail className="w-4 h-4" /> Contact Me</a>
-            </Button>
+          <div className="grid md:grid-cols-[1fr_auto] gap-8 md:gap-12 items-center">
+            <div className="text-center md:text-left order-2 md:order-1">
+              <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground mb-4">
+                <Sparkles className="w-3.5 h-3.5 text-primary" /> About Me
+              </div>
+              <p className="text-muted-foreground text-lg">Hi, I'm</p>
+              <h1 className="font-display text-4xl md:text-6xl font-bold mt-1 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+                Sanjeev Kumar
+              </h1>
+              <p className="text-base md:text-xl mt-3 text-muted-foreground">
+                IT Engineer <span className="text-primary">|</span> System Administrator{" "}
+                <span className="text-primary">|</span> Cloud & Network Enthusiast
+              </p>
+              <p className="mt-5 text-base leading-relaxed text-muted-foreground">
+                I am an IT Engineer passionate about Windows Server Administration, Networking,
+                Cloud Technologies, and IT Infrastructure. I enjoy solving technical problems,
+                learning new technologies, and building reliable systems that improve business
+                productivity.
+              </p>
+              <p className="text-sm text-muted-foreground mt-4">Get to know the person behind the resume.</p>
+              <div className="mt-7 flex flex-wrap md:justify-start justify-center gap-3">
+                <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow transition-transform hover:scale-[1.03]">
+                  <Link to="/builder">View Resume <ArrowRight className="w-4 h-4" /></Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="transition-transform hover:scale-[1.03]">
+                  <a href={`mailto:${CONTACT_EMAIL}`}><Mail className="w-4 h-4" /> Contact Me</a>
+                </Button>
+              </div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="order-1 md:order-2 flex justify-center md:justify-end"
+            >
+              <div className="relative">
+                <div aria-hidden className="absolute inset-0 rounded-full bg-primary/20 blur-3xl scale-110" />
+                <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-64 md:h-64 rounded-full overflow-hidden ring-4 ring-primary/30 ring-offset-4 ring-offset-background shadow-xl">
+                  <img
+                    src="/sanjeev.webp"
+                    alt="Portrait of Sanjeev Kumar, IT Engineer"
+                    width={256}
+                    height={256}
+                    loading="eager"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </motion.div>
           </div>
         </motion.section>
+
 
         {/* Quick Information */}
         <motion.section
