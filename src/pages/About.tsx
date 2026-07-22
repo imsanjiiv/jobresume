@@ -139,9 +139,6 @@ export default function About() {
               </p>
               <p className="text-sm text-muted-foreground mt-4">Get to know the person behind the resume.</p>
               <div className="mt-7 flex flex-wrap md:justify-start justify-center gap-3">
-                <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow transition-transform hover:scale-[1.03]">
-                  <Link to="/builder">View Resume <ArrowRight className="w-4 h-4" /></Link>
-                </Button>
                 <Button asChild size="lg" variant="outline" className="transition-transform hover:scale-[1.03]">
                   <a href={`mailto:${CONTACT_EMAIL}`}><Mail className="w-4 h-4" /> Contact Me</a>
                 </Button>
