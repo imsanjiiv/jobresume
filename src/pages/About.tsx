@@ -120,7 +120,7 @@ export default function About() {
         >
           <div className="grid md:grid-cols-[1fr_auto] gap-8 md:gap-12 items-center">
             <div className="text-center md:text-left order-2 md:order-1">
-              <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground mb-4">
+              <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold text-foreground mb-4">
                 <Sparkles className="w-3.5 h-3.5 text-primary" /> About Me
               </div>
               <p className="text-muted-foreground text-lg">Hi, I'm</p>
