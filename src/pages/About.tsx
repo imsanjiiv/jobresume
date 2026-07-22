@@ -340,9 +340,6 @@ export default function About() {
                 <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow transition-transform hover:scale-[1.03]">
                   <a href={`mailto:${CONTACT_EMAIL}`}><Mail className="w-4 h-4" /> Contact Me</a>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="transition-transform hover:scale-[1.03]">
-                  <Link to="/builder"><Download className="w-4 h-4" /> Download Resume</Link>
-                </Button>
               </div>
             </CardContent>
           </Card>
