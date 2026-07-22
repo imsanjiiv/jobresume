@@ -111,6 +111,7 @@ export default function Landing() {
                   <a href="#features" className="px-3 py-3 rounded-lg hover:bg-secondary">Features</a>
                   <a href="#templates" className="px-3 py-3 rounded-lg hover:bg-secondary">Templates</a>
                   <Link to="/ats-score" className="px-3 py-3 rounded-lg hover:bg-secondary">ATS Score</Link>
+                  <Link to="/about" className="px-3 py-3 rounded-lg hover:bg-secondary">About</Link>
                   <a href="#how" className="px-3 py-3 rounded-lg hover:bg-secondary">How it works</a>
                   <Link to="/builder" className="mt-3 px-3 py-3 rounded-lg gradient-hero text-primary-foreground text-center font-medium">
                     Build Resume
