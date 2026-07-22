@@ -124,7 +124,7 @@ export default function About() {
                 <Sparkles className="w-3.5 h-3.5 text-primary" /> About Me
               </div>
               <p className="text-muted-foreground text-lg">Hi, I'm</p>
-              <h1 className="font-display text-4xl md:text-6xl font-bold mt-1 bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+              <h1 className="font-display text-4xl md:text-6xl font-bold mt-1 text-foreground">
                 Sanjeev Kumar
               </h1>
               <p className="text-base md:text-xl mt-3 text-muted-foreground">
