@@ -18,7 +18,7 @@ if [ -d "dist" ]; then
     git commit -m "Configure GitHub Pages deployment"
     git push origin main
     echo "🎉 Deployment configured! GitHub Actions will handle the rest."
-    echo "📡 App will be live at: https://isanjiiv.github.io/jobresume/"
+    echo "📡 App will be live at: https://imsanjiiv.github.io/jobresume/"
 else
     echo "❌ Build failed. Check errors above."
     exit 1

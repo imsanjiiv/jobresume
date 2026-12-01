@@ -51,7 +51,7 @@ Once you run any of the above options:
    - Deploy to GitHub Pages
 
 2. **Your app will be live at:**
-   - https://isanjiiv.github.io/jobresume/
+   - https://imsanjiiv.github.io/jobresume/
 
 3. **Check deployment status:**
    - Go to your repository on GitHub
