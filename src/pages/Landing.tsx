@@ -32,8 +32,8 @@ const STEPS = [
   { n: "3", icon: Download, t: "Export and apply", d: "Download a PDF or an editable Word file, or print it. No watermark, ever." },
 ];
 
-/** The six templates shown first; the rest appear under "View All". */
-const POPULAR: TemplateId[] = ["modern", "professional", "minimal", "twoColumn", "creative", "classic"];
+/** The eight templates shown first (two rows of four on a wide screen); the rest appear under "View All". */
+const POPULAR: TemplateId[] = ["modern", "professional", "minimal", "twoColumn", "creative", "classic", "executive", "sidebar"];
 
 const ATS_POINTS = [
   "Upload a PDF or Word resume, or check the one you are building here",
@@ -165,14 +165,14 @@ export default function Landing() {
           <div className="mx-auto mb-6 max-w-2xl text-center">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">Popular templates</h2>
             <p className="mt-2 text-muted-foreground">
-              Six of our {COUNT} designs. {draft ? "The previews show your own resume." : "The previews show sample content."} Colours and fonts can be changed later.
+              Eight of our {COUNT} designs. {draft ? "The previews show your own resume." : "The previews show sample content."} Colours and fonts can be changed later.
             </p>
           </div>
           <TemplateGallery
             data={draft ?? DEFAULT_RESUME}
             sampleContent={!draft}
             featured={POPULAR}
-            gridClassName="grid-cols-2 md:grid-cols-3 xl:grid-cols-6"
+            gridClassName="grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             onUse={(id) => navigate(`/builder?template=${id}`)}
           />
         </div>

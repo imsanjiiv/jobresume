@@ -156,7 +156,7 @@ export function TemplateGallery({
           <Button variant="outline" size="sm" className="mt-3" onClick={() => { setLayout("all"); setCategory("all"); }}>Show all templates</Button>
         </div>
       ) : (
-        <ul className={cn("grid gap-3 sm:gap-4", !collapsed && "mt-4", (collapsed || !featured ? gridClassName : undefined) ?? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5")}>
+        <ul className={cn("grid gap-3 sm:gap-4", !collapsed && "mt-4", (collapsed || !featured ? gridClassName : undefined) ?? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4")}>
           {shown.map((t) => {
             const active = selected === t.id;
             return (
