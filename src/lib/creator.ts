@@ -17,7 +17,6 @@ export const CREATOR = {
   bio: [
     "I'm an IT Engineer passionate about cloud computing, cybersecurity and building smart digital solutions. I created Job Resume to make professional resume building simple, free and accessible to everyone.",
   ],
-  skills: ["Windows Server", "Active Directory", "Networking", "AWS & Azure", "Cybersecurity", "IT Automation", "Web Development", "AI Integrations"],
   socials: [
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/imsanjiiv/" },
     { id: "github", label: "GitHub", url: "https://github.com/imsanjiiv" },

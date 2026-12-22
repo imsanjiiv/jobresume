@@ -43,7 +43,7 @@ export function CreatorSocials({ className = "" }: { className?: string }) {
   );
 }
 
-/** "Meet the creator" for the home page: profile, skills, portfolio, socials and other projects. */
+/** "Meet the creator" for the home page: profile, portfolio, socials and other projects. */
 export function CreatorSection({ className = "" }: { className?: string }) {
   return (
     <MotionConfig reducedMotion="user">
@@ -78,17 +78,6 @@ export function CreatorSection({ className = "" }: { className?: string }) {
             <motion.div variants={fadeUp} className="mt-4 max-w-2xl space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
               {CREATOR.bio.map((p) => <p key={p}>{p}</p>)}
             </motion.div>
-
-            <motion.ul variants={fadeUp} aria-label="Technical skills" className="mt-5 flex flex-wrap gap-2">
-              {CREATOR.skills.map((s) => (
-                <li
-                  key={s}
-                  className="rounded-full border border-primary/30 bg-secondary px-3 py-1 text-xs font-medium text-accent-foreground"
-                >
-                  {s}
-                </li>
-              ))}
-            </motion.ul>
 
             <motion.div variants={fadeUp} className="mt-6 flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="shadow-glow">
