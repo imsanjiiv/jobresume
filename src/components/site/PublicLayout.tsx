@@ -29,8 +29,11 @@ export default function PublicLayout() {
     const delay = afterMenu.current ? 350 : 0;
     afterMenu.current = false;
     if (!location.hash) {
-      window.scrollTo({ top: 0 });
-      return;
+      // Twice: a smooth scroll still running from the previous page would otherwise carry on.
+      const toTop = () => window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      toTop();
+      const frame = requestAnimationFrame(toTop);
+      return () => cancelAnimationFrame(frame);
     }
     let tries = 0;
     let timer = window.setTimeout(function go() {

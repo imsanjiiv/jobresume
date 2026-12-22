@@ -114,6 +114,9 @@ export async function buildResumePdf(pages: HTMLElement[], pageSize: PageSize): 
   }
 
   const ratio = 2;
+  // Warm-up: on a slow or busy device the first picture can be drawn before the resume's fonts
+  // are ready inside it, which would put a fallback font in the PDF. This one is thrown away.
+  await pageToPng(pages[0], 1).catch(() => undefined);
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i];
     const png = await pageToPng(page, ratio);

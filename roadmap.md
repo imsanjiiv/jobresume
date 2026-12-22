@@ -1,19 +1,19 @@
 # Roadmap
 
 ## Page-level UI/UX improvement (brief of 22 Dec 2026)
-- [ ] 2. Design system: darker blue buttons, green/amber/red status colours, slate neutrals, focus states, reduced motion, no global overflow hacks
-- [ ] 3. Home page: shared header, Continue / Start blank / Try sample, compact creator, working footer links
-- [ ] 4. Reusable template gallery (filters, preview, use) on home, builder and upload
-- [ ] 5. Builder: three-panel workspace, toolbar, More menu for destructive actions
-- [ ] 6. Separate step progress, real resume completeness and ATS estimate
-- [ ] 7. Forms: readable labels, collapsible entries, optional personal details, empty states
-- [ ] 8. Design panel in collapsible groups with visual template choice
-- [ ] 9. ATS Score dashboard: choose source, job matching first, advanced weights, confirm before replacing
-- [ ] 10. Upload flow: upload → extract → review → template → builder, with AI disclosure and backup offer
-- [ ] 11. Export menu labels and states
-- [ ] 12. Phone and tablet: Edit / Preview modes and bottom navigation
-- [ ] 13. About page inside the shared site header and footer
-- [ ] 14. Split content taller than one page instead of clipping it
+- [x] 2. Design system: darker blue buttons, green/amber/red status colours, slate neutrals, focus states, reduced motion, no global overflow hacks
+- [x] 3. Home page: shared header, Continue / Start blank / Try sample, compact creator, working footer links
+- [x] 4. Reusable template gallery (filters, preview, use) on home, builder and upload
+- [x] 5. Builder: three-panel workspace, toolbar, More menu for destructive actions
+- [x] 6. Separate step progress, real resume completeness and ATS estimate
+- [x] 7. Forms: readable labels, collapsible entries, optional personal details, empty states
+- [x] 8. Design panel in collapsible groups with visual template choice
+- [x] 9. ATS Score dashboard: choose source, job matching first, advanced weights, confirm before replacing
+- [x] 10. Upload flow: upload → extract → review → template → builder, with AI disclosure and backup offer
+- [x] 11. Export menu labels and states
+- [x] 12. Phone and tablet: Edit / Preview modes and bottom navigation
+- [x] 13. About page inside the shared site header and footer
+- [x] 14. Split content taller than one page instead of clipping it
 - [ ] 15. Tests at 360–1920px, unit tests, lint, production build, final report
 
 ## Still open from earlier
@@ -25,5 +25,5 @@
 - [ ] Opening the Word file in Microsoft Word itself (checked in LibreOffice only)
 - [ ] Word file is styled like the template but is not pixel-identical
 - [ ] react-router and zod advisories whose fixes need a major-version upgrade
-- [ ] Real printer / real phone run
+- [ ] Real printer / real phone run (including the on-screen keyboard on a real phone)
 - [ ] Request limiting on the AI helper

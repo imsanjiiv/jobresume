@@ -150,9 +150,13 @@ function usePages(doc: ResumeDoc, pageHeight: number) {
     ro.observe(root);
     let alive = true;
     document.fonts?.ready.then(() => alive && measure());
+    // A font that arrives later (slow connection, busy device) changes line heights again.
+    const onFonts = () => alive && measure();
+    document.fonts?.addEventListener?.("loadingdone", onFonts);
     return () => {
       alive = false;
       ro.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", onFonts);
     };
   }, [doc, pageHeight]);
 

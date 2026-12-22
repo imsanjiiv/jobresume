@@ -1,8 +1,8 @@
 # Job Resume
 
-> Free AI resume builder that runs entirely in the browser — no login, no watermark, PDF and DOCX export.
+> Free AI resume builder with no login and no watermark, PDF and DOCX export.
 
-Job Resume helps job seekers create ATS-friendly resumes in minutes using 17 professional templates, AI-assisted writing, and an ATS scoring tool. All data stays in the user's browser via localStorage.
+Job Resume helps job seekers create ATS-friendly resumes in minutes using 17 professional templates, AI-assisted writing, and an ATS scoring tool. The resume is saved in the user's browser via localStorage; text is sent to the AI service only when an AI button is used or a resume file is uploaded.
 
 ## Pages
 

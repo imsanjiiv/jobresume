@@ -64,7 +64,7 @@ export function TemplateGallery({
 
   if (compact) {
     return (
-      <ul className={cn("grid grid-cols-3 gap-2", gridClassName, className)} aria-label="Templates">
+      <ul className={cn("grid grid-cols-[repeat(auto-fill,minmax(5.75rem,1fr))] gap-2", gridClassName, className)} aria-label="Templates">
         {TEMPLATES.map((t) => {
           const active = selected === t.id;
           return (

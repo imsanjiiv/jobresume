@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { paginate } from "@/lib/paginate";
+import { paginate, splitPoints } from "@/lib/paginate";
 
 const page = () => 100;
 
@@ -37,5 +37,35 @@ describe("paginate", () => {
     const heights = [12, 40, 33, 90, 5, 61, 18, 77];
     const keep = [true, false, true, false, true, true, false, false];
     expect(paginate(heights, keep, page).flat()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  });
+});
+
+describe("splitPoints (a block taller than one page)", () => {
+  it("cuts between lines, never through one", () => {
+    // Three lines of 20px with 4px gaps in a 68px block.
+    const rows = [{ top: 0, bottom: 20 }, { top: 24, bottom: 44 }, { top: 48, bottom: 68 }];
+    expect(splitPoints(rows, 68)).toEqual([0, 22, 46, 68]);
+  });
+
+  it("treats rectangles on the same line as one line", () => {
+    const rows = [{ top: 0, bottom: 20 }, { top: 2, bottom: 18 }, { top: 30, bottom: 50 }];
+    expect(splitPoints(rows, 50)).toEqual([0, 25, 50]);
+  });
+
+  it("returns the whole block when there is nothing to cut between", () => {
+    expect(splitPoints([{ top: 0, bottom: 2000 }], 2000)).toEqual([0, 2000]);
+    expect(splitPoints([], 500)).toEqual([0, 500]);
+  });
+
+  it("lets a 3000px paragraph flow over several pages with nothing lost", () => {
+    const line = 20;
+    const rows = Array.from({ length: 150 }, (_, i) => ({ top: i * line, bottom: i * line + 18 }));
+    const cuts = splitPoints(rows, 3000);
+    const heights = cuts.slice(1).map((c, i) => c - cuts[i]);
+    const pages = paginate(heights, heights.map(() => false), () => 1000);
+    expect(pages.length).toBeGreaterThanOrEqual(3);
+    expect(pages.length).toBeLessThanOrEqual(4);
+    expect(pages.flat()).toHaveLength(heights.length); // every line placed exactly once
+    pages.forEach((p) => expect(p.reduce((a, k) => a + heights[k], 0)).toBeLessThanOrEqual(1000));
   });
 });
