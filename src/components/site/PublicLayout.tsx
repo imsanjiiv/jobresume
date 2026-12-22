@@ -12,8 +12,8 @@ const NAV = [
   { label: "Features", to: "/#features" },
   { label: "ATS Score", to: "/ats-score" },
   { label: "How it works", to: "/#how" },
-  { label: "FAQ", to: "/#faq" },
   { label: "About", to: "/#creator" },
+  { label: "FAQ", to: "/#faq" },
 ];
 
 const FOOTER_LINKS = [
@@ -21,8 +21,8 @@ const FOOTER_LINKS = [
   { label: "Templates", to: "/#templates" },
   { label: "ATS score", to: "/ats-score" },
   { label: "How it works", to: "/#how" },
-  { label: "FAQ", to: "/#faq" },
   { label: "About", to: "/#creator" },
+  { label: "FAQ", to: "/#faq" },
 ];
 
 /** Header, page and footer shared by the public pages (home, ATS score). */

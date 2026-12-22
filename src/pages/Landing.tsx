@@ -260,6 +260,11 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Meet the creator */}
+      <div className="container pt-10 sm:pt-14">
+        <CreatorSection />
+      </div>
+
       {/* FAQs */}
       <section id="faq" className="section-y">
         <div className="container">
@@ -294,12 +299,6 @@ export default function Landing() {
           </div>
         </div>
       </section>
-
-      {/* Meet the creator */}
-      <div className="container pb-10 sm:pb-14">
-        <CreatorSection />
-      </div>
-
     </>
   );
 }
