@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CheckCircle2, FileDown, Sparkles, type LucideIcon } from "lucide-react";
+import aiIcon from "@/assets/icons/ai.svg";
+import checkIcon from "@/assets/icons/check.svg";
+import pdfIcon from "@/assets/icons/pdf.svg";
 import { ResumeThumb } from "@/components/resume/ResumePaper";
 import { DEFAULT_RESUME, DEFAULT_SETTINGS, TEMPLATES, type TemplateId } from "@/types/resume";
 
@@ -14,8 +16,8 @@ const ROTATE_MS = 6000;
 
 const nameOf = (id: TemplateId) => TEMPLATES.find((t) => t.id === id)?.name ?? id;
 
-function FloatCard({ icon: Icon, label, tone, className, delay, still }: {
-  icon: LucideIcon; label: string; tone: string; className: string; delay: number; still: boolean;
+function FloatCard({ icon, label, className, delay, still }: {
+  icon: string; label: string; className: string; delay: number; still: boolean;
 }) {
   return (
     <motion.div
@@ -23,9 +25,7 @@ function FloatCard({ icon: Icon, label, tone, className, delay, still }: {
       animate={still ? undefined : { y: [0, -6, 0] }}
       transition={still ? undefined : { duration: 5, repeat: Infinity, ease: "easeInOut", delay }}
     >
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-8 sm:w-8 ${tone}`}>
-        <Icon className="h-4 w-4" aria-hidden />
-      </span>
+      <img src={icon} alt="" width={32} height={32} className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />
       <span className="whitespace-nowrap text-[11px] font-semibold leading-tight text-foreground sm:text-xs">{label}</span>
     </motion.div>
   );
@@ -87,9 +87,9 @@ export function HeroShowcase() {
           </motion.div>
         </AnimatePresence>
 
-        <FloatCard icon={CheckCircle2} label="ATS-Friendly Templates" tone="bg-success/15 text-success" className="right-0 top-[4%]" delay={0.3} still={still} />
-        <FloatCard icon={Sparkles} label="AI Writing Assistance" tone="bg-primary/15 text-primary-strong" className="-left-[5%] top-[60%]" delay={1.1} still={still} />
-        <FloatCard icon={FileDown} label="PDF & DOCX Export" tone="bg-primary/15 text-primary-strong" className="bottom-[3%] right-0" delay={1.9} still={still} />
+        <FloatCard icon={checkIcon} label="ATS-Friendly Templates" className="right-0 top-[4%]" delay={0.3} still={still} />
+        <FloatCard icon={aiIcon} label="AI Writing Assistance" className="-left-[5%] top-[60%]" delay={1.1} still={still} />
+        <FloatCard icon={pdfIcon} label="PDF & DOCX Export" className="bottom-[3%] right-0" delay={1.9} still={still} />
       </div>
     </div>
   );
