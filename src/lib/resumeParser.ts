@@ -1,6 +1,7 @@
 import { DEFAULT_RESUME, ResumeData } from "@/types/resume";
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeResume } from "@/lib/resumeData";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 // ---------- Text extraction ----------
 
@@ -9,21 +10,12 @@ async function loadPdfjs() {
   if (!pdfjsPromise) {
     pdfjsPromise = (async () => {
       const pdfjs: any = await import("pdfjs-dist");
-      try {
-        // Vite-recommended pattern: bundle worker as module
-        const worker = new Worker(
-          new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
-          { type: "module" },
-        );
-        pdfjs.GlobalWorkerOptions.workerPort = worker;
-      } catch (e) {
-        // Fallback to CDN worker matching installed version
-        const version = pdfjs.version || "4.0.379";
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.mjs`;
-        console.warn("pdfjs local worker failed, using CDN fallback", e);
-      }
+      // The worker file is bundled with the app ("?url"), so PDF reading never depends on another website.
+      pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
       return pdfjs;
     })();
+    // A failed load must not be remembered, or every later upload would fail too.
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
   }
   return pdfjsPromise;
 }
@@ -31,7 +23,7 @@ async function loadPdfjs() {
 async function extractPdfText(file: File): Promise<string> {
   const pdfjs = await loadPdfjs();
   const buf = await file.arrayBuffer();
-  const doc = await pdfjs.getDocument({ data: buf, disableWorker: false }).promise;
+  const doc = await pdfjs.getDocument({ data: buf }).promise;
   let text = "";
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
@@ -51,13 +43,40 @@ async function extractDocxText(file: File): Promise<string> {
   return res.value || "";
 }
 
+const READ_TIMEOUT_MS = 45_000;
+
+/** Fail instead of waiting forever when a damaged file makes the reader hang. */
+function withTimeout<T>(work: Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("timed out")), READ_TIMEOUT_MS);
+    work.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
+/** True when the first bytes match the type the file name claims (PDF: "%PDF-", Word: a zip archive). */
+export function looksLikeType(head: Uint8Array, kind: "pdf" | "docx"): boolean {
+  if (kind === "docx") return head[0] === 0x50 && head[1] === 0x4b;
+  const marker = [0x25, 0x50, 0x44, 0x46, 0x2d]; // %PDF-
+  for (let i = 0; i + marker.length <= head.length; i++) {
+    if (marker.every((b, j) => head[i + j] === b)) return true;
+  }
+  return false;
+}
+const firstBytes = async (file: File) => new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+
 export async function extractTextFromFile(file: File): Promise<string> {
   const name = file.name.toLowerCase();
   try {
-    if (name.endsWith(".pdf")) return await extractPdfText(file);
-    if (name.endsWith(".docx")) return await extractDocxText(file);
+    if (name.endsWith(".pdf")) {
+      if (!looksLikeType(await firstBytes(file), "pdf")) throw new Error("not a PDF");
+      return await withTimeout(extractPdfText(file));
+    }
+    if (name.endsWith(".docx")) {
+      if (!looksLikeType(await firstBytes(file), "docx")) throw new Error("not a Word file");
+      return await withTimeout(extractDocxText(file));
+    }
   } catch (e: any) {
-    console.error("Text extraction failed", e);
+    console.warn("Text extraction failed:", e?.message || e);
     throw new Error(
       name.endsWith(".pdf")
         ? "Couldn't read this PDF. Try re-exporting as a text-based PDF (not a scan)."

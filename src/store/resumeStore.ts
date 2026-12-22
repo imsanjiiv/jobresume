@@ -49,6 +49,22 @@ export function persist(data: ResumeData, settings: ResumeSettings): boolean {
 
 const HISTORY_LIMIT = 100;
 const COALESCE_MS = 700;
+const MAX_GROUP_MS = 3000;
+
+/** Changes when entries are added, removed or reordered, a skill is added or removed, or the photo changes. */
+const dataShape = (d: ResumeData) =>
+  [
+    ...[d.experience, d.education, d.projects, d.certifications, d.customSections].map((a) => a.map((x) => x.id).join(",")),
+    d.customSections.map((s) => s.items.map((i) => i.id).join(",")).join(";"),
+    d.experience.map((e) => (e.current ? 1 : 0)).join(""),
+    d.skills.technical.join("\u0001"),
+    d.skills.soft.join("\u0001"),
+    (d.personal.photo || "").length,
+  ].join("|");
+
+/** Everything except the values that change continuously while dragging or typing. */
+const settingsShape = (s: ResumeSettings) =>
+  JSON.stringify({ ...s, sectionTitles: 0, fontScale: 0, lineHeight: 0, accentColor: 0 });
 
 export function useResumeStore() {
   const [initial] = useState(loadResume);
@@ -64,26 +80,38 @@ export function useResumeStore() {
   const lastPush = useRef(0);
   const dirty = useRef(false);
 
-  /** Record the current state for undo. Rapid edits (typing) collapse into one step. */
-  const snapshot = useCallback(() => {
+  const groupStart = useRef(0);
+
+  /**
+   * Record the current state for undo. Typing collapses into one step, but only while it is
+   * continuous and for at most MAX_GROUP_MS — otherwise a long stretch of steady typing would
+   * become a single step and one Undo would wipe all of it. Adding, deleting, reordering and
+   * option changes (`discrete`) always get a step of their own.
+   */
+  const snapshot = useCallback((discrete = false) => {
     const now = Date.now();
-    if (now - lastPush.current > COALESCE_MS || past.current.length === 0) {
+    if (discrete || past.current.length === 0 || now - lastPush.current > COALESCE_MS || now - groupStart.current > MAX_GROUP_MS) {
       past.current.push(latest.current);
       if (past.current.length > HISTORY_LIMIT) past.current.shift();
+      groupStart.current = now;
     }
-    lastPush.current = now;
+    lastPush.current = discrete ? 0 : now;
     future.current = [];
     setHistory({ past: past.current.length, future: 0 });
   }, []);
 
   const setData = useCallback((u: Updater<ResumeData>) => {
-    snapshot();
-    setDataState((prev) => (typeof u === "function" ? (u as (p: ResumeData) => ResumeData)(prev) : u));
+    const prev = latest.current.data;
+    const next = typeof u === "function" ? (u as (p: ResumeData) => ResumeData)(prev) : u;
+    snapshot(dataShape(prev) !== dataShape(next));
+    setDataState((p) => (typeof u === "function" ? (u as (p: ResumeData) => ResumeData)(p) : u));
   }, [snapshot]);
 
   const setSettings = useCallback((u: Updater<ResumeSettings>) => {
-    snapshot();
-    setSettingsState((prev) => (typeof u === "function" ? (u as (p: ResumeSettings) => ResumeSettings)(prev) : u));
+    const prev = latest.current.settings;
+    const next = typeof u === "function" ? (u as (p: ResumeSettings) => ResumeSettings)(prev) : u;
+    snapshot(settingsShape(prev) !== settingsShape(next));
+    setSettingsState((p) => (typeof u === "function" ? (u as (p: ResumeSettings) => ResumeSettings)(p) : u));
   }, [snapshot]);
 
   const travel = useCallback((from: typeof past, to: typeof past) => {

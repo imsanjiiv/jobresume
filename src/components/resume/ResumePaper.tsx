@@ -59,13 +59,20 @@ function usePages(doc: ResumeDoc, pageHeight: number) {
     const root = measureRef.current;
     if (!root) return;
     const measure = () => {
-      const bannerH = root.querySelector<HTMLElement>("[data-banner]")?.getBoundingClientRect().height ?? 0;
+      // A dialog or sheet that is still animating open is scaled by a CSS transform, which shrinks every
+      // measured rectangle. Divide that out, or the pages are packed as if the content were shorter.
+      const drawnWidth = root.getBoundingClientRect().width;
+      if (!drawnWidth || !root.offsetWidth) return; // not laid out yet; the observer runs this again
+      const scale = drawnWidth / root.offsetWidth;
+      const heightOf = (el: Element) => el.getBoundingClientRect().height / scale;
+      const bannerEl = root.querySelector<HTMLElement>("[data-banner]");
+      const bannerH = bannerEl ? heightOf(bannerEl) : 0;
       const available = (page: number) => pageHeight - doc.padY * 2 - (page === 0 ? bannerH : 0) - 1;
       const pack = (col: "side" | "main") => {
         const els = Array.from(root.querySelectorAll<HTMLElement>(`[data-col="${col}"] > [data-block]`));
         if (!els.length) return [[]] as number[][];
         return paginate(
-          els.map((el) => el.getBoundingClientRect().height),
+          els.map(heightOf),
           els.map((el) => el.dataset.keep === "1"),
           available,
         );

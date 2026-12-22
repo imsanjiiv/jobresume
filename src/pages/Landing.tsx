@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
 import { ResumeThumb } from "@/components/resume/ResumePaper";
 import { UploadResumeDialog } from "@/components/UploadResumeDialog";
@@ -28,6 +29,7 @@ const FEATURES = [
 ];
 
 export default function Landing() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background">
       <SEO
@@ -79,14 +81,17 @@ export default function Landing() {
               <Link to="/builder">Build</Link>
             </Button>
             {/* Mobile hamburger */}
-            <Sheet>
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
                 <Button size="icon" variant="ghost" className="md:hidden tap-44" aria-label="Open menu">
                   <Menu className="w-5 h-5" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-72">
-                <nav className="flex flex-col gap-1 pt-8 text-base">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <SheetDescription className="sr-only">Links to the sections and pages of Job Resume.</SheetDescription>
+                {/* Close the menu after any link is tapped, including links to sections of this page. */}
+                <nav className="flex flex-col gap-1 pt-8 text-base" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setMenuOpen(false); }}>
                   <a href="#features" className="px-3 py-3 rounded-lg hover:bg-secondary">Features</a>
                   <a href="#templates" className="px-3 py-3 rounded-lg hover:bg-secondary">Templates</a>
                   <Link to="/ats-score" className="px-3 py-3 rounded-lg hover:bg-secondary">ATS Score</Link>

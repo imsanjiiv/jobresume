@@ -230,6 +230,11 @@ body,
 /* Printing the builder page prints only the resume pages */
 @media print {
   @page { margin: 0; }
+  html, body, #root {
+    /* An open menu or dialog locks scrolling with overflow:hidden, which would print one page only. */
+    overflow: visible !important;
+    height: auto !important;
+  }
   html, body {
     background: #fff !important;
     -webkit-print-color-adjust: exact !important;
@@ -237,6 +242,10 @@ body,
   }
   body * { visibility: hidden !important; }
   .no-print { display: none !important; }
+  /* Take the editor out of the layout entirely, so it cannot add blank pages after the resume. */
+  body > *:not(#root),
+  .print-root > *:not(.resume-export-wrapper) { display: none !important; }
+  .print-root { min-height: 0 !important; }
   .resume-export-wrapper {
     position: static !important;
     left: auto !important;

@@ -30,7 +30,7 @@ import { buildResumePdf, downloadBlob, pageToPng, withExportPages } from "@/lib/
 import { exportFileName } from "@/lib/resumeFormat";
 import { parseBackup, serializeBackup } from "@/lib/backup";
 import { toast } from "sonner";
-import { DEFAULT_RESUME, EMPTY_RESUME, TEMPLATE_IDS, TemplateId } from "@/types/resume";
+import { DEFAULT_RESUME, EMPTY_RESUME, PAGE_SIZES, TEMPLATE_IDS, TemplateId } from "@/types/resume";
 
 const STEPS = [
   { id: "personal", label: "Personal", icon: User },
@@ -138,7 +138,19 @@ export default function Builder() {
   };
 
   const printResume = () => {
-    document.fonts?.ready.then(() => window.print());
+    // Tell the browser the paper size of the resume, so each resume page is exactly one printed page.
+    const size = PAGE_SIZES[settings.pageSize] ?? PAGE_SIZES.a4;
+    let style = document.getElementById("resume-print-size") as HTMLStyleElement | null;
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "resume-print-size";
+      document.head.appendChild(style);
+    }
+    style.textContent = `@page { size: ${size.w}px ${size.h}px; margin: 0; }`;
+    // Wait for the menu to finish closing: while it is open the page is scroll-locked,
+    // which would cut the printout off after the first page.
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+    fonts.then(() => setTimeout(() => window.print(), 350));
   };
 
   const saveBackup = () => {
@@ -169,7 +181,9 @@ export default function Builder() {
     toast.success("Backup restored. Use Undo to bring the previous resume back.");
   };
 
-  const ExportMenu = ({ size = "sm", label = "Download", compactLabel = false }: { size?: "sm" | "default"; label?: string; compactLabel?: boolean }) => (
+  // A plain function, not a component: a component created during render would be remounted on every
+  // re-render (for example when the save status changes), closing the open menu under the user's cursor.
+  const exportMenu = ({ size = "sm", label = "Download", compactLabel = false }: { size?: "sm" | "default"; label?: string; compactLabel?: boolean } = {}) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button size={size} disabled={exporting} className="gradient-hero text-primary-foreground shadow-glow">
@@ -246,7 +260,7 @@ export default function Builder() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background print-root">
       <SEO
         title="Resume Builder — Create an ATS-Friendly Resume | Job Resume"
         description="Step-by-step resume builder with 17 templates, AI writing help, and one-click PDF or DOCX export. No signup required."
@@ -293,7 +307,7 @@ export default function Builder() {
                 </div>
               </DialogContent>
             </Dialog>
-            <ExportMenu label="Export" compactLabel />
+            {exportMenu({ label: "Export", compactLabel: true })}
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
               <SheetTrigger asChild>
@@ -350,12 +364,13 @@ export default function Builder() {
             {renderStep()}
           </div>
 
-          <div className="hidden sm:flex justify-between gap-2">
+          {/* Below the desktop layout the sticky bottom bar provides Back / Next. */}
+          <div className="hidden lg:flex justify-between gap-2">
             <Button variant="outline" onClick={prev} disabled={step === 0}><ArrowLeft className="w-4 h-4" /> Back</Button>
             {step < STEPS.length - 1 ? (
               <Button onClick={next} className="gradient-hero text-primary-foreground">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
-              <ExportMenu label="Download Resume" size="default" />
+              exportMenu({ label: "Download Resume", size: "default" })
             )}
           </div>
         </div>
@@ -382,7 +397,10 @@ export default function Builder() {
                         <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Full-screen preview"><Maximize2 className="w-4 h-4" /></Button>
                       </DialogTrigger>
                       <DialogContent className="max-w-[min(900px,96vw)] w-[96vw] h-[94vh] overflow-auto p-4 bg-muted">
-                        <DialogHeader><DialogTitle className="text-sm">Full-screen preview</DialogTitle></DialogHeader>
+                        <DialogHeader>
+                          <DialogTitle className="text-sm">Full-screen preview</DialogTitle>
+                          <DialogDescription className="sr-only">Your resume at full size, page by page, exactly as it will download.</DialogDescription>
+                        </DialogHeader>
                         <ResumePaper data={data} settings={settings} />
                       </DialogContent>
                     </Dialog>
@@ -432,7 +450,7 @@ export default function Builder() {
               Next <ArrowRight className="w-4 h-4" />
             </Button>
           ) : (
-            <div className="flex-1 [&>button]:w-full [&>button]:min-h-[44px]"><ExportMenu label="Download" size="default" /></div>
+            <div className="flex-1 [&>button]:w-full [&>button]:min-h-[44px]">{exportMenu({ label: "Download", size: "default" })}</div>
           )}
         </div>
       </div>
