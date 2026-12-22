@@ -30,6 +30,8 @@ const LAYOUTS: { id: Layout; label: string; test: (t: TemplateInfo) => boolean }
   { id: "two", label: "Two column", test: (t) => t.columns === 2 },
 ];
 const CATEGORIES = Array.from(new Set(TEMPLATES.map((t) => t.category)));
+const matches = (t: TemplateInfo, layout: Layout, category: string) =>
+  LAYOUTS.find((l) => l.id === layout)!.test(t) && (category === "all" || t.category === category);
 
 const chip = (on: boolean) =>
   cn(
@@ -55,10 +57,16 @@ export function TemplateGallery({
   const [layout, setLayout] = useState<Layout>("all");
   const [category, setCategory] = useState("all");
   const [previewId, setPreviewId] = useState<TemplateId | null>(null);
-  const shown = useMemo(
-    () => TEMPLATES.filter((t) => LAYOUTS.find((l) => l.id === layout)!.test(t) && (category === "all" || t.category === category)),
-    [layout, category],
-  );
+  const shown = useMemo(() => TEMPLATES.filter((t) => matches(t, layout, category)), [layout, category]);
+  // Picking a filter never leaves an empty list: when the other filter has nothing in common, it goes back to "all".
+  const pickLayout = (l: Layout) => {
+    setLayout(l);
+    if (!TEMPLATES.some((t) => matches(t, l, category))) setCategory("all");
+  };
+  const pickCategory = (c: string) => {
+    setCategory(c);
+    if (!TEMPLATES.some((t) => matches(t, layout, c))) setLayout("all");
+  };
   const preview = TEMPLATES.find((t) => t.id === previewId);
   const look = (id: TemplateId): ResumeSettings => ({ ...settings, template: id });
 
@@ -97,17 +105,17 @@ export function TemplateGallery({
 
   return (
     <div className={className}>
-      <div className="space-y-2" role="group" aria-label="Filter templates">
-        <div className="flex flex-wrap gap-2">
+      <div className="space-y-2 text-center" role="group" aria-label="Filter templates">
+        <div className="flex flex-wrap justify-center gap-2">
           {LAYOUTS.map((l) => (
-            <button key={l.id} type="button" className={chip(layout === l.id)} aria-pressed={layout === l.id} onClick={() => setLayout(l.id)}>
+            <button key={l.id} type="button" className={chip(layout === l.id)} aria-pressed={layout === l.id} onClick={() => pickLayout(l.id)}>
               {l.label}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {["all", ...CATEGORIES].map((c) => (
-            <button key={c} type="button" className={chip(category === c)} aria-pressed={category === c} onClick={() => setCategory(c)}>
+            <button key={c} type="button" className={chip(category === c)} aria-pressed={category === c} onClick={() => pickCategory(c)}>
               {c === "all" ? "All styles" : c}
             </button>
           ))}
