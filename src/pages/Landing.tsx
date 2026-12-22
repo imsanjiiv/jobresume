@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,10 @@ import { CreatorSection } from "@/components/CreatorSection";
 import { loadOwnDraft } from "@/lib/draft";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
-  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye, AlertCircle, Lock,
+  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye, AlertCircle, Lock, Minus, Plus, Search,
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import faqArt from "@/assets/faq-illustration.webp.asset.json";
 import type { TemplateId } from "@/types/resume";
 
 const COUNT = TEMPLATES.length;
@@ -61,6 +63,11 @@ export default function Landing() {
   const navigate = useNavigate();
   const draft = useMemo(() => loadOwnDraft(), []);
   const draftName = draft?.personal.fullName.trim();
+  const [faqQuery, setFaqQuery] = useState("");
+  const faqs = useMemo(() => {
+    const words = faqQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    return FAQS.filter((f) => words.every((w) => `${f.q} ${f.a}`.toLowerCase().includes(w)));
+  }, [faqQuery]);
 
   return (
     <>
@@ -256,23 +263,60 @@ export default function Landing() {
 
       {/* FAQs and privacy */}
       <section id="faq" className="section-y">
-        <div className="container grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
-          <div>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">Frequently asked questions</h2>
-            <Accordion type="single" collapsible className="mt-4">
-              {FAQS.map((f, i) => (
-                <AccordionItem key={f.q} value={`faq-${i}`}>
-                  <AccordionTrigger className="min-h-[52px] gap-3 text-left text-base">{f.q}</AccordionTrigger>
-                  <AccordionContent className="text-sm text-muted-foreground">{f.a}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+        <div className="container">
+          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+            <div className="min-w-0">
+              <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                Frequently Asked <span className="block">Questions</span>
+              </h2>
+              <div className="relative mt-5">
+                <Input
+                  type="search"
+                  value={faqQuery}
+                  onChange={(e) => setFaqQuery(e.target.value)}
+                  placeholder="Search question here"
+                  aria-label="Search the questions"
+                  className="h-12 rounded-full border-transparent bg-muted pl-5 pr-12"
+                />
+                <Search className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              </div>
+              {faqs.length === 0 ? (
+                <p className="mt-5 text-sm text-muted-foreground" role="status">
+                  No question matches "{faqQuery.trim()}".{" "}
+                  <button type="button" className="font-medium text-primary-strong underline underline-offset-2" onClick={() => setFaqQuery("")}>Show all questions</button>
+                </p>
+              ) : (
+                <Accordion type="single" collapsible defaultValue={FAQS[0].q} className="mt-3">
+                  {faqs.map((f) => (
+                    <AccordionItem key={f.q} value={f.q}>
+                      <AccordionTrigger className="group min-h-[52px] gap-3 text-left text-base hover:no-underline [&>svg]:hidden">
+                        <span>{f.q}</span>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center text-primary-strong" aria-hidden>
+                          <Plus className="h-4 w-4 group-data-[state=open]:hidden" />
+                          <Minus className="hidden h-4 w-4 group-data-[state=open]:block" />
+                        </span>
+                      </AccordionTrigger>
+                      <AccordionContent className="pr-9 text-sm text-muted-foreground">{f.a}</AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              )}
+            </div>
+            <img
+              src={faqArt.url}
+              alt=""
+              width={1100}
+              height={614}
+              loading="lazy"
+              className="mx-auto w-full max-w-sm sm:max-w-md lg:max-w-none"
+            />
           </div>
-          <aside id="privacy" aria-labelledby="privacy-heading" className="panel h-fit scroll-mt-20 p-5 sm:p-6">
+
+          <aside id="privacy" aria-labelledby="privacy-heading" className="panel mt-8 scroll-mt-20 p-5 sm:mt-10 sm:p-6">
             <h2 id="privacy-heading" className="flex items-center gap-2 font-display text-lg font-bold">
               <Lock className="h-5 w-5 text-primary-strong" /> Your data and privacy
             </h2>
-            <ul className="mt-3 space-y-3 text-sm text-muted-foreground">
+            <ul className="mt-3 grid gap-3 text-sm text-muted-foreground md:grid-cols-3 md:gap-6">
               {PRIVACY.map((t) => (
                 <li key={t} className="flex gap-2"><Shield className="mt-0.5 h-4 w-4 shrink-0 text-primary-strong" /> <span>{t}</span></li>
               ))}
