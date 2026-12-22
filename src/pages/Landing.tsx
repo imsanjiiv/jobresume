@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -10,9 +10,8 @@ import { CreatorSection } from "@/components/CreatorSection";
 import { loadOwnDraft } from "@/lib/draft";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
-  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye, AlertCircle, Minus, Plus, Search,
+  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye, AlertCircle, Minus, Plus,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import faqArt from "@/assets/faq-illustration.webp.asset.json";
 import type { TemplateId } from "@/types/resume";
 
@@ -44,24 +43,17 @@ const ATS_POINTS = [
 ];
 
 const FAQS = [
-  { q: "Is Job Resume free to use?", a: "Yes. Building, editing and downloading a resume is free. There is no paid plan and no watermark on the files you download." },
-  { q: "Do I need to sign up or log in?", a: "No. There are no accounts. Your resume is saved automatically in this browser on this device, so it will not appear on another device and is removed if you clear your browser data. Use \"Save backup file\" in the download menu to keep a copy or move it elsewhere." },
+  { q: "Is Job Resume free, and do I need an account?", a: "It is free to build, edit and download a resume, with no paid plan and no watermark. There are no accounts: your resume is saved automatically in this browser on this device. Use \"Save backup file\" in the download menu to keep a copy or move it to another device." },
   { q: "Can I download my resume as PDF and Word (DOCX)?", a: "Yes. The PDF matches the on-screen preview and its text can be selected and copied. The Word file is editable and styled like your chosen template, though it is not a pixel-exact copy of the PDF. You can also print directly." },
   { q: "Can I import a resume I already have?", a: "Yes. Upload a PDF or Word (.docx) file, check the details that were read from it, correct anything that is wrong, and then choose a template. Files that are only scanned images may not be readable." },
   { q: "Can I switch templates after I start?", a: `Yes. You can change between all ${COUNT} templates at any time. Only the look changes — everything you wrote stays.` },
-  { q: "How does the AI assistance work?", a: "AI buttons suggest a summary, career objective, bullet points and skills for your job title, can reword text you wrote, and can compare your resume with a job description. Every suggestion opens for review first: nothing changes in your resume until you accept it, and you should keep only what is true for you." },
-  { q: "Where is my data stored, and is it private?", a: "Your draft stays in this browser. Text leaves your device only when you use an AI-powered feature or upload a resume file to be read: then the relevant text is sent to an AI service to produce the result. Job Resume does not keep it in an account or database." },
+  { q: "How does the AI assistance work, and is my data private?", a: "AI buttons suggest a summary, career objective, bullet points and skills for your job title, can reword text you wrote, and can compare your resume with a job description. Nothing changes in your resume until you accept a suggestion. Your draft stays in this browser; text leaves your device only when you use an AI-powered feature or upload a resume to be read, and is then sent to an AI service to produce the result." },
 ];
 
 export default function Landing() {
   const navigate = useNavigate();
   const draft = useMemo(() => loadOwnDraft(), []);
   const draftName = draft?.personal.fullName.trim();
-  const [faqQuery, setFaqQuery] = useState("");
-  const faqs = useMemo(() => {
-    const words = faqQuery.toLowerCase().split(/\s+/).filter(Boolean);
-    return FAQS.filter((f) => words.every((w) => `${f.q} ${f.a}`.toLowerCase().includes(w)));
-  }, [faqQuery]);
 
   return (
     <>
@@ -263,38 +255,20 @@ export default function Landing() {
               <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                 Frequently Asked <span className="block">Questions</span>
               </h2>
-              <div className="relative mt-5">
-                <Input
-                  type="search"
-                  value={faqQuery}
-                  onChange={(e) => setFaqQuery(e.target.value)}
-                  placeholder="Search question here"
-                  aria-label="Search the questions"
-                  className="h-12 rounded-full border-transparent bg-muted pl-5 pr-12"
-                />
-                <Search className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              </div>
-              {faqs.length === 0 ? (
-                <p className="mt-5 text-sm text-muted-foreground" role="status">
-                  No question matches "{faqQuery.trim()}".{" "}
-                  <button type="button" className="font-medium text-primary-strong underline underline-offset-2" onClick={() => setFaqQuery("")}>Show all questions</button>
-                </p>
-              ) : (
-                <Accordion type="single" collapsible defaultValue={FAQS[0].q} className="mt-3">
-                  {faqs.map((f) => (
-                    <AccordionItem key={f.q} value={f.q}>
-                      <AccordionTrigger className="group min-h-[52px] gap-3 text-left text-base hover:no-underline [&>svg]:hidden">
-                        <span>{f.q}</span>
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center text-primary-strong" aria-hidden>
-                          <Plus className="h-4 w-4 group-data-[state=open]:hidden" />
-                          <Minus className="hidden h-4 w-4 group-data-[state=open]:block" />
-                        </span>
-                      </AccordionTrigger>
-                      <AccordionContent className="pr-9 text-sm text-muted-foreground">{f.a}</AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              )}
+              <Accordion type="single" collapsible className="mt-4">
+                {FAQS.map((f) => (
+                  <AccordionItem key={f.q} value={f.q}>
+                    <AccordionTrigger className="group min-h-[52px] gap-3 text-left text-base hover:no-underline [&>svg]:hidden">
+                      <span>{f.q}</span>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center text-primary-strong" aria-hidden>
+                        <Plus className="h-4 w-4 group-data-[state=open]:hidden" />
+                        <Minus className="hidden h-4 w-4 group-data-[state=open]:block" />
+                      </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="pr-9 text-sm text-muted-foreground">{f.a}</AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </div>
             <img
               src={faqArt.url}
