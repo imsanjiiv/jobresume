@@ -15,8 +15,7 @@ export const CREATOR = {
   portfolio: "https://imsanjiiv.github.io/",
   email: "sanjeev753304@gmail.com",
   bio: [
-    "I'm passionate about technology, IT infrastructure, cybersecurity, cloud computing and building practical digital solutions. I enjoy developing applications and automation tools that simplify everyday tasks.",
-    "I created Job Resume to make professional resume building accessible to everyone — free, simple and without registration.",
+    "I'm an IT Engineer passionate about cloud computing, cybersecurity and building smart digital solutions. I created Job Resume to make professional resume building simple, free and accessible to everyone.",
   ],
   skills: ["Windows Server", "Active Directory", "Networking", "AWS & Azure", "Cybersecurity", "IT Automation", "Web Development", "AI Integrations"],
   socials: [
