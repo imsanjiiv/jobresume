@@ -1,22 +1,16 @@
 import portrait from "@/assets/sanjeev-kumar-portrait.webp.asset.json";
-import lsgLogo from "@/assets/laptopscreenguard-logo.png.asset.json";
-import toolForPdfLogo from "@/assets/toolforpdf-logo.png.asset.json";
-import gmsLogo from "@/assets/gms-logo.png.asset.json";
 import portraitFallback from "@/assets/sanjeev-kumar-portrait-fallback.webp";
 
 /** Details of the person who built Job Resume — shown on the home page. */
 export const CREATOR = {
   name: "Sanjeev Kumar",
-  role: "IT Engineer · System Administrator · Developer",
-  location: "Noida, India",
+  role: "IT Engineer & Developer",
   photo: portrait.url,
   /** Copy bundled with the app, shown if the hosted photo cannot be loaded. */
   photoFallback: portraitFallback,
   portfolio: "https://imsanjiiv.github.io/",
   email: "sanjeev753304@gmail.com",
-  bio: [
-    "I'm an IT Engineer passionate about cloud computing, cybersecurity and building smart digital solutions. I created Job Resume to make professional resume building simple, free and accessible to everyone.",
-  ],
+  bio: "Building practical digital tools that simplify everyday tasks.",
   socials: [
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/imsanjiiv/" },
     { id: "github", label: "GitHub", url: "https://github.com/imsanjiiv" },
@@ -25,8 +19,8 @@ export const CREATOR = {
     { id: "x", label: "X (Twitter)", url: "https://x.com/imsanjiiv1" },
   ],
   projects: [
-    { name: "LaptopScreenGuard", logo: lsgLogo.url, about: "Windows screen privacy and protection tool.", url: "https://laptopscreenguard.vercel.app/" },
-    { name: "ToolForPDF", logo: toolForPdfLogo.url, about: "Easy-to-use browser-based PDF utilities.", url: "https://toolforpdf.lovable.app/" },
-    { name: "GMS Website Redesign", logo: gmsLogo.url, about: "Industrial and corporate website development.", url: "http://www.gmsdelhi.com/" },
+    { name: "LaptopScreenGuard", url: "https://laptopscreenguard.vercel.app/" },
+    { name: "ToolForPDF", url: "https://toolforpdf.lovable.app/" },
+    { name: "GMS Website", url: "http://www.gmsdelhi.com/" },
   ],
 } as const;

@@ -260,7 +260,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Meet the creator */}
+      {/* Built by */}
       <div className="container pt-10 sm:pt-14">
         <CreatorSection />
       </div>

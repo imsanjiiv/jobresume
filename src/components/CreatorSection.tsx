@@ -1,155 +1,79 @@
-import { MotionConfig, motion } from "framer-motion";
-import { ArrowUpRight, ExternalLink, Github, Globe, Instagram, Linkedin, MapPin, Twitter, Youtube } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Github, Globe, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { CREATOR } from "@/lib/creator";
 import { cn } from "@/lib/utils";
 
 const ICONS = { linkedin: Linkedin, github: Github, instagram: Instagram, youtube: Youtube, x: Twitter } as const;
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
-} as const;
-const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } } as const;
-const inView = { once: true, amount: 0.15 } as const;
+const iconLink =
+  "inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-primary-strong";
 
-/** The creator's social profiles as a row of round icon links with tooltips. */
-export function CreatorSocials({ className = "" }: { className?: string }) {
-  return (
-    <ul className={cn("flex flex-wrap gap-2", className)} aria-label="Social links">
-      {CREATOR.socials.map((s) => {
-        const Icon = ICONS[s.id];
-        return (
-          <li key={s.id}>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${s.label} (opens in a new tab)`}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border bg-foreground/5 text-muted-foreground transition duration-200 hover:-translate-y-0.5 hover:border-primary-strong hover:text-primary-strong motion-reduce:transform-none"
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </a>
-              </TooltipTrigger>
-              <TooltipContent>{s.label}</TooltipContent>
-            </Tooltip>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** "Meet the creator" for the home page: profile, portfolio, socials and other projects. */
+/** Compact "Built by" attribution for the home page: who made the app, where to find them, and their other projects. */
 export function CreatorSection({ className = "" }: { className?: string }) {
   return (
-    <MotionConfig reducedMotion="user">
-      <section
-        id="creator"
-        aria-labelledby="creator-heading"
-        className={cn(
-          "relative isolate overflow-hidden creator-surface rounded-3xl border p-5 shadow-elegant sm:p-8 lg:p-10",
-          className,
-        )}
-      >
-        {/* Profile */}
-        <motion.div
-          variants={stagger}
-          initial="hidden"
-          whileInView="show"
-          viewport={inView}
-          className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12"
-        >
+    <section
+      id="creator"
+      aria-labelledby="creator-heading"
+      className={cn("rounded-2xl border bg-muted/40 px-4 py-4 sm:px-6 sm:py-5", className)}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <img
+            src={CREATOR.photo}
+            alt={`Portrait of ${CREATOR.name}`}
+            width={72}
+            height={72}
+            loading="lazy"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.endsWith(CREATOR.photoFallback)) img.src = CREATOR.photoFallback;
+            }}
+            className="h-[72px] w-[72px] shrink-0 rounded-full border object-cover"
+          />
           <div className="min-w-0">
-            <motion.p variants={fadeUp} className="text-xs font-semibold uppercase tracking-widest text-primary-strong">
-              Meet the creator
-            </motion.p>
-            <motion.h2 variants={fadeUp} id="creator-heading" className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Hi, I'm <span className="text-primary-strong">{CREATOR.name}</span>.
-            </motion.h2>
-            <motion.p variants={fadeUp} className="mt-2 font-medium text-foreground">{CREATOR.role}</motion.p>
-            <motion.p variants={fadeUp} className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <MapPin className="h-4 w-4 text-primary-strong" aria-hidden="true" /> {CREATOR.location}
-            </motion.p>
-
-            <motion.div variants={fadeUp} className="mt-4 max-w-2xl space-y-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {CREATOR.bio.map((p) => <p key={p}>{p}</p>)}
-            </motion.div>
-
-            <motion.div variants={fadeUp} className="mt-6 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="bg-foreground text-background hover:bg-foreground/90">
-                <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer">
-                  <Globe className="h-4 w-4" aria-hidden="true" /> Visit My Portfolio <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </Button>
-              <CreatorSocials />
-            </motion.div>
+            <h2 id="creator-heading" className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Built by</h2>
+            <p className="font-display text-base font-semibold text-foreground sm:text-lg">{CREATOR.name}</p>
+            <p className="text-sm text-muted-foreground">{CREATOR.role}</p>
           </div>
-
-          <motion.div variants={fadeUp} className="relative mx-auto w-56 sm:w-64 lg:order-last lg:w-80">
-            <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-full bg-primary/25 blur-2xl" />
-            <img
-              src={CREATOR.photo}
-              alt={`Portrait of ${CREATOR.name}`}
-              width={640}
-              height={640}
-              loading="lazy"
-              onError={(e) => {
-                const img = e.currentTarget;
-                if (!img.src.endsWith(CREATOR.photoFallback)) img.src = CREATOR.photoFallback;
-              }}
-              className="aspect-square w-full rounded-full border-4 border-foreground/20 object-cover shadow-elegant"
-            />
-          </motion.div>
-        </motion.div>
-
-        {/* Other projects */}
-        <div className="mt-8 border-t pt-6 sm:mt-10 sm:pt-8">
-          <h3 className="font-display text-lg font-bold sm:text-xl">Other projects</h3>
-          <motion.ul
-            variants={stagger}
-            initial="hidden"
-            whileInView="show"
-            viewport={inView}
-            className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {CREATOR.projects.map((p) => (
-              <motion.li key={p.name} variants={fadeUp}>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${p.name}: ${p.about} Explore project (opens in a new tab)`}
-                  className="group flex h-full flex-col rounded-2xl border bg-foreground/5 p-5 transition duration-200 hover:-translate-y-1 hover:border-primary/60 hover:bg-foreground/10 motion-reduce:transform-none"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-foreground">
-                      <img
-                        src={p.logo}
-                        alt=""
-                        width={28}
-                        height={28}
-                        loading="lazy"
-                        className="h-7 w-7 object-contain"
-                        onError={(e) => { e.currentTarget.style.display = "none"; }}
-                      />
-                    </span>
-                    <span className="font-display text-base font-semibold text-foreground">{p.name}</span>
-                  </span>
-                  <span className="mt-3 flex-1 text-sm text-muted-foreground">{p.about}</span>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-strong">
-                    Explore Project
-                    <ExternalLink className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" />
-                  </span>
-                </a>
-              </motion.li>
-            ))}
-          </motion.ul>
         </div>
-      </section>
-    </MotionConfig>
+
+        <ul className="-mx-2.5 flex flex-wrap sm:mx-0 sm:shrink-0" aria-label="Portfolio and social links">
+          <li>
+            <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" aria-label="Portfolio (opens in a new tab)" title="Portfolio" className={iconLink}>
+              <Globe className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </li>
+          {CREATOR.socials.map((s) => {
+            const Icon = ICONS[s.id];
+            return (
+              <li key={s.id}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} (opens in a new tab)`} title={s.label} className={iconLink}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <p className="mt-3 text-sm text-muted-foreground">{CREATOR.bio}</p>
+
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-0 border-t pt-3 sm:gap-x-2 text-sm text-muted-foreground">
+        <span className="w-full font-medium text-foreground sm:w-auto">Other projects:</span>
+        {CREATOR.projects.map((p, i) => (
+          <span key={p.name} className="inline-flex items-center gap-2">
+            {i > 0 && <span aria-hidden="true" className="hidden sm:inline">·</span>}
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${p.name} (opens in a new tab)`}
+              className="inline-flex min-h-[44px] items-center font-medium text-primary-strong underline-offset-4 hover:underline sm:min-h-0"
+            >
+              {p.name}
+            </a>
+          </span>
+        ))}
+      </p>
+    </section>
   );
 }
