@@ -1,10 +1,10 @@
 import { CertificationItem, ResumeData } from "@/types/resume";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
-import { fieldError, moveById } from "@/lib/resumeFormat";
+import { Award, Plus } from "lucide-react";
+import { fieldError, formatDate, moveById } from "@/lib/resumeFormat";
 import { newId } from "@/lib/resumeData";
-import { Field, ItemCard, SetData } from "./Field";
+import { EmptyState, Field, ItemCard, SetData } from "./Field";
 
 interface Props {
   data: ResumeData;
@@ -22,20 +22,27 @@ export function CertificationsStep({ data, setData }: Props) {
       {data.certifications.map((c, i) => (
         <ItemCard
           key={c.id}
-          title={`Certification ${i + 1}`}
+          label={`Certification ${i + 1}`}
+          heading={c.name}
+          summary={[c.issuer, formatDate(c.date)].filter((v) => v.trim()).join(" · ")}
+          defaultOpen={!c.name.trim()}
           onUp={i > 0 ? () => move(c.id, -1) : undefined}
           onDown={i < data.certifications.length - 1 ? () => move(c.id, 1) : undefined}
           onRemove={() => setData((d) => ({ ...d, certifications: d.certifications.filter((x) => x.id !== c.id) }))}
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <Field label="Name">{(a) => <Input {...a} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} />}</Field>
-            <Field label="Issuer">{(a) => <Input {...a} value={c.issuer} onChange={(e) => update(c.id, { issuer: e.target.value })} />}</Field>
-            <Field label="Date" error={fieldError.date(c.date)}>{(a) => <Input {...a} value={c.date} onChange={(e) => update(c.id, { date: e.target.value })} placeholder="2023-08" />}</Field>
+          <div className="form-grid">
+            <Field label="Certificate name">{(a) => <Input {...a} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} />}</Field>
+            <Field label="Issued by">{(a) => <Input {...a} value={c.issuer} onChange={(e) => update(c.id, { issuer: e.target.value })} />}</Field>
+            <Field label="Date (YYYY-MM)" error={fieldError.date(c.date)}>{(a) => <Input {...a} value={c.date} onChange={(e) => update(c.id, { date: e.target.value })} placeholder="2023-08" />}</Field>
           </div>
         </ItemCard>
       ))}
+      {data.certifications.length === 0 && (
+        <EmptyState icon={Award} title="No certifications added">
+          <p>Optional. Add courses or certificates you have completed that matter for the job.</p>
+        </EmptyState>
+      )}
       <Button onClick={() => setData((d) => ({ ...d, certifications: [...d.certifications, blank()] }))} variant="outline" className="w-full"><Plus className="w-4 h-4" /> Add Certification</Button>
-      {data.certifications.length === 0 && <p className="text-sm text-muted-foreground text-center">Optional — add only if relevant.</p>}
     </div>
   );
 }

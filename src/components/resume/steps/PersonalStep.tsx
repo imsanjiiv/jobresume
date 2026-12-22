@@ -2,9 +2,10 @@ import { useRef } from "react";
 import { ResumeData } from "@/types/resume";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { ChevronRight, ImagePlus, Trash2 } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { toast } from "sonner";
-import { Field, SetData } from "./Field";
+import { Field, FieldGroup, SetData } from "./Field";
 import { fieldError } from "@/lib/resumeFormat";
 
 interface Props {
@@ -61,45 +62,73 @@ export function PersonalStep({ data, setData }: Props) {
     }
   };
 
+  const optional = [p.dateOfBirth, p.gender, p.maritalStatus, p.languages].filter((v) => v.trim()).length;
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
-      <div className="md:col-span-2 flex items-center gap-4">
-        {p.photo ? (
-          <img src={p.photo} alt="Your profile photo" className="w-16 h-16 shrink-0 rounded-full object-cover border" />
-        ) : (
-          <div className="w-16 h-16 shrink-0 rounded-full bg-secondary flex items-center justify-center text-muted-foreground"><ImagePlus className="w-5 h-5" /></div>
-        )}
-        <div className="space-y-1">
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
-              {p.photo ? "Replace photo" : "Add photo (optional)"}
-            </Button>
-            {p.photo && (
-              <Button type="button" size="sm" variant="ghost" onClick={() => update("photo", "")}><Trash2 className="w-4 h-4" /> Remove photo</Button>
-            )}
+    <div className="space-y-6 animate-fade-in">
+      <FieldGroup title="Name and role">
+        <div className="form-grid">
+          <Field label="Full name" error={fieldError.name(p.fullName)}>{(a) => <Input {...a} value={p.fullName} onChange={(e) => update("fullName", e.target.value)} placeholder="Jane Doe" autoComplete="name" />}</Field>
+          <Field label="Job title" hint="The role you are applying for.">{(a) => <Input {...a} value={p.jobTitle} onChange={(e) => update("jobTitle", e.target.value)} placeholder="Senior Product Designer" />}</Field>
+        </div>
+      </FieldGroup>
+
+      <FieldGroup title="Contact">
+        <div className="form-grid">
+          <Field label="Email" error={fieldError.email(p.email)}>{(a) => <Input {...a} type="email" value={p.email} onChange={(e) => update("email", e.target.value)} placeholder="jane@email.com" autoComplete="email" />}</Field>
+          <Field label="Phone" error={fieldError.phone(p.phone)}>{(a) => <Input {...a} type="tel" value={p.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+1 555 000 0000" autoComplete="tel" />}</Field>
+          <Field label="Location" hint="City and country are enough.">{(a) => <Input {...a} value={p.location} onChange={(e) => update("location", e.target.value)} placeholder="San Francisco, CA" />}</Field>
+        </div>
+      </FieldGroup>
+
+      <FieldGroup title="Links">
+        <div className="form-grid">
+          <Field label="Website / Portfolio" error={fieldError.url(p.website)}>{(a) => <Input {...a} value={p.website} onChange={(e) => update("website", e.target.value)} placeholder="janedoe.com" />}</Field>
+          <Field label="LinkedIn" error={fieldError.url(p.linkedin)}>{(a) => <Input {...a} value={p.linkedin} onChange={(e) => update("linkedin", e.target.value)} placeholder="linkedin.com/in/janedoe" />}</Field>
+        </div>
+      </FieldGroup>
+
+      <FieldGroup title="Photo (optional)">
+        <div className="flex items-center gap-4">
+          {p.photo ? (
+            <img src={p.photo} alt="Your profile photo" className="w-16 h-16 shrink-0 rounded-full object-cover border" />
+          ) : (
+            <div className="w-16 h-16 shrink-0 rounded-full bg-secondary flex items-center justify-center text-muted-foreground"><ImagePlus className="w-5 h-5" /></div>
+          )}
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
+                {p.photo ? "Replace photo" : "Add photo (optional)"}
+              </Button>
+              {p.photo && (
+                <Button type="button" size="sm" variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => update("photo", "")}><Trash2 className="w-4 h-4" /> Remove photo</Button>
+              )}
+            </div>
+            <p className="field-hint">JPG, PNG or WebP, up to 8 MB. It is cropped to a square and stays in your browser.</p>
           </div>
-          <p className="text-xs text-muted-foreground">JPG, PNG or WebP, up to 8 MB. It is cropped to a square and stays in your browser.</p>
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onPhoto} aria-label="Profile photo file" />
         </div>
-        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onPhoto} aria-label="Profile photo file" />
-      </div>
+      </FieldGroup>
 
-      <Field label="Full Name" error={fieldError.name(p.fullName)}>{(a) => <Input {...a} value={p.fullName} onChange={(e) => update("fullName", e.target.value)} placeholder="Jane Doe" autoComplete="name" />}</Field>
-      <Field label="Job Title">{(a) => <Input {...a} value={p.jobTitle} onChange={(e) => update("jobTitle", e.target.value)} placeholder="Senior Product Designer" />}</Field>
-      <Field label="Email" error={fieldError.email(p.email)}>{(a) => <Input {...a} type="email" value={p.email} onChange={(e) => update("email", e.target.value)} placeholder="jane@email.com" autoComplete="email" />}</Field>
-      <Field label="Phone" error={fieldError.phone(p.phone)}>{(a) => <Input {...a} type="tel" value={p.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+1 555 000 0000" autoComplete="tel" />}</Field>
-      <Field label="Location">{(a) => <Input {...a} value={p.location} onChange={(e) => update("location", e.target.value)} placeholder="San Francisco, CA" />}</Field>
-      <Field label="Website / Portfolio" error={fieldError.url(p.website)}>{(a) => <Input {...a} value={p.website} onChange={(e) => update("website", e.target.value)} placeholder="janedoe.com" />}</Field>
-      <Field label="LinkedIn" className="md:col-span-2" error={fieldError.url(p.linkedin)}>{(a) => <Input {...a} value={p.linkedin} onChange={(e) => update("linkedin", e.target.value)} placeholder="linkedin.com/in/janedoe" />}</Field>
-
-      <div className="md:col-span-2 pt-2 mt-2 border-t">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Personal Details (optional)</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field label="Date of Birth">{(a) => <Input {...a} value={p.dateOfBirth} onChange={(e) => update("dateOfBirth", e.target.value)} placeholder="04-Aug-2001" />}</Field>
-          <Field label="Gender">{(a) => <Input {...a} value={p.gender} onChange={(e) => update("gender", e.target.value)} placeholder="Male / Female / Other" />}</Field>
-          <Field label="Marital Status">{(a) => <Input {...a} value={p.maritalStatus} onChange={(e) => update("maritalStatus", e.target.value)} placeholder="Unmarried / Married" />}</Field>
-          <Field label="Languages Known">{(a) => <Input {...a} value={p.languages} onChange={(e) => update("languages", e.target.value)} placeholder="Hindi, English, Maithili" />}</Field>
-        </div>
-      </div>
+      {/* Rarely needed, and best left out in many countries — so tucked away unless already filled in. */}
+      <Collapsible defaultOpen={optional > 0} className="panel">
+        <CollapsibleTrigger className="group flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 py-2 text-left hover:bg-accent">
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">Additional personal details (optional)</span>
+            <span className="field-hint block">Date of birth, gender, marital status, languages{optional ? ` · ${optional} filled in` : ""}</span>
+          </span>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="border-t p-3 sm:p-4">
+          <p className="field-hint mb-3">Only add these if employers in your country expect them. Empty fields are left off your resume.</p>
+          <div className="form-grid">
+            <Field label="Date of Birth">{(a) => <Input {...a} value={p.dateOfBirth} onChange={(e) => update("dateOfBirth", e.target.value)} placeholder="04-Aug-2001" />}</Field>
+            <Field label="Gender">{(a) => <Input {...a} value={p.gender} onChange={(e) => update("gender", e.target.value)} placeholder="Male / Female / Other" />}</Field>
+            <Field label="Marital Status">{(a) => <Input {...a} value={p.maritalStatus} onChange={(e) => update("maritalStatus", e.target.value)} placeholder="Unmarried / Married" />}</Field>
+            <Field label="Languages Known">{(a) => <Input {...a} value={p.languages} onChange={(e) => update("languages", e.target.value)} placeholder="Hindi, English, Maithili" />}</Field>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }

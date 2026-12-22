@@ -337,7 +337,7 @@ export default function Builder() {
                       aria-selected={active}
                       onClick={() => setStep(i)}
                       className={`snap-start shrink-0 flex flex-col items-center gap-1 px-3 sm:px-1 py-2 rounded-xl sm:rounded-lg border sm:border-0 transition-smooth min-w-[72px] sm:min-w-0 min-h-[56px] sm:min-h-[44px] ${
-                        active ? "bg-primary/10 text-primary border-primary/40" : i < step ? "text-foreground border-border" : "text-muted-foreground border-border hover:bg-secondary"
+                        active ? "bg-primary/10 text-primary-strong border-primary/40" : i < step ? "text-foreground border-border" : "text-muted-foreground border-border hover:bg-secondary"
                       }`}
                     >
                       <Icon className="w-4 h-4" />

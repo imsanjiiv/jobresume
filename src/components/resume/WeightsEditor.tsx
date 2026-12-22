@@ -5,9 +5,9 @@ import { RotateCcw, Sliders } from "lucide-react";
 
 const CATS: { key: keyof CategoryWeights; label: string; hint: string }[] = [
   { key: "skills", label: "Skills", hint: "Technical + soft skill coverage" },
-  { key: "experience", label: "Experience", hint: "Roles, action verbs, metrics" },
-  { key: "education", label: "Education", hint: "Degrees, certs, projects" },
-  { key: "keywords", label: "Keywords & Content", hint: "Summary, contact, links, filler" },
+  { key: "experience", label: "Experience", hint: "Jobs, projects, internships, action verbs" },
+  { key: "education", label: "Education", hint: "Degrees, certificates, projects" },
+  { key: "keywords", label: "Content & Keywords", hint: "Summary, contact, links, filler" },
 ];
 
 export function WeightsEditor({
@@ -23,7 +23,7 @@ export function WeightsEditor({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-primary" />
+          <Sliders className="w-4 h-4 text-primary-strong" />
           <p className="text-sm font-semibold">Scoring weights</p>
         </div>
         <div className="flex items-center gap-3">

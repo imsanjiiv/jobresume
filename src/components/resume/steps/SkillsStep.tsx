@@ -50,7 +50,7 @@ export function SkillsStep({ data, setData }: Props) {
 
   const renderGroup = (group: Group, label: string, placeholder: string) => (
     <div className="space-y-2">
-      <Label htmlFor={`skill-${group}`} className="text-xs font-medium text-muted-foreground">{label}</Label>
+      <Label htmlFor={`skill-${group}`} className="field-label">{label}</Label>
       <div className="flex flex-wrap gap-2">
         <Input
           id={`skill-${group}`}
@@ -70,7 +70,6 @@ export function SkillsStep({ data, setData }: Props) {
           onClick={() => suggest(group)}
           disabled={ai.busy || !data.personal.jobTitle.trim()}
           title={data.personal.jobTitle.trim() ? undefined : "Add your job title in the Personal step first"}
-          className="gradient-hero text-primary-foreground"
         >
           <Sparkles className="w-4 h-4" /> AI Suggest
         </Button>
@@ -79,12 +78,12 @@ export function SkillsStep({ data, setData }: Props) {
         {data.skills[group].map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary text-sm">
             {s}
-            <button onClick={() => remove(group, s)} className="text-muted-foreground hover:text-destructive" aria-label={`Remove ${s}`}>
+            <button type="button" onClick={() => remove(group, s)} className="-mr-1 rounded-full p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label={`Remove ${s}`}>
               <X className="w-3.5 h-3.5" />
             </button>
           </span>
         ))}
-        {data.skills[group].length === 0 && <p className="text-sm text-muted-foreground">None yet. Add a few or use AI Suggest.</p>}
+        {data.skills[group].length === 0 && <p className="field-hint">None yet. Type a skill and press Enter, or paste several separated by commas. Only list skills you really have.</p>}
       </div>
     </div>
   );

@@ -4,12 +4,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Plus, Sparkles } from "lucide-react";
+import { Briefcase, Plus, Sparkles } from "lucide-react";
 import { callAI } from "@/lib/ai";
-import { fieldError, moveById } from "@/lib/resumeFormat";
+import { dateRange, fieldError, moveById } from "@/lib/resumeFormat";
 import { newId } from "@/lib/resumeData";
 import { useAIReview } from "../AIReview";
-import { Field, ItemCard, SetData } from "./Field";
+import { EmptyState, Field, ItemCard, SetData } from "./Field";
 
 interface Props {
   data: ResumeData;
@@ -43,16 +43,19 @@ export function ExperienceStep({ data, setData }: Props) {
       {data.experience.map((e, idx) => (
         <ItemCard
           key={e.id}
-          title={`Experience ${idx + 1}`}
+          label={`Experience ${idx + 1}`}
+          heading={[e.title, e.company].filter((v) => v.trim()).join(" · ")}
+          summary={[dateRange(e.startDate, e.endDate, e.current), e.location].filter(Boolean).join(" · ")}
+          defaultOpen={!(e.title.trim() && e.company.trim())}
           onUp={idx > 0 ? () => move(e.id, -1) : undefined}
           onDown={idx < data.experience.length - 1 ? () => move(e.id, 1) : undefined}
           onRemove={() => remove(e.id)}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Field label="Job Title">{(a) => <Input {...a} value={e.title} onChange={(ev) => update(e.id, { title: ev.target.value })} />}</Field>
+          <div className="form-grid">
+            <Field label="Job title">{(a) => <Input {...a} value={e.title} onChange={(ev) => update(e.id, { title: ev.target.value })} />}</Field>
             <Field label="Company">{(a) => <Input {...a} value={e.company} onChange={(ev) => update(e.id, { company: ev.target.value })} />}</Field>
             <Field label="Location">{(a) => <Input {...a} value={e.location} onChange={(ev) => update(e.id, { location: ev.target.value })} />}</Field>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <Field label="Start (YYYY-MM)" error={fieldError.date(e.startDate)}>{(a) => <Input {...a} value={e.startDate} onChange={(ev) => update(e.id, { startDate: ev.target.value })} placeholder="2022-03" />}</Field>
               <Field label="End (YYYY-MM)" error={e.current ? "" : fieldError.date(e.endDate) || fieldError.range(e.startDate, e.endDate)}>
                 {(a) => <Input {...a} value={e.endDate} disabled={e.current} onChange={(ev) => update(e.id, { endDate: ev.target.value })} placeholder="2024-01" />}
@@ -65,7 +68,7 @@ export function ExperienceStep({ data, setData }: Props) {
           </label>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <Label htmlFor={`bul-${e.id}`} className="text-xs font-medium text-muted-foreground">Bullets (one per line)</Label>
+              <Label htmlFor={`bul-${e.id}`} className="field-label">What you did (one point per line)</Label>
               <Button size="sm" variant="outline" onClick={() => aiBullets(e)} disabled={ai.busy || !e.title.trim()}
                 title={e.title.trim() ? undefined : "Add a job title first"}>
                 <Sparkles className="w-3.5 h-3.5" /> {e.description.trim() ? "Improve with AI" : "AI Bullets"}
@@ -75,8 +78,12 @@ export function ExperienceStep({ data, setData }: Props) {
           </div>
         </ItemCard>
       ))}
+      {data.experience.length === 0 && (
+        <EmptyState icon={Briefcase} title="No work experience added">
+          <p>That's fine if you are just starting out. This section is simply left off your resume — use Projects, Education, or an Internships section under More Sections instead. Only add jobs you really held.</p>
+        </EmptyState>
+      )}
       <Button onClick={() => setData((d) => ({ ...d, experience: [...d.experience, blank()] }))} variant="outline" className="w-full"><Plus className="w-4 h-4" /> Add Experience</Button>
-      {data.experience.length === 0 && <p className="text-sm text-muted-foreground text-center">No work experience yet? That's fine — this section is left out of your resume.</p>}
       {ai.dialog}
     </div>
   );

@@ -1,53 +1,41 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useMemo } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
+import { DEFAULT_RESUME, DEFAULT_SETTINGS, TEMPLATES } from "@/types/resume";
 import { ResumeThumb } from "@/components/resume/ResumePaper";
+import { TemplateGallery } from "@/components/resume/TemplateGallery";
 import { UploadResumeDialog } from "@/components/UploadResumeDialog";
 import { CreatorSection } from "@/components/CreatorSection";
-import { CREATOR } from "@/lib/creator";
+import { loadOwnDraft } from "@/lib/draft";
 import {
-  Sparkles, Download, Palette, Shield, Zap, FileText,
-  CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload, Menu
+  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye,
 } from "lucide-react";
 
-function ScaledPreview() {
-  return (
-    <div className="relative rounded-2xl shadow-elegant overflow-hidden border bg-white max-w-md mx-auto animate-float w-full">
-      <ResumeThumb data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
-    </div>
-  );
-}
+const COUNT = TEMPLATES.length;
 
 const FEATURES = [
-  { icon: Sparkles, title: "AI writing assistance", desc: "Generate professional summaries, bullet points, and skill suggestions tailored to your role." },
-  { icon: Palette, title: "17 professional templates", desc: "Modern, classic, minimal, creative and sidebar layouts. Switch anytime with live preview." },
-  { icon: Gauge, title: "Real-time ATS scoring", desc: "Score your resume, adjust category weights, and match keywords against target job descriptions." },
-  { icon: Download, title: "PDF & DOCX export", desc: "PDF with selectable text, plus an editable Word file styled like your template. No watermark." },
-  { icon: Shield, title: "Private by design", desc: "No account required. Your resume is saved only in your browser. Text is sent to the AI helper only when you use an AI button or upload a file." },
-  { icon: Upload, title: "Import your existing resume", desc: "Upload a PDF or DOCX and we'll extract your details into any template automatically." },
+  { icon: Sparkles, title: "AI writing assistance", desc: "Draft a summary, bullet points and skill ideas for your role. You review every suggestion before it is used." },
+  { icon: Palette, title: `${COUNT} professional templates`, desc: "Modern, classic, minimal, creative and two-column layouts. Switch any time without losing content." },
+  { icon: Gauge, title: "ATS score estimate", desc: "See what to improve, adjust how each part is weighted, and compare your resume with a job description." },
+  { icon: Download, title: "PDF and Word export", desc: "A PDF that matches the preview, plus an editable Word file styled like your template. No watermark." },
+  { icon: Shield, title: "Private by design", desc: "No account. Your resume is saved in this browser. Text is sent to the AI helper only when you use an AI button or upload a file." },
+  { icon: Upload, title: "Import your existing resume", desc: "Upload a PDF or Word file, check the details that were read, then pick a template." },
+];
+
+const STEPS = [
+  { n: "1", icon: FileText, t: "Add your details", d: "Start blank, try the sample, or upload your current resume. A guided editor walks you through each section." },
+  { n: "2", icon: Wand2, t: "Refine and style", d: "Use AI suggestions where they help, pick a template, and check the ATS estimate." },
+  { n: "3", icon: Download, t: "Export and apply", d: "Download a PDF or an editable Word file, or print it. No watermark, ever." },
 ];
 
 export default function Landing() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  // Close the phone menu after a link is tapped. For links to a section of this page, scroll there
-  // once the menu has closed — while it is open the page behind it cannot scroll.
-  const goFromMenu = (e: React.MouseEvent<HTMLElement>) => {
-    const link = (e.target as HTMLElement).closest("a");
-    if (!link) return;
-    setMenuOpen(false);
-    const hash = link.getAttribute("href") || "";
-    if (!hash.startsWith("#")) return;
-    e.preventDefault();
-    window.setTimeout(() => {
-      document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.history.replaceState(null, "", hash);
-    }, 350);
-  };
+  const navigate = useNavigate();
+  const draft = useMemo(() => loadOwnDraft(), []);
+  const draftName = draft?.personal.fullName.trim();
+
   return (
-    <div className="min-h-screen bg-background">
+    <>
       <SEO
         title="Job Resume | Free AI Resume Builder, No Login Required"
         description="Build an ATS-friendly resume with 17 templates, AI suggestions, and instant PDF or DOCX export. 100% free, no signup, runs in your browser."
@@ -72,265 +60,143 @@ export default function Landing() {
           },
         ]}
       />
-      {/* Nav */}
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b">
-        <div className="container flex items-center justify-between h-16 gap-2">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold shrink-0">
-            <img src="/app-icon.png" alt="Job Resume logo" className="w-8 h-8" />
-            Job Resume
-          </Link>
-          <nav className="hidden md:flex items-center gap-8 text-sm">
-            <a href="#features" className="text-muted-foreground hover:text-foreground transition-smooth">Features</a>
-            <a href="#templates" className="text-muted-foreground hover:text-foreground transition-smooth">Templates</a>
-            <Link to="/ats-score" className="text-muted-foreground hover:text-foreground transition-smooth">ATS Score</Link>
-            <Link to="/about" className="text-muted-foreground hover:text-foreground transition-smooth">About</Link>
-            <a href="#how" className="text-muted-foreground hover:text-foreground transition-smooth">How it works</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-              <Link to="/ats-score"><Gauge className="w-4 h-4" /> ATS Score</Link>
-            </Button>
-            <Button asChild className="gradient-hero text-primary-foreground shadow-glow hidden sm:inline-flex">
-              <Link to="/builder">Build Resume <ArrowRight className="w-4 h-4" /></Link>
-            </Button>
-            <Button asChild size="sm" className="gradient-hero text-primary-foreground shadow-glow sm:hidden">
-              <Link to="/builder">Build</Link>
-            </Button>
-            {/* Mobile hamburger */}
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger asChild>
-                <Button size="icon" variant="ghost" className="md:hidden tap-44" aria-label="Open menu">
-                  <Menu className="w-5 h-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-72">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <SheetDescription className="sr-only">Links to the sections and pages of Job Resume.</SheetDescription>
-                {/* Close the menu after any link is tapped, including links to sections of this page. */}
-                <nav className="flex flex-col gap-1 pt-8 text-base" onClick={goFromMenu}>
-                  <a href="#features" className="px-3 py-3 rounded-lg hover:bg-secondary">Features</a>
-                  <a href="#templates" className="px-3 py-3 rounded-lg hover:bg-secondary">Templates</a>
-                  <Link to="/ats-score" className="px-3 py-3 rounded-lg hover:bg-secondary">ATS Score</Link>
-                  <Link to="/about" className="px-3 py-3 rounded-lg hover:bg-secondary">About</Link>
-                  <a href="#how" className="px-3 py-3 rounded-lg hover:bg-secondary">How it works</a>
-                  <Link to="/builder" className="mt-3 px-3 py-3 rounded-lg gradient-hero text-primary-foreground text-center font-medium">
-                    Build Resume
-                  </Link>
-                </nav>
-              </SheetContent>
-            </Sheet>
-          </div>
-        </div>
-      </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 gradient-glow pointer-events-none" />
-        <div className="container relative py-12 sm:py-16 md:py-24 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center overflow-hidden">
-          <div className="space-y-5 sm:space-y-6 animate-fade-in">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-              <Sparkles className="w-3.5 h-3.5" /> AI-assisted · No sign-up · Runs in your browser
+      <section className="overflow-hidden border-b">
+        <div className="container grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-16">
+          <div className="space-y-5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary-strong">
+              <Sparkles className="h-3.5 w-3.5" /> {COUNT} templates · AI writing help · ATS score
             </span>
-            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight tracking-tight break-words">
-              Build an interview-ready{" "}
-              <span className="text-gradient break-words">
-                resume in minutes.
-              </span>
+            <h1 className="font-display text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
+              Build an interview-ready <span className="text-gradient">resume in minutes.</span>
             </h1>
-            <p className="text-base sm:text-lg text-muted-foreground max-w-xl">
-              Pick from 17 professional templates, refine your content with AI assistance, and check your ATS score in real time. No account, no watermark, no cost.
+            <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
+              Fill in a guided editor, see the page update as you type, and download a PDF or Word file when you're happy with it.
             </p>
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3 w-full">
-              <Button asChild size="lg" className="gradient-hero text-primary-foreground shadow-glow w-full sm:w-auto">
-                <Link to="/builder">Start Building Free <ArrowRight className="w-4 h-4" /></Link>
-              </Button>
-              <UploadResumeDialog
-                trigger={
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto">
-                    <Upload className="w-4 h-4" /> Upload Existing Resume
+
+            {draft ? (
+              <div className="space-y-3">
+                <p className="text-sm font-medium" data-testid="draft-note">
+                  You have a resume in progress{draftName ? ` for ${draftName}` : ""}.
+                </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                  <Button asChild size="lg" className="shadow-glow">
+                    <Link to="/builder">Continue Resume <ArrowRight className="h-4 w-4" /></Link>
                   </Button>
-                }
-              />
-              <Button asChild size="lg" variant="ghost" className="w-full sm:w-auto">
-                <a href="#templates">Browse Templates</a>
-              </Button>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs sm:text-sm text-muted-foreground">
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No sign-up required</span>
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> No watermark</span>
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-4 h-4 text-success" /> Free forever</span>
-            </div>
+                  <UploadResumeDialog trigger={<Button size="lg" variant="outline"><Upload className="h-4 w-4" /> Upload Existing Resume</Button>} />
+                  <Button asChild size="lg" variant="ghost">
+                    <Link to="/#templates">Browse Templates</Link>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Button asChild size="lg" className="shadow-glow">
+                  <Link to="/builder?start=blank"><FilePlus2 className="h-4 w-4" /> Start Blank Resume</Link>
+                </Button>
+                <Button asChild size="lg" variant="outline">
+                  <Link to="/builder?start=sample"><Eye className="h-4 w-4" /> Try Sample Resume</Link>
+                </Button>
+                <UploadResumeDialog trigger={<Button size="lg" variant="outline"><Upload className="h-4 w-4" /> Upload Existing Resume</Button>} />
+              </div>
+            )}
+
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {["No sign-up", "No watermark", "Free to use"].map((t) => (
+                <li key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> {t}</li>
+              ))}
+            </ul>
           </div>
-          <div className="relative animate-scale-in hidden sm:block">
-            <div className="absolute -inset-6 gradient-hero opacity-20 blur-3xl rounded-full" />
-            <ScaledPreview />
+
+          {/* The same sample page at every width: small on phones, larger beside the text on desktop. */}
+          <div className="mx-auto w-full max-w-[220px] sm:max-w-xs lg:max-w-md">
+            <div className="overflow-hidden rounded-xl border bg-white shadow-elegant">
+              <ResumeThumb data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
+            </div>
+            <p className="field-hint mt-2 text-center">Sample resume in the Modern template</p>
           </div>
         </div>
       </section>
 
       {/* Features */}
-      <section id="features" className="py-14 sm:py-20 bg-secondary/30">
+      <section id="features" className="section-y bg-muted/50">
         <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">Everything you need to land the interview</h2>
-            <p className="text-muted-foreground mt-3">Purpose-built tools for a faster, sharper resume.</p>
+          <div className="mx-auto mb-8 max-w-2xl text-center">
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Everything you need to apply with confidence</h2>
+            <p className="mt-2 text-muted-foreground">Six tools, one editor.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {FEATURES.map((f) => {
-              const I = f.icon;
-              return (
-                <div key={f.title} className="rounded-2xl border bg-card p-6 hover:shadow-elegant transition-smooth hover:-translate-y-1">
-                  <div className="w-10 h-10 rounded-xl gradient-hero flex items-center justify-center text-primary-foreground mb-4">
-                    <I className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-semibold mb-1">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground">{f.desc}</p>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <li key={f.title} className="panel flex h-full gap-4 p-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary-strong">
+                  <f.icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-semibold">{f.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{f.desc}</p>
                 </div>
-              );
-            })}
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* Templates */}
-      <section id="templates" className="py-14 sm:py-20">
+      <section id="templates" className="section-y">
         <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold">Choose from 17 professional templates</h2>
-            <p className="text-sm sm:text-base text-muted-foreground mt-3">Modern, classic, minimal, creative and sidebar layouts. Colors and fonts are fully customizable.</p>
+          <div className="mx-auto mb-6 max-w-2xl text-center">
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">Choose from {COUNT} templates</h2>
+            <p className="mt-2 text-muted-foreground">Filter by layout or style, open a full-size preview, then start with the one you like. Colours and fonts can be changed later.</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-            {TEMPLATES.map((t) => (
-              <Link
-                key={t.id}
-                to={`/builder?template=${t.id}`}
-                className="group rounded-xl border bg-card overflow-hidden hover:shadow-elegant transition-smooth hover:-translate-y-1"
-              >
-                <ResumeThumb data={DEFAULT_RESUME} settings={{ ...DEFAULT_SETTINGS, template: t.id as TemplateId }} />
-                <div className="p-3 flex items-center justify-between gap-2 border-t">
-                  <div>
-                    <p className="font-semibold text-sm">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.bestFor}</p>
-                    {t.ats && <p className="text-[10px] font-semibold text-primary mt-0.5">ATS-friendly</p>}
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-smooth" />
-                </div>
-              </Link>
-            ))}
-          </div>
+          <TemplateGallery
+            data={draft ?? DEFAULT_RESUME}
+            onUse={(id) => navigate(`/builder?template=${id}`)}
+          />
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how" className="py-14 sm:py-20 bg-secondary/30">
+      <section id="how" className="section-y bg-muted/50">
         <div className="container">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">Three steps to a job-ready resume</h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              { n: "01", icon: FileText, t: "Add your details", d: "Move through a guided step-by-step wizard. Sample content is pre-filled so you can start editing right away." },
-              { n: "02", icon: Wand2, t: "Refine with AI", d: "Generate summaries, achievement-focused bullet points, and role-specific skills." },
-              { n: "03", icon: Download, t: "Export and apply", d: "Download a pixel-perfect PDF or DOCX. No watermark, ever." },
-            ].map((s) => {
-              const I = s.icon;
-              return (
-                <div key={s.n} className="rounded-2xl border bg-card p-6 relative">
-                  <span className="text-6xl font-display font-extrabold text-gradient opacity-30 absolute right-4 top-2">{s.n}</span>
-                  <I className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold mb-1">{s.t}</h3>
-                  <p className="text-sm text-muted-foreground">{s.d}</p>
+          <h2 className="mb-8 text-center font-display text-2xl font-bold sm:text-3xl">Three steps to a finished resume</h2>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {STEPS.map((s) => (
+              <li key={s.n} className="panel flex h-full gap-4 p-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-strong font-display font-bold text-primary-foreground" aria-hidden>{s.n}</span>
+                <div className="min-w-0">
+                  <h3 className="flex items-center gap-2 font-semibold"><s.icon className="h-4 w-4 text-primary-strong" /> {s.t}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
                 </div>
-              );
-            })}
-          </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="py-14 sm:py-20">
+      {/* Final call to action */}
+      <section className="section-y">
         <div className="container">
-          <div className="rounded-3xl gradient-hero p-6 sm:p-10 md:p-16 text-center text-primary-foreground shadow-elegant relative overflow-hidden">
-            <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 30%, white, transparent 50%)" }} />
-            <div className="relative">
-              <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
-              <p className="text-sm sm:text-base opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your resume is saved only in your browser.</p>
-              <Button asChild size="lg" variant="secondary" className="text-foreground">
-                <Link to="/builder">Start Building Now <ArrowRight className="w-4 h-4" /></Link>
+          <div className="rounded-2xl bg-primary-strong px-6 py-8 text-center text-primary-foreground sm:px-10 sm:py-12">
+            <h2 className="font-display text-2xl font-extrabold sm:text-3xl md:text-4xl">Ready when you are.</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm opacity-90 sm:text-base">
+              Your work is saved automatically as you type, and you can come back to it on this device any time.
+            </p>
+            <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg" variant="secondary">
+                <Link to={draft ? "/builder" : "/builder?start=blank"}>{draft ? "Continue Resume" : "Start Blank Resume"} <ArrowRight className="h-4 w-4" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+                <Link to="/ats-score"><Gauge className="h-4 w-4" /> Check an ATS score</Link>
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-
-      {/* Meet the creator */}
-      <div className="container py-14 sm:py-20">
+      <div className="container pb-10 sm:pb-14">
         <CreatorSection />
       </div>
-      <footer className="border-t bg-gradient-to-b from-background to-secondary/30 py-10 mt-16">
-        <div className="container px-4 md:px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-            {/* Left Side - Job Resume */}
-            <a
-              href="https://jobresume.lovable.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left transition-all duration-300 hover:opacity-90"
-            >
-              <img
-                src="/app-icon.png"
-                alt="Job Resume Logo"
-                className="w-16 h-16 object-contain"
-              />
-              <div>
-                <h3 className="text-2xl font-bold text-foreground tracking-tight">
-                  Job Resume
-                </h3>
-                <p className="text-sm text-muted-foreground mt-1 max-w-md">
-                  Create ATS-friendly resumes in minutes with 17 modern templates and AI-powered writing tools.
-                </p>
-              </div>
-            </a>
-
-            {/* Right Side - Sanjeev Kumar */}
-            <a
-              href={CREATOR.portfolio}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-right transition-all duration-300 hover:opacity-90"
-            >
-              <img
-                src={CREATOR.photo}
-                alt="Sanjeev Kumar"
-                loading="lazy"
-                className="w-14 h-14 object-cover rounded-full"
-              />
-              <div>
-                <h4 className="text-lg font-semibold text-primary hover:text-primary/80 transition-all duration-300">
-                  Sanjeev Kumar
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                  IT Engineer & Developer
-                </p>
-              </div>
-            </a>
-          </div>
-
-          {/* Bottom Section */}
-          <div className="mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-            <p className="text-center sm:text-left">
-              © {new Date().getFullYear()} Job Resume. All rights reserved.
-            </p>
-            <div className="flex items-center gap-4 flex-wrap justify-center">
-              <span className="hover:text-primary transition-colors cursor-pointer">17 templates</span>
-              <span className="hover:text-primary transition-colors cursor-pointer">ATS score checker</span>
-              <span className="hover:text-primary transition-colors cursor-pointer">PDF & DOCX export</span>
-              <span className="hover:text-primary transition-colors cursor-pointer">Private & offline-friendly</span>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </>
   );
 }

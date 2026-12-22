@@ -7,141 +7,174 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 210 30% 12%;
+    --foreground: 222 47% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 210 30% 12%;
+    --card-foreground: 222 47% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 210 30% 12%;
+    --popover-foreground: 222 47% 11%;
 
+    /* Brand sky blue. Used for accents, bars and switches. */
     --primary: 199 89% 48%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 199 89% 48%;
+    /* Darker blue for buttons, links and small text: white text on it passes AA contrast. */
+    --primary-strong: 201 96% 32%;
 
     --secondary: 199 95% 94%;
-    --secondary-foreground: 210 30% 12%;
+    --secondary-foreground: 222 47% 11%;
 
-    --muted: 199 80% 96%;
-    --muted-foreground: 210 15% 40%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 19% 35%;
 
-    --accent: 199 89% 48%;
-    --accent-foreground: 0 0% 100%;
+    /* Hover / highlighted rows in menus and outline buttons. */
+    --accent: 199 95% 94%;
+    --accent-foreground: 201 90% 22%;
 
-    --success: 199 89% 48%;
+    --success: 142 72% 29%;
     --success-foreground: 0 0% 100%;
 
-    --warning: 199 89% 48%;
+    --warning: 26 90% 37%;
     --warning-foreground: 0 0% 100%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 199 70% 88%;
-    --input: 199 70% 88%;
-    --ring: 199 89% 48%;
-
-    --radius: 0.75rem;
-
-    /* Flat colors only — no gradients */
-    --gradient-hero: hsl(199 89% 48%);
-    --gradient-subtle: hsl(0 0% 100%);
-    --gradient-card: hsl(0 0% 100%);
-    --gradient-glow: transparent;
-
-    --shadow-sm: 0 1px 2px 0 hsl(199 89% 25% / 0.06);
-    --shadow-md: 0 4px 16px -4px hsl(199 89% 25% / 0.10);
-    --shadow-lg: 0 20px 48px -12px hsl(199 89% 25% / 0.18);
-    --shadow-glow: 0 6px 20px -6px hsl(199 89% 48% / 0.45);
-
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 210 30% 12%;
-    --sidebar-primary: 199 89% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 199 95% 94%;
-    --sidebar-accent-foreground: 210 30% 12%;
-    --sidebar-border: 199 70% 88%;
-    --sidebar-ring: 199 89% 48%;
-  }
-  .dark {
-    --background: 210 30% 8%;
-    --foreground: 0 0% 100%;
-
-    --card: 210 30% 10%;
-    --card-foreground: 0 0% 100%;
-
-    --popover: 210 30% 10%;
-    --popover-foreground: 0 0% 100%;
-
-    --primary: 199 89% 48%;
-    --primary-foreground: 210 30% 8%;
-    --primary-glow: 199 89% 48%;
-
-    --secondary: 210 30% 14%;
-    --secondary-foreground: 0 0% 100%;
-
-    --muted: 210 30% 14%;
-    --muted-foreground: 210 15% 70%;
-
-    --accent: 199 89% 48%;
-    --accent-foreground: 210 30% 8%;
-
-    --success: 199 89% 48%;
-    --success-foreground: 210 30% 8%;
-
-    --warning: 199 89% 48%;
-    --warning-foreground: 210 30% 8%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 30% 18%;
-    --input: 210 30% 18%;
-    --ring: 199 89% 48%;
+    --border: 214 32% 91%;
+    --input: 213 27% 80%;
+    --ring: 201 96% 32%;
 
-    --gradient-hero: hsl(199 89% 48%);
-    --gradient-subtle: hsl(210 30% 8%);
-    --gradient-card: hsl(210 30% 10%);
+    --radius: 0.75rem;
+
+    /* Flat colors only — no gradients */
+    --gradient-hero: hsl(var(--primary-strong));
+    --gradient-subtle: hsl(0 0% 100%);
+    --gradient-card: hsl(0 0% 100%);
+    --gradient-glow: transparent;
+
+    --shadow-sm: 0 1px 2px 0 hsl(222 47% 11% / 0.06);
+    --shadow-md: 0 4px 16px -4px hsl(222 47% 11% / 0.10);
+    --shadow-lg: 0 20px 48px -12px hsl(222 47% 11% / 0.18);
+    --shadow-glow: 0 6px 20px -6px hsl(201 96% 32% / 0.35);
+
+    --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 201 96% 32%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 199 95% 94%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 201 96% 32%;
+  }
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 40% 10%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 40% 10%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 199 89% 48%;
+    --primary-foreground: 222 47% 7%;
+    --primary-glow: 199 89% 48%;
+    --primary-strong: 199 89% 55%;
+
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 15%;
+    --muted-foreground: 215 20% 70%;
+
+    --accent: 217 33% 20%;
+    --accent-foreground: 199 95% 85%;
+
+    --success: 142 60% 50%;
+    --success-foreground: 222 47% 7%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 222 47% 7%;
+
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217 33% 20%;
+    --input: 217 33% 28%;
+    --ring: 199 89% 55%;
+
+    --gradient-hero: hsl(var(--primary-strong));
+    --gradient-subtle: hsl(222 47% 7%);
+    --gradient-card: hsl(222 40% 10%);
     --gradient-glow: transparent;
 
     --shadow-glow: 0 6px 20px -6px hsl(199 89% 48% / 0.5);
 
-    --sidebar-background: 210 30% 10%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 199 89% 48%;
-    --sidebar-primary-foreground: 210 30% 8%;
-    --sidebar-accent: 210 30% 14%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 210 30% 18%;
-    --sidebar-ring: 199 89% 48%;
+    --sidebar-background: 222 40% 10%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 199 89% 55%;
+    --sidebar-primary-foreground: 222 47% 7%;
+    --sidebar-accent: 217 33% 17%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 33% 20%;
+    --sidebar-ring: 199 89% 55%;
   }
 }
 
 @layer base {
-  * {
+  *,
+  ::before,
+  ::after {
     @apply border-border;
-    * {
-  box-sizing: border-box;
-  min-width: 0;
-}
   }
 
-  html,
-body,
-#root {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-
-  @apply bg-background text-foreground antialiased;
-  font-family: 'Inter', system-ui, sans-serif;
-}
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     @apply tracking-tight;
+  }
+
+  /* One visible keyboard focus style for everything that can be focused. */
+  :where(a, button, summary, input, select, textarea, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+/* Shared building blocks of the app's own screens (never used inside the resume document). */
+@layer components {
+  .panel {
+    @apply rounded-xl border bg-card text-card-foreground shadow-sm;
+  }
+  .field-label {
+    @apply text-sm font-medium text-foreground;
+  }
+  .field-hint {
+    @apply text-xs text-muted-foreground;
+  }
+  /* Form columns follow the width of the editor panel, not the width of the window. */
+  .form-grid {
+    display: grid;
+    gap: 0.875rem 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .empty-state {
+    @apply rounded-xl border border-dashed bg-muted/50 p-6 text-center;
+  }
+  .section-y {
+    @apply py-10 sm:py-14;
+  }
+  /* Full-height app screen (the builder): its panels scroll, the page does not. */
+  .app-shell {
+    height: 100vh;
+    height: 100dvh;
   }
 }
 
@@ -177,7 +210,7 @@ body,
     box-shadow: var(--shadow-lg);
   }
   .text-gradient {
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-strong));
   }
   .transition-smooth {
     transition: var(--transition-smooth);
@@ -207,7 +240,21 @@ body,
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
-/* Resume document: headings follow the resume's own font, links look like text */
+/* Resume document. Kept apart from the app's styles so layout changes in the app
+   cannot move anything on the page that is previewed, printed and exported. */
+.resume-root {
+  /* The document keeps its own default line colour, whatever the app's theme is. */
+  --border: 199 70% 88%;
+}
+.resume-root,
+.resume-root * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.resume-root :focus-visible {
+  outline-offset: 0;
+}
+/* Headings follow the resume's own font, links look like text */
 .resume-root h1,
 .resume-root h2,
 .resume-root h3 {
@@ -245,7 +292,12 @@ body,
   /* Take the editor out of the layout entirely, so it cannot add blank pages after the resume. */
   body > *:not(#root),
   .print-root > *:not(.resume-export-wrapper) { display: none !important; }
-  .print-root { min-height: 0 !important; }
+  .print-root {
+    min-height: 0 !important;
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+  }
   .resume-export-wrapper {
     position: static !important;
     left: auto !important;
@@ -272,4 +324,16 @@ body,
 /* Section links stop below the sticky header instead of underneath it */
 section[id] {
   scroll-margin-top: 5rem;
+}
+
+/* People who ask their device for less motion get none of the decorative animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -60,12 +60,16 @@ export function collectTextLines(page: HTMLElement): TextLine[] {
     const value = node.nodeValue || "";
     if (!value.trim()) continue;
     let current: TextLine | null = null;
+    // A block taller than a page is shown in pieces; only the lines inside this page's piece count.
+    const clip = node.parentElement?.closest("[data-frag]")?.getBoundingClientRect();
     const words = value.matchAll(/\S+/g);
     for (const m of words) {
       range.setStart(node, m.index!);
       range.setEnd(node, m.index! + m[0].length);
       const r = range.getClientRects()[0];
       if (!r || !r.width || !r.height) continue;
+      const mid = r.top + r.height / 2;
+      if (clip && (mid < clip.top || mid > clip.bottom)) continue;
       const x = r.left - origin.left;
       const y = r.top - origin.top;
       if (current && Math.abs(current.y - y) < 2 && x >= current.x) {
@@ -132,7 +136,10 @@ export async function buildResumePdf(pages: HTMLElement[], pageSize: PageSize): 
     page.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
       const href = a.getAttribute("href") || "";
       if (!/^(https?:|mailto:|tel:)/i.test(href)) return;
+      const clip = a.closest("[data-frag]")?.getBoundingClientRect();
       for (const r of Array.from(a.getClientRects())) {
+        const mid = r.top + r.height / 2;
+        if (clip && (mid < clip.top || mid > clip.bottom)) continue;
         pdf.link((r.left - origin.left) * k, (r.top - origin.top) * k, r.width * k, r.height * k, { url: href });
       }
     });

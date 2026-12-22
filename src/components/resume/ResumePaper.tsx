@@ -1,11 +1,17 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PAGE_SIZES, ResumeData, ResumeSettings } from "@/types/resume";
 import { ResumeDoc, buildResumeDoc } from "./ResumeDocument";
-import { paginate } from "@/lib/paginate";
+import { paginate, splitPoints } from "@/lib/paginate";
+
+/**
+ * What a page shows of a column: a whole block (its index), or — for a block taller than a page —
+ * the part of it that starts `from` px down and is `height` px tall: [index, from, height].
+ */
+type Unit = number | [number, number, number];
 
 interface PageSlice {
-  side: number[] | null; // null = every block
-  main: number[] | null;
+  side: Unit[] | null; // null = every block
+  main: Unit[] | null;
 }
 
 interface FrameProps {
@@ -21,10 +27,24 @@ interface FrameProps {
 
 /** One sheet of paper. The preview, the export node and the measuring node all render this. */
 const PageFrame = memo(function PageFrame({ doc, width, height, slice, first, footer, className = "" }: FrameProps) {
-  const pick = (blocks: ResumeDoc["main"]["blocks"], idx: number[] | null) =>
-    (idx ? idx.map((i) => blocks[i]).filter(Boolean) : blocks).map((b) => (
-      <div key={b.key} data-block data-keep={b.keep ? "1" : undefined} style={{ display: "flow-root" }}>{b.node}</div>
-    ));
+  const whole = (b: ResumeDoc["main"]["blocks"][number]) => (
+    <div key={b.key} data-block data-keep={b.keep ? "1" : undefined} style={{ display: "flow-root" }}>{b.node}</div>
+  );
+  const pick = (blocks: ResumeDoc["main"]["blocks"], units: Unit[] | null) =>
+    units
+      ? units.map((u) => {
+          const b = blocks[typeof u === "number" ? u : u[0]];
+          if (!b) return null;
+          if (typeof u === "number") return whole(b);
+          // A window onto one part of a block that is too tall for a page: the block is drawn in full
+          // and shifted up, so the lines continue on the next page instead of being cut off.
+          return (
+            <div key={`${b.key}@${u[1]}`} data-block data-frag style={{ height: u[2], overflow: "hidden" }}>
+              <div style={{ display: "flow-root", marginTop: -u[1] }}>{b.node}</div>
+            </div>
+          );
+        })
+      : blocks.map(whole);
   return (
     <div
       className={`resume-root ${className}`}
@@ -68,14 +88,55 @@ function usePages(doc: ResumeDoc, pageHeight: number) {
       const bannerEl = root.querySelector<HTMLElement>("[data-banner]");
       const bannerH = bannerEl ? heightOf(bannerEl) : 0;
       const available = (page: number) => pageHeight - doc.padY * 2 - (page === 0 ? bannerH : 0) - 1;
-      const pack = (col: "side" | "main") => {
+      // The most that fits on any page. A block taller than this is split between its lines.
+      const limit = Math.min(available(0), available(1));
+      const rowsOf = (el: HTMLElement) => {
+        const top = el.getBoundingClientRect().top;
+        const rows: { top: number; bottom: number }[] = [];
+        const add = (r: DOMRect) => r.height && rows.push({ top: (r.top - top) / scale, bottom: (r.bottom - top) / scale });
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!node.nodeValue?.trim()) continue;
+          range.selectNodeContents(node);
+          Array.from(range.getClientRects()).forEach(add);
+        }
+        el.querySelectorAll("img, svg").forEach((x) => add(x.getBoundingClientRect()));
+        return rows;
+      };
+      const pack = (col: "side" | "main"): Unit[][] => {
         const els = Array.from(root.querySelectorAll<HTMLElement>(`[data-col="${col}"] > [data-block]`));
-        if (!els.length) return [[]] as number[][];
-        return paginate(
-          els.map(heightOf),
-          els.map((el) => el.dataset.keep === "1"),
-          available,
-        );
+        if (!els.length) return [[]];
+        const units: Unit[] = [];
+        const heights: number[] = [];
+        const keeps: boolean[] = [];
+        els.forEach((el, i) => {
+          const h = heightOf(el);
+          const keep = el.dataset.keep === "1";
+          const cuts = h > limit ? splitPoints(rowsOf(el), h) : [];
+          if (cuts.length > 2) {
+            for (let k = 0; k + 1 < cuts.length; k++) {
+              units.push([i, cuts[k], cuts[k + 1] - cuts[k]]);
+              heights.push(cuts[k + 1] - cuts[k]);
+              keeps.push(keep && k === cuts.length - 2);
+            }
+          } else {
+            units.push(i);
+            heights.push(h);
+            keeps.push(keep);
+          }
+        });
+        return paginate(heights, keeps, available).map((page) => {
+          const out: Unit[] = [];
+          for (const k of page) {
+            const u = units[k];
+            const last = out[out.length - 1];
+            // Neighbouring pieces of the same block on one page become one window.
+            if (typeof u !== "number" && Array.isArray(last) && last[0] === u[0]) last[2] += u[2];
+            else out.push(typeof u === "number" ? u : [u[0], u[1], u[2]]);
+          }
+          return out;
+        });
       };
       const side = doc.side ? pack("side") : [];
       const main = pack("main");
@@ -160,7 +221,8 @@ export function ResumePaper({ data, settings, exportMode = false, zoom = "fit", 
   const scale = zoom === "fit" ? fit : zoom;
   return (
     <div ref={containerRef} className="w-full relative">
-      <div className={zoom === "fit" ? "space-y-4" : "space-y-4 overflow-auto scrollbar-thin max-h-[75vh]"}>
+      {/* At a fixed zoom the pages may be wider than this box; the panel around the preview scrolls. */}
+      <div className="space-y-4">
         {list.map((slice, i) => (
           <div
             key={i}

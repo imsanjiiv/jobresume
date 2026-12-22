@@ -66,7 +66,7 @@ export function useAIReview() {
         </DialogHeader>
         {loading ? (
           <div className="py-10 text-center text-sm text-muted-foreground" role="status">
-            <Loader2 className="w-6 h-6 mx-auto animate-spin text-primary mb-2" />
+            <Loader2 className="w-6 h-6 mx-auto animate-spin text-primary-strong mb-2" />
             Writing a suggestion…
           </div>
         ) : error ? (

@@ -19,7 +19,7 @@ export function SummaryStep({ data, setData }: Props) {
   return (
     <div className="space-y-3 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">3–4 sentences on your experience and strengths. New to work? Write a career objective instead.</p>
+        <p className="field-label">3–4 sentences on your experience and strengths. New to work? Write a career objective instead.</p>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" disabled={ai.busy || !data.summary.trim()}
             onClick={() => ai.start({ title: "Improved wording", acceptLabel, run: () => callAI({ mode: "improve", summary: data.summary }), apply })}>
@@ -29,7 +29,7 @@ export function SummaryStep({ data, setData }: Props) {
             onClick={() => ai.start({ title: "Career objective", acceptLabel, run: () => callAI({ mode: "objective", jobTitle: data.personal.jobTitle, experience: resumeFacts(data) }), apply })}>
             <Target className="w-4 h-4" /> AI Objective
           </Button>
-          <Button size="sm" disabled={ai.busy} className="gradient-hero text-primary-foreground"
+          <Button size="sm" disabled={ai.busy}
             onClick={() => ai.start({ title: "Professional summary", acceptLabel, run: () => callAI({ mode: "summary", jobTitle: data.personal.jobTitle, experience: resumeFacts(data) }), apply })}>
             <Sparkles className="w-4 h-4" /> AI Summary
           </Button>
@@ -43,7 +43,7 @@ export function SummaryStep({ data, setData }: Props) {
         placeholder="Senior product designer with 8+ years..."
         className="resize-none"
       />
-      <p className="text-xs text-muted-foreground">AI writes only from the details you have entered. To call this section "Career Objective", rename it under Style → Sections.</p>
+      <p className="field-hint">{data.summary.trim().split(/\s+/).filter(Boolean).length} words. AI writes only from the details you have entered. To call this section "Career Objective", rename it under Design → Section Management.</p>
       {ai.dialog}
     </div>
   );

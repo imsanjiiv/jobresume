@@ -1,31 +1,29 @@
-# Roadmap — production-readiness audit (Dec 2026)
+# Roadmap
 
-## In progress / to do this pass
-- [x] Central resume rendering engine: every template shows every section, block-level page breaks, two-column pagination
-- [x] Projects + extra sections (achievements, awards, internships, publications, references, custom) in the editor
-- [x] PDF with selectable text + clickable links; Word export (exact design + editable text)
-- [x] Safer saving: undo/redo, save status, corrupted-data recovery, confirm before reset/replace
-- [x] AI suggestions are reviewed before they replace text; AI never invents facts
-- [x] Style controls: page size, font size, line height, margins, section order/visibility/headings, photo
-- [x] Preview zoom + full screen
-- [x] Field validation hints
-- [x] Automated tests + browser checks across templates
-- [x] Print + backup file (save / restore) in the download menu — user confirmed "bring back both"
+## Page-level UI/UX improvement (brief of 22 Dec 2026)
+- [ ] 2. Design system: darker blue buttons, green/amber/red status colours, slate neutrals, focus states, reduced motion, no global overflow hacks
+- [ ] 3. Home page: shared header, Continue / Start blank / Try sample, compact creator, working footer links
+- [ ] 4. Reusable template gallery (filters, preview, use) on home, builder and upload
+- [ ] 5. Builder: three-panel workspace, toolbar, More menu for destructive actions
+- [ ] 6. Separate step progress, real resume completeness and ATS estimate
+- [ ] 7. Forms: readable labels, collapsible entries, optional personal details, empty states
+- [ ] 8. Design panel in collapsible groups with visual template choice
+- [ ] 9. ATS Score dashboard: choose source, job matching first, advanced weights, confirm before replacing
+- [ ] 10. Upload flow: upload → extract → review → template → builder, with AI disclosure and backup offer
+- [ ] 11. Export menu labels and states
+- [ ] 12. Phone and tablet: Edit / Preview modes and bottom navigation
+- [ ] 13. About page inside the shared site header and footer
+- [ ] 14. Split content taller than one page instead of clipping it
+- [ ] 15. Tests at 360–1920px, unit tests, lint, production build, final report
 
-## New requests (22 Dec, during QA audit)
-- [x] Replace https://isanjiiv.github.io/ with https://imsanjiiv.github.io/ everywhere
-- [x] "Meet the creator" section: owner's photo, short bio, all social links, other projects (e.g. https://laptopscreenguard.vercel.app/)
-- [x] One Word download (editable, styled like the template); export menu shows PDF, Word, Print, plus the Backup group — owner answered "keep in download menu"
-- [x] QA audit: 1,013 browser checks + 29 unit tests passing, production build OK
-
-## Not done yet (not verified or out of this pass)
-- [ ] Hindi and other non-Latin text is shown correctly in the PDF but is not selectable there (the hidden text layer font covers Latin, Greek and Cyrillic only)
+## Still open from earlier
+- [ ] Hindi and other non-Latin text is shown correctly in the PDF but is not selectable there
 - [ ] Photo crop is automatic (center square); no manual crop tool
 - [ ] Section reordering uses up/down buttons, not drag and drop
 - [ ] Cover letter generation
-- [ ] Firefox / Safari / Edge runs and stored visual-regression baselines (only Chromium was run)
+- [ ] Firefox / Safari / Edge runs (only Chromium was run)
 - [ ] Opening the Word file in Microsoft Word itself (checked in LibreOffice only)
-- [ ] Word file is styled like the template but is not pixel-identical (skill chips, timeline dots and round photos become plain text / square photo)
+- [ ] Word file is styled like the template but is not pixel-identical
 - [ ] react-router and zod advisories whose fixes need a major-version upgrade
-- [ ] Real printer / real phone run (print and phones were tested in desktop Chromium emulation)
+- [ ] Real printer / real phone run
 - [ ] Request limiting on the AI helper

@@ -66,65 +66,76 @@ const CATEGORY_LABEL: Record<ScoreCategory, string> = {
   skills: "Skills",
   experience: "Experience",
   education: "Education",
-  keywords: "Keywords & Content",
+  keywords: "Content & Keywords",
 };
 
+const ACTION_VERB = /^\s*(?:[-•*]\s*)?(Led|Built|Designed|Shipped|Drove|Launched|Increased|Reduced|Owned|Created|Delivered|Mentored|Improved|Architected|Managed|Developed|Implemented|Automated|Analy[sz]ed|Coordinated|Optimi[sz]ed|Resolved|Maintained|Configured|Deployed|Trained|Streamlined|Achieved|Established|Supported|Administered|Monitored|Negotiated|Generated|Spearheaded|Migrated|Tested|Organi[sz]ed|Planned|Conducted|Collaborated|Handled|Prepared|Provided|Installed|Troubleshot|Completed|Researched|Presented|Wrote|Assisted|Volunteered|Studied|Learned|Participated|Won)\b/im;
+
+/**
+ * The checks behind the score. They only ask for what the person can honestly have:
+ * a project or an internship counts as much as a job, and numbers are asked for "where you have them".
+ */
 function buildChecks(d: ResumeData): ScoreCheck[] {
+  const custom = d.customSections || [];
+  // Everything that describes work the person did: jobs, projects, internships and other added sections.
+  const workText = [
+    ...d.experience.map((e) => e.description),
+    ...(d.projects || []).map((p) => p.description),
+    ...custom.flatMap((s) => s.items.map((it) => it.description)),
+  ];
+  const hasBackground =
+    d.experience.length >= 1 || (d.projects?.length || 0) >= 1 || custom.some((s) => s.items.some((it) => it.title.trim()));
   return [
     // Experience
     {
-      label: "At least 2 work experiences",
-      pass: d.experience.length >= 2,
+      label: "A job, internship or project is listed",
+      pass: hasBackground,
       category: "experience",
       weight: 3,
-      tip: "Add more roles to strengthen your story.",
+      tip: "Add a job, internship or project you really did. No work history yet? Projects and internships count here.",
     },
     {
-      label: "Bullets use action verbs",
-      pass: d.experience.some((e) =>
-        /^\s*(?:[-•*]\s*)?(Led|Built|Designed|Shipped|Drove|Launched|Increased|Reduced|Owned|Created|Delivered|Mentored|Improved|Architected|Managed|Developed|Implemented|Automated|Analy[sz]ed|Coordinated|Optimi[sz]ed|Resolved|Maintained|Configured|Deployed|Trained|Streamlined|Achieved|Established|Supported|Administered|Monitored|Negotiated|Generated|Spearheaded|Migrated|Tested|Organi[sz]ed|Planned|Conducted|Collaborated|Handled|Prepared|Provided|Installed|Troubleshot)\b/im.test(
-          e.description
-        )
-      ),
+      label: "Descriptions start with action verbs",
+      pass: workText.some((t) => ACTION_VERB.test(t)),
       category: "experience",
       weight: 2,
-      tip: "Start bullets with strong verbs (Led, Shipped, Increased…).",
+      tip: "Start each point with what you did: Built, Managed, Organised, Researched…",
     },
     {
-      label: "Quantified achievements (numbers/%)",
-      pass: d.experience.some((e) => /\d+%|\d+x|\$\d|\d{2,}/.test(e.description)),
+      label: "Results shown with numbers where you have them",
+      pass: workText.some((t) => /\d+%|\d+x|[$₹€£]\s?\d|\d{2,}/.test(t)),
       category: "experience",
       weight: 3,
-      tip: "Add metrics like %, $, or counts to bullets.",
+      tip: "If you know a real figure (people helped, marks, time saved, %), include it. Never invent one.",
     },
     {
       label: "Job title set",
       pass: !!d.personal.jobTitle,
       category: "experience",
       weight: 1,
-      tip: "Set a target job title for ATS matching.",
+      tip: "Add the job title you are applying for.",
     },
     // Skills
     {
-      label: "8+ relevant skills",
-      pass: d.skills.technical.length + d.skills.soft.length >= 8,
+      label: "6 or more skills listed",
+      pass: d.skills.technical.length + d.skills.soft.length >= 6,
       category: "skills",
       weight: 3,
-      tip: "Add more job-relevant skills (technical + soft).",
+      tip: "List the skills you actually have that the job asks for.",
     },
     {
       label: "Technical skills listed",
-      pass: d.skills.technical.length >= 4,
+      pass: d.skills.technical.length >= 3,
       category: "skills",
       weight: 2,
-      tip: "Include at least 4 technical skills.",
+      tip: "Add at least 3 tools or technical skills you can really use.",
     },
     {
       label: "Soft skills listed",
       pass: d.skills.soft.length >= 2,
       category: "skills",
       weight: 1,
-      tip: "Add a couple of soft skills.",
+      tip: "Add a couple of soft skills, such as communication or teamwork.",
     },
     // Education
     {
@@ -139,7 +150,7 @@ function buildChecks(d: ResumeData): ScoreCheck[] {
       pass: (d.certifications?.length || 0) >= 1 || (d.projects?.length || 0) >= 1,
       category: "education",
       weight: 1,
-      tip: "Add a certification or a notable project.",
+      tip: "If you have one, add a certificate or a project you completed.",
     },
     // Keywords / Content
     {
@@ -150,18 +161,18 @@ function buildChecks(d: ResumeData): ScoreCheck[] {
       tip: "Add full name, email, and phone.",
     },
     {
-      label: "Professional summary (40+ words)",
-      pass: (d.summary || "").trim().split(/\s+/).filter(Boolean).length >= 40,
+      label: "Summary or objective (30+ words)",
+      pass: (d.summary || "").trim().split(/\s+/).filter(Boolean).length >= 30,
       category: "keywords",
       weight: 3,
-      tip: "Write a 3–4 sentence summary highlighting impact.",
+      tip: "Write 2–4 sentences about what you offer. New to work? A career objective is fine.",
     },
     {
       label: "LinkedIn / portfolio link",
       pass: !!(d.personal.linkedin || d.personal.website),
       category: "keywords",
       weight: 1,
-      tip: "Add a LinkedIn or portfolio URL.",
+      tip: "If you have a LinkedIn profile or portfolio, add its link.",
     },
     {
       label: "Dates on every job and degree",
@@ -176,11 +187,11 @@ function buildChecks(d: ResumeData): ScoreCheck[] {
     {
       label: "No filler words",
       pass: !/\b(responsible for|duties included|hard worker|team player)\b/i.test(
-        d.summary + " " + d.experience.map((e) => e.description).join(" ")
+        d.summary + " " + workText.join(" ")
       ),
       category: "keywords",
       weight: 1,
-      tip: "Replace generic filler with specific accomplishments.",
+      tip: "Replace generic filler with what you actually did.",
     },
   ];
 }

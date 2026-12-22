@@ -2,10 +2,10 @@ import { CustomItem, CustomSection, ResumeData } from "@/types/resume";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2 } from "lucide-react";
+import { LayoutList, Plus, Trash2 } from "lucide-react";
 import { moveById } from "@/lib/resumeFormat";
 import { newId } from "@/lib/resumeData";
-import { Field, ItemCard, SetData } from "./Field";
+import { EmptyState, Field, ItemCard, SetData } from "./Field";
 
 interface Props {
   data: ResumeData;
@@ -27,7 +27,7 @@ export function MoreSectionsStep({ data, setData }: Props) {
   return (
     <div className="space-y-5 animate-fade-in">
       <div>
-        <p className="text-sm text-muted-foreground mb-2">Add any extra section your resume needs. You choose the heading.</p>
+        <p className="field-label mb-2">Add any extra section your resume needs. You choose the heading.</p>
         <div className="flex flex-wrap gap-2">
           {PRESETS.filter((t) => !sections.some((s) => s.title.toLowerCase() === t.toLowerCase())).map((t) => (
             <Button key={t} size="sm" variant="outline" onClick={() => addSection(t)}><Plus className="w-3.5 h-3.5" /> {t}</Button>
@@ -37,12 +37,12 @@ export function MoreSectionsStep({ data, setData }: Props) {
       </div>
 
       {sections.map((s) => (
-        <div key={s.id} className="rounded-2xl border p-3 sm:p-4 space-y-3 bg-secondary/20">
+        <div key={s.id} className="rounded-xl border p-3 sm:p-4 space-y-3 bg-muted/50">
           <div className="flex items-end gap-2">
             <Field label="Section heading" className="flex-1">
               {(a) => <Input {...a} value={s.title} onChange={(e) => patchSection(s.id, (x) => ({ ...x, title: e.target.value }))} placeholder="Achievements" />}
             </Field>
-            <Button variant="ghost" size="icon" aria-label={`Delete section ${s.title || "untitled"}`}
+            <Button variant="ghost" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive" title="Delete section (you can undo this)" aria-label={`Delete section ${s.title || "untitled"}`}
               onClick={() => setData((d) => ({ ...d, customSections: d.customSections.filter((x) => x.id !== s.id) }))}>
               <Trash2 className="w-4 h-4" />
             </Button>
@@ -50,12 +50,15 @@ export function MoreSectionsStep({ data, setData }: Props) {
           {s.items.map((it, i) => (
             <ItemCard
               key={it.id}
-              title={`${s.title || "Entry"} ${i + 1}`}
+              label={`${s.title || "Entry"} ${i + 1}`}
+              heading={it.title}
+              summary={[it.subtitle, it.date].filter((v) => v.trim()).join(" · ")}
+              defaultOpen={!it.title.trim()}
               onUp={i > 0 ? () => patchSection(s.id, (x) => ({ ...x, items: moveById(x.items, it.id, -1) })) : undefined}
               onDown={i < s.items.length - 1 ? () => patchSection(s.id, (x) => ({ ...x, items: moveById(x.items, it.id, 1) })) : undefined}
               onRemove={() => patchSection(s.id, (x) => ({ ...x, items: x.items.filter((y) => y.id !== it.id) }))}
             >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="form-grid">
                 <Field label="Title">{(a) => <Input {...a} value={it.title} onChange={(e) => patchItem(s.id, it.id, { title: e.target.value })} placeholder="Employee of the Year" />}</Field>
                 <Field label="Organisation / detail">{(a) => <Input {...a} value={it.subtitle} onChange={(e) => patchItem(s.id, it.id, { subtitle: e.target.value })} placeholder="Acme Corp" />}</Field>
                 <Field label="Date (optional)">{(a) => <Input {...a} value={it.date} onChange={(e) => patchItem(s.id, it.id, { date: e.target.value })} placeholder="2023" />}</Field>
@@ -68,7 +71,11 @@ export function MoreSectionsStep({ data, setData }: Props) {
           </Button>
         </div>
       ))}
-      {sections.length === 0 && <p className="text-sm text-muted-foreground text-center">Optional — nothing here appears on your resume until you add it.</p>}
+      {sections.length === 0 && (
+        <EmptyState icon={LayoutList} title="No extra sections">
+          <p>Optional. Nothing here appears on your resume until you add it. Internships, achievements and volunteer work are good choices if you have little work experience.</p>
+        </EmptyState>
+      )}
     </div>
   );
 }

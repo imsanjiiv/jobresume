@@ -41,3 +41,29 @@ export function paginate(
   }
   return pages;
 }
+
+/**
+ * Where a block that is taller than a whole page may be cut: between its lines, never through one.
+ *
+ * @param rows   top and bottom of every line of text or picture inside the block, in px from the block's top
+ * @param height full height of the block
+ * @returns      cut offsets from 0 to `height`; two neighbours bound one piece that must stay whole.
+ *               `[0, height]` means the block cannot be split.
+ */
+export function splitPoints(rows: { top: number; bottom: number }[], height: number): number[] {
+  const sorted = rows.filter((r) => r.bottom > r.top).sort((a, b) => a.top - b.top);
+  const lines: { top: number; bottom: number }[] = [];
+  for (const r of sorted) {
+    const last = lines[lines.length - 1];
+    // Rectangles that overlap vertically sit on the same line (words, chips in one row).
+    if (last && r.top < last.bottom - 0.5) last.bottom = Math.max(last.bottom, r.bottom);
+    else lines.push({ top: r.top, bottom: r.bottom });
+  }
+  const cuts = [0];
+  for (let i = 1; i < lines.length; i++) {
+    const cut = (lines[i - 1].bottom + lines[i].top) / 2;
+    if (cut > cuts[cuts.length - 1] && cut < height) cuts.push(cut);
+  }
+  cuts.push(height);
+  return cuts;
+}
