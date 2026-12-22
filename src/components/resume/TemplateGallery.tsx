@@ -24,7 +24,7 @@ interface Props {
 
 type Layout = "all" | "ats" | "one" | "two";
 const LAYOUTS: { id: Layout; label: string; test: (t: TemplateInfo) => boolean }[] = [
-  { id: "all", label: "All layouts", test: () => true },
+  { id: "all", label: "All", test: () => true },
   { id: "ats", label: "ATS-friendly", test: (t) => t.ats },
   { id: "one", label: "Single column", test: (t) => t.columns === 1 },
   { id: "two", label: "Two column", test: (t) => t.columns === 2 },
@@ -33,11 +33,35 @@ const CATEGORIES = Array.from(new Set(TEMPLATES.map((t) => t.category)));
 const matches = (t: TemplateInfo, layout: Layout, category: string) =>
   LAYOUTS.find((l) => l.id === layout)!.test(t) && (category === "all" || t.category === category);
 
-const chip = (on: boolean) =>
-  cn(
-    "rounded-full border px-3 min-h-[36px] text-sm font-medium transition-colors",
-    on ? "bg-primary-strong text-primary-foreground border-primary-strong" : "bg-background text-foreground hover:bg-accent",
+/** One filter as a single bar of equal-width options, so both filters line up edge to edge at every screen width. */
+function FilterRow({ label, options, value, onPick }: {
+  label: string; options: { id: string; label: string }[]; value: string; onPick: (id: string) => void;
+}) {
+  return (
+    <div className="grid items-center gap-1 sm:grid-cols-[3.5rem_1fr] sm:gap-3" role="group" aria-label={label}>
+      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <div className="flex gap-1 overflow-x-auto rounded-xl border bg-muted/60 p-1">
+        {options.map((o) => {
+          const on = value === o.id;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onPick(o.id)}
+              className={cn(
+                "min-h-[40px] flex-1 whitespace-nowrap rounded-lg px-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm",
+                on ? "bg-primary-strong text-primary-foreground shadow-sm" : "text-foreground hover:bg-background",
+              )}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
+}
 
 function Tags({ t }: { t: TemplateInfo }) {
   const tag = "rounded-full border px-2 py-0.5 text-[11px] font-medium";
@@ -105,22 +129,10 @@ export function TemplateGallery({
 
   return (
     <div className={className}>
-      <div className="space-y-2 text-center" role="group" aria-label="Filter templates">
-        <div className="flex flex-wrap justify-center gap-2">
-          {LAYOUTS.map((l) => (
-            <button key={l.id} type="button" className={chip(layout === l.id)} aria-pressed={layout === l.id} onClick={() => pickLayout(l.id)}>
-              {l.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap justify-center gap-2">
-          {["all", ...CATEGORIES].map((c) => (
-            <button key={c} type="button" className={chip(category === c)} aria-pressed={category === c} onClick={() => pickCategory(c)}>
-              {c === "all" ? "All styles" : c}
-            </button>
-          ))}
-        </div>
-        <p className="field-hint" role="status">
+      <div className="mx-auto max-w-2xl space-y-2" role="group" aria-label="Filter templates">
+        <FilterRow label="Layout" options={LAYOUTS.map((l) => ({ id: l.id, label: l.label }))} value={layout} onPick={(id) => pickLayout(id as Layout)} />
+        <FilterRow label="Style" options={["all", ...CATEGORIES].map((c) => ({ id: c, label: c === "all" ? "All" : c }))} value={category} onPick={pickCategory} />
+        <p className="field-hint pt-1 text-center" role="status">
           Showing {shown.length} of {TEMPLATES.length} templates. Your content stays the same whichever you pick.
         </p>
       </div>
