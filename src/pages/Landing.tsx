@@ -172,7 +172,7 @@ export default function Landing() {
             data={draft ?? DEFAULT_RESUME}
             sampleContent={!draft}
             featured={POPULAR}
-            gridClassName="grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+            gridClassName="grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             onUse={(id) => navigate(`/builder?template=${id}`)}
           />
         </div>
