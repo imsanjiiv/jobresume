@@ -308,7 +308,7 @@ export default function Landing() {
               width={1100}
               height={614}
               loading="lazy"
-              className="mx-auto w-full max-w-sm sm:max-w-md lg:max-w-none"
+              className="mx-auto w-full max-w-sm mix-blend-multiply sm:max-w-md lg:max-w-none"
             />
           </div>
 
