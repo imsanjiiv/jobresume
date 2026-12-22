@@ -18,7 +18,6 @@ export const CREATOR = {
   projects: [
     { name: "LaptopScreenGuard", about: "Windows privacy tool that guards your laptop screen.", url: "https://laptopscreenguard.vercel.app/" },
     { name: "ToolForPDF", about: "Handy PDF tools that run in the browser.", url: "https://toolforpdf.lovable.app/" },
-    { name: "AI Cost Sheet Builder", about: "Builds item bills and cost sheets automatically.", url: "https://item-bill-builder.lovable.app/" },
     { name: "GMS Website Redesign", about: "Company website for Grain Milling Solutions.", url: "http://www.gmsdelhi.com/" },
   ],
 } as const;
