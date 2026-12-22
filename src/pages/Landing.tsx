@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import sparklesIcon from "@/assets/icons/sparkles.svg";
+import aiIcon from "@/assets/icons/ai.svg";
 import { Link, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -97,7 +97,7 @@ export default function Landing() {
           <div className="animate-fade-in space-y-6">
             <div className="space-y-4">
               <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-strong sm:text-sm">
-                <img src={sparklesIcon} alt="" width={16} height={16} className="h-4 w-4" /> AI-Powered Resume Builder
+                <img src={aiIcon} alt="" width={20} height={20} className="h-5 w-5" /> AI-Powered Resume Builder
               </p>
               <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl">
                 <span className="block">Build your resume.</span>
