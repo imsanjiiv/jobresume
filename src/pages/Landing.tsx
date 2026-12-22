@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import aiIcon from "@/assets/icons/ai.svg";
 import { Link, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -96,9 +95,6 @@ export default function Landing() {
         <div className="container grid items-center gap-10 pb-8 pt-10 sm:pt-12 md:grid-cols-2 md:gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-10 lg:pt-14">
           <div className="animate-fade-in space-y-6">
             <div className="space-y-4">
-              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-strong sm:text-sm">
-                <img src={aiIcon} alt="" width={20} height={20} className="h-5 w-5" /> AI-Powered Resume Builder
-              </p>
               <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl">
                 <span className="block">Build your resume.</span>
                 <span className="text-gradient block">Land your next job.</span>
