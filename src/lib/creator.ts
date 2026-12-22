@@ -1,4 +1,7 @@
 import portrait from "@/assets/sanjeev-kumar-portrait.webp.asset.json";
+import lsgLogo from "@/assets/laptopscreenguard-logo.png.asset.json";
+import toolForPdfLogo from "@/assets/toolforpdf-logo.png.asset.json";
+import gmsLogo from "@/assets/gms-logo.png.asset.json";
 import portraitFallback from "@/assets/sanjeev-kumar-portrait-fallback.webp";
 
 /** Details of the person who built Job Resume — shown on the home page. */
@@ -19,8 +22,8 @@ export const CREATOR = {
     { id: "x", label: "X (Twitter)", url: "https://x.com/imsanjiiv1" },
   ],
   projects: [
-    { name: "LaptopScreenGuard", about: "Windows privacy tool that guards your laptop screen.", url: "https://laptopscreenguard.vercel.app/" },
-    { name: "ToolForPDF", about: "Handy PDF tools that run in the browser.", url: "https://toolforpdf.lovable.app/" },
-    { name: "GMS Website Redesign", about: "Company website for Grain Milling Solutions.", url: "http://www.gmsdelhi.com/" },
+    { name: "LaptopScreenGuard", logo: lsgLogo.url, about: "Windows privacy tool that guards your laptop screen.", url: "https://laptopscreenguard.vercel.app/" },
+    { name: "ToolForPDF", logo: toolForPdfLogo.url, about: "Handy PDF tools that run in the browser.", url: "https://toolforpdf.lovable.app/" },
+    { name: "GMS Website Redesign", logo: gmsLogo.url, about: "Company website for Grain Milling Solutions.", url: "http://www.gmsdelhi.com/" },
   ],
 } as const;

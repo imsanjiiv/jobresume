@@ -59,17 +59,33 @@ export function CreatorSection({ className = "" }: { className?: string }) {
               </Button>
               <CreatorSocials className="sm:ml-2" />
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Other projects: </span>
-              {CREATOR.projects.map((p, i) => (
-                <span key={p.name}>
-                  {i > 0 && " · "}
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" title={p.about} className="font-medium text-primary-strong underline-offset-4 hover:underline">
-                    {p.name}
-                  </a>
-                </span>
-              ))}
-            </p>
+            <div className="mt-4">
+              <p className="text-sm font-medium">Other projects</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {CREATOR.projects.map((p) => (
+                  <li key={p.name}>
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={p.about}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border bg-background px-3 text-sm font-medium text-primary-strong transition-colors hover:border-primary-strong hover:bg-accent"
+                    >
+                      <img
+                        src={p.logo}
+                        alt=""
+                        width={24}
+                        height={24}
+                        loading="lazy"
+                        className="h-6 w-6 shrink-0 object-contain"
+                        onError={(e) => { e.currentTarget.style.display = "none"; }}
+                      />
+                      {p.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </div>
