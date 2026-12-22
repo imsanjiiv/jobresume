@@ -128,7 +128,10 @@ export default function PublicLayout() {
                 <img src="/app-icon.png" alt="" className="h-7 w-7" />
                 Job Resume
               </Link>
-              <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+              <p className="mt-1.5 font-display text-sm font-bold text-primary-strong" data-testid="footer-tagline">
+                Your Career. Your Resume. Your Future.
+              </p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Free resume builder with templates, AI writing help and an ATS score check.
               </p>
             </div>
