@@ -303,25 +303,6 @@ export default function Landing() {
         <CreatorSection />
       </div>
 
-      {/* Final call to action */}
-      <section className="pb-10 sm:pb-14">
-        <div className="container">
-          <div className="rounded-2xl bg-primary-strong px-6 py-8 text-center text-primary-foreground sm:px-10 sm:py-12">
-            <h2 className="font-display text-2xl font-extrabold sm:text-3xl md:text-4xl">Ready when you are.</h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm opacity-90 sm:text-base">
-              Your work is saved automatically as you type, and you can come back to it on this device any time.
-            </p>
-            <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg" variant="secondary">
-                <Link to={draft ? "/builder" : "/builder?start=blank"}>{draft ? "Continue Resume" : "Start Blank Resume"} <ArrowRight className="h-4 w-4" /></Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                <Link to="/ats-score"><Gauge className="h-4 w-4" /> Check an ATS score</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
