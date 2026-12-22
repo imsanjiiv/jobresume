@@ -10,7 +10,7 @@
 
 ## App screens
 - One template gallery, `src/components/resume/TemplateGallery.tsx`, driven by `TEMPLATES` and `ResumeThumb`; home, builder, design panel (`compact`) and upload all use it. Why: three separate lists had drifted apart.
-- Public pages (home, ATS score, about) render inside `src/components/site/PublicLayout.tsx` (header, footer, hash scrolling); the builder is a full-height app shell outside it. Why: one navigation and footer everywhere.
+- Public pages (home, ATS score) render inside `src/components/site/PublicLayout.tsx` (header, footer, hash scrolling); the builder is a full-height app shell outside it. Why: one navigation and footer everywhere.
 - Builder layout: one pane set chosen by `useMediaQuery` (desktop = section list + resizable editor/preview; below 1024px = one pane with bottom navigation). Render a single editor form at a time; the page count comes from the off-screen export copy. Why: duplicate hidden layouts doubled field ids and pagination work.
 - Completeness (`src/lib/resumeCompletion.ts`), step position and the ATS estimate (`resumeScore.ts`) are three separate figures; none may require work experience. Why: reaching the last step is not a finished resume, and freshers must not be pushed to invent jobs.
 - Replacing a resume the person wrote always needs their confirmation; use `loadOwnDraft()` (`src/lib/draft.ts`) to tell a real draft from the sample or a blank one. Why: silent replacement loses work.

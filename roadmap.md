@@ -12,7 +12,7 @@
 - [x] 10. Upload flow: upload → extract → review → template → builder, with AI disclosure and backup offer
 - [x] 11. Export menu labels and states
 - [x] 12. Phone and tablet: Edit / Preview modes and bottom navigation
-- [x] 13. About page inside the shared site header and footer
+- [x] 13. About page removed at the owner's request; "About" links go to the home page creator section
 - [x] 14. Split content taller than one page instead of clipping it
 - [ ] 15. Tests at 360–1920px, unit tests, lint, production build, final report
 

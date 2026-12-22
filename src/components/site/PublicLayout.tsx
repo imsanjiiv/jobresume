@@ -11,11 +11,11 @@ const NAV = [
   { label: "Features", to: "/#features" },
   { label: "Templates", to: "/#templates" },
   { label: "ATS Score", to: "/ats-score" },
-  { label: "About", to: "/about" },
+  { label: "About", to: "/#creator" },
   { label: "How it works", to: "/#how" },
 ];
 
-/** Header, page and footer shared by the public pages (home, ATS score, about). */
+/** Header, page and footer shared by the public pages (home, ATS score). */
 export default function PublicLayout() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -135,7 +135,7 @@ export default function PublicLayout() {
             <h2 className="text-sm font-semibold">More</h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li><Link to="/#how" className="hover:text-foreground">How it works</Link></li>
-              <li><Link to="/about" className="hover:text-foreground">About the creator</Link></li>
+              <li><Link to="/#creator" className="hover:text-foreground">About the creator</Link></li>
               <li><a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Creator's portfolio</a></li>
             </ul>
           </nav>

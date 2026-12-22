@@ -1,6 +1,6 @@
 import portrait from "@/assets/sanjeev-kumar-portrait.webp.asset.json";
 
-/** Details of the person who built Job Resume — shown on the home page and the About page. */
+/** Details of the person who built Job Resume — shown on the home page. */
 export const CREATOR = {
   name: "Sanjeev Kumar",
   role: "IT Engineer · Noida, India",

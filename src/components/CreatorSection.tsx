@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Github, Globe, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { Github, Globe, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CREATOR } from "@/lib/creator";
 import { cn } from "@/lib/utils";
@@ -31,31 +30,7 @@ export function CreatorSocials({ className = "" }: { className?: string }) {
   );
 }
 
-/** The creator's other projects as link cards. */
-export function CreatorProjects({ className = "" }: { className?: string }) {
-  return (
-    <ul className={cn("grid gap-3 sm:grid-cols-2", className)}>
-      {CREATOR.projects.map((p) => (
-        <li key={p.name}>
-          <a
-            href={p.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="panel group flex h-full items-start justify-between gap-3 p-4 transition-colors hover:border-primary-strong"
-          >
-            <span className="min-w-0">
-              <span className="block text-sm font-medium">{p.name}</span>
-              <span className="field-hint mt-0.5 block">{p.about}</span>
-            </span>
-            <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary-strong" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** "Meet the creator" for the home page: compact, with the full story one tap away on the About page. */
+/** "Meet the creator" for the home page: photo, short bio, portfolio, socials and other projects. */
 export function CreatorSection({ className = "" }: { className?: string }) {
   return (
     <section id="creator" aria-labelledby="creator-heading" className={className}>
@@ -76,9 +51,6 @@ export function CreatorSection({ className = "" }: { className?: string }) {
             <p className="mt-3 max-w-3xl text-sm text-muted-foreground">{CREATOR.bio}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button asChild size="sm">
-                <Link to="/about">About the creator <ArrowRight className="h-4 w-4" /></Link>
-              </Button>
-              <Button asChild size="sm" variant="outline">
                 <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer"><Globe className="h-4 w-4" /> Portfolio</a>
               </Button>
               <CreatorSocials className="sm:ml-2" />
