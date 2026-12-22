@@ -22,8 +22,17 @@ const Body = z.object({
   rawText: clean(16000),
 });
 
+// Which AI service answered the current request ("gemini" or "gateway"); sent back as a header for checks.
+let route = "none";
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
+let geminiModel = GEMINI_MODELS[0];
+
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json", "x-ai-route": route, "Access-Control-Expose-Headers": "x-ai-route" },
+  });
 
 const SYSTEM = [
   "You are an expert resume writer focused on clear, ATS-friendly, action-driven content.",
@@ -115,32 +124,75 @@ Deno.serve(async (req) => {
     const prompt = buildPrompt(parsed.data);
     if (typeof prompt !== "string") return json(prompt, 400);
 
+    const messages = [
+      { role: "system", content: SYSTEM },
+      { role: "user", content: prompt },
+    ];
+    const call = (url: string, key: string, model: string, signal?: AbortSignal) =>
+      fetch(url, {
+        signal,
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages }),
+      });
+
+    // The owner's own Google Gemini key is used first; the Lovable AI Gateway is the backup
+    // when that key is missing, over its free limit or failing.
+    const GEMINI_KEY = Deno.env.get("Gemini_API_Key") ?? Deno.env.get("GEMINI_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) {
-      console.error("ai-resume: LOVABLE_API_KEY is not configured");
+    if (!GEMINI_KEY && !LOVABLE_API_KEY) {
+      console.error("ai-resume: no AI key is configured");
       return json({ error: "AI help is not set up right now. You can keep editing by hand." }, 503);
     }
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3.8-flash",
-        messages: [
-          { role: "system", content: SYSTEM },
-          { role: "user", content: prompt },
-        ],
-      }),
-    });
+    let res: Response | null = null;
+    route = "none";
+    if (GEMINI_KEY) {
+      try {
+        // Google answers 404 for a model name it no longer serves and 503 when a model is overloaded;
+        // a call can also hang. In each case try the next model, and start from the one that last worked.
+        const started = Date.now();
+        for (const model of [geminiModel, ...GEMINI_MODELS.filter((m) => m !== geminiModel)]) {
+          // Keep the wait for the person short: after 20 seconds go to the backup instead.
+          if (Date.now() - started > 20_000) break;
+          try {
+            res = await call(`${GEMINI_URL}/chat/completions`, GEMINI_KEY, model, AbortSignal.timeout(12_000));
+          } catch (e) {
+            console.error("ai-resume: Gemini call failed", model, (e as Error).name);
+            res = null;
+            continue;
+          }
+          if (res.ok) geminiModel = model;
+          if (res.status !== 404 && res.status !== 503) break;
+          console.error("ai-resume: Gemini model unavailable:", model, res.status);
+        }
+        route = "gemini";
+        if (res?.status === 404) {
+          const list = await fetch(`${GEMINI_URL}/models`, { headers: { Authorization: `Bearer ${GEMINI_KEY}` } });
+          const ids = list.ok ? ((await list.json()).data ?? []).map((m: { id: string }) => m.id).join(", ") : `status ${list.status}`;
+          console.error("ai-resume: Gemini models available:", ids);
+        }
+        if (!res || !res.ok) {
+          // Log status only — the body may echo resume text.
+          console.error("ai-resume: Gemini returned", res?.status);
+          if (LOVABLE_API_KEY) res = null;
+        }
+      } catch (e) {
+        console.error("ai-resume: Gemini call failed", (e as Error).name);
+        res = null;
+      }
+    }
+    if (!res && LOVABLE_API_KEY) {
+      res = await call("https://ai.gateway.lovable.dev/v1/chat/completions", LOVABLE_API_KEY, "google/gemini-3.8-flash");
+      route = "gateway";
+    }
+    if (!res) return json({ error: "AI help is unavailable right now. Please try again." }, 502);
 
     if (res.status === 429) return json({ error: "AI help is busy right now. Please try again in a minute." }, 429);
     if (res.status === 402) return json({ error: "AI help has run out of credits. You can keep editing by hand." }, 402);
     if (!res.ok) {
       // Log status only — the body may echo resume text.
-      console.error("ai-resume: gateway returned", res.status);
+      console.error("ai-resume:", route, "returned", res.status);
       return json({ error: "AI help is unavailable right now. Please try again." }, 502);
     }
 

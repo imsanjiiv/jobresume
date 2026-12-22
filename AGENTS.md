@@ -15,3 +15,6 @@
 - Completeness (`src/lib/resumeCompletion.ts`), step position and the ATS estimate (`resumeScore.ts`) are three separate figures; none may require work experience. Why: reaching the last step is not a finished resume, and freshers must not be pushed to invent jobs.
 - Replacing a resume the person wrote always needs their confirmation; use `loadOwnDraft()` (`src/lib/draft.ts`) to tell a real draft from the sample or a blank one. Why: silent replacement loses work.
 - Colour tokens: `primary` is the sky brand colour for accents; buttons and small blue text use `primary-strong`; `success` / `warning` / `destructive` are green / amber / red. Why: white text on the brand sky fails contrast.
+
+## AI helper
+- `ai-resume` calls Google Gemini directly with the owner's key (OpenAI-compatible endpoint), walking a short model list on 404/503/timeout, and falls back to the Lovable AI Gateway; the `x-ai-route` response header says which answered. Why: the owner wants visitor AI use off Lovable credits without AI help ever going down.
