@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Briefcase, Plus, Sparkles } from "lucide-react";
-import { callAI } from "@/lib/ai";
+import { callAI, suggest } from "@/lib/ai";
 import { dateRange, fieldError, moveById } from "@/lib/resumeFormat";
 import { newId } from "@/lib/resumeData";
 import { useAIReview } from "../AIReview";
@@ -34,7 +34,9 @@ export function ExperienceStep({ data, setData }: Props) {
         ? "Rewritten from your own notes. Check every line is still true before using it."
         : "These are common duties for this job title, as a starting point. Keep only what you really did and add your own results.",
       acceptLabel: item.description.trim() ? "Replace my bullets" : "Use these",
-      run: () => callAI({ mode: "bullets", jobTitle: item.title, context: item.description }),
+      run: () => item.description.trim()
+        ? callAI({ mode: "bullets", jobTitle: item.title, context: item.description })
+        : suggest("bullets", item.title, data, () => callAI({ mode: "bullets", jobTitle: item.title, context: "" })),
       apply: (text) => update(item.id, { description: text }),
     });
 

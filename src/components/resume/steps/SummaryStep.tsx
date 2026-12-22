@@ -2,7 +2,7 @@ import { ResumeData } from "@/types/resume";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Wand2, Target } from "lucide-react";
-import { callAI, resumeFacts } from "@/lib/ai";
+import { callAI, resumeFacts, suggest } from "@/lib/ai";
 import { useAIReview } from "../AIReview";
 import { SetData } from "./Field";
 
@@ -26,11 +26,11 @@ export function SummaryStep({ data, setData }: Props) {
             <Wand2 className="w-4 h-4" /> Improve
           </Button>
           <Button size="sm" variant="outline" disabled={ai.busy}
-            onClick={() => ai.start({ title: "Career objective", acceptLabel, run: () => callAI({ mode: "objective", jobTitle: data.personal.jobTitle, experience: resumeFacts(data) }), apply })}>
+            onClick={() => ai.start({ title: "Career objective", acceptLabel, run: () => suggest("objective", data.personal.jobTitle, data, () => callAI({ mode: "objective", jobTitle: data.personal.jobTitle, experience: resumeFacts(data) })), apply })}>
             <Target className="w-4 h-4" /> AI Objective
           </Button>
           <Button size="sm" disabled={ai.busy}
-            onClick={() => ai.start({ title: "Professional summary", acceptLabel, run: () => callAI({ mode: "summary", jobTitle: data.personal.jobTitle, experience: resumeFacts(data) }), apply })}>
+            onClick={() => ai.start({ title: "Professional summary", acceptLabel, run: () => suggest("summary", data.personal.jobTitle, data, () => callAI({ mode: "summary", jobTitle: data.personal.jobTitle, experience: resumeFacts(data) })), apply })}>
             <Sparkles className="w-4 h-4" /> AI Summary
           </Button>
         </div>
@@ -43,7 +43,7 @@ export function SummaryStep({ data, setData }: Props) {
         placeholder="Senior product designer with 8+ years..."
         className="resize-none"
       />
-      <p className="field-hint">{data.summary.trim().split(/\s+/).filter(Boolean).length} words. AI writes only from the details you have entered. To call this section "Career Objective", rename it under Design → Section Management.</p>
+      <p className="field-hint">{data.summary.trim().split(/\s+/).filter(Boolean).length} words. Suggestions are based on your job title and the details you have entered — edit them so every line is true for you. To call this section "Career Objective", rename it under Design → Section Management.</p>
       {ai.dialog}
     </div>
   );

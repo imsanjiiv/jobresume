@@ -18,3 +18,4 @@
 
 ## AI helper
 - `ai-resume` calls Google Gemini directly with the owner's key (OpenAI-compatible endpoint), walking a short model list on 404/503/timeout, and falls back to the Lovable AI Gateway; the `x-ai-route` response header says which answered. Why: the owner wants visitor AI use off Lovable credits without AI help ever going down.
+- Title-based suggestions (summary, objective, bullets, skills) go through `suggest()` in `src/lib/ai.ts`, which answers from `src/lib/suggestionBank.ts` and calls `ai-resume` only when the bank has no role for the title; bank text never states years, numbers or employers. Why: the owner wants as few AI calls as possible.

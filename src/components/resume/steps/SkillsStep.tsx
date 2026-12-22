@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Sparkles, X } from "lucide-react";
-import { callAI } from "@/lib/ai";
+import { callAI, suggest as bankFirst } from "@/lib/ai";
 import { useAIReview } from "../AIReview";
 import { SetData } from "./Field";
 
@@ -41,10 +41,10 @@ export function SkillsStep({ data, setData }: Props) {
       title: `Suggested ${group === "technical" ? "technical" : "soft"} skills`,
       hint: "Delete any skill you don't actually have before adding the list.",
       acceptLabel: "Add these skills",
-      run: () => callAI({
+      run: () => bankFirst(group === "technical" ? "skills-technical" : "skills-soft", data.personal.jobTitle, data, () => callAI({
         mode: "skills",
         jobTitle: `${data.personal.jobTitle} — ${group === "technical" ? "technical/hard skills only" : "soft/interpersonal skills only"}`,
-      }),
+      })),
       apply: (text) => addMany(group, text),
     });
 

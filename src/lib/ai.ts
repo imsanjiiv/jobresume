@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { ResumeData } from "@/types/resume";
+import { BankMode, bankSuggestion } from "@/lib/suggestionBank";
 
 export type AIMode = "summary" | "objective" | "bullets" | "skills" | "improve" | "tailor" | "parse";
 
@@ -40,6 +41,30 @@ export async function callAI(payload: {
   const content = (d?.content || "").trim();
   if (!content) throw new Error("The AI returned an empty answer. Please try again.");
   return content;
+}
+
+const attempts = new Map<string, number>();
+
+/**
+ * Writing suggestion for a job title. The built-in bank answers first (no AI call,
+ * a new variant on each request); the AI service is asked only when the bank has
+ * nothing for this title.
+ */
+export async function suggest(
+  mode: BankMode,
+  jobTitle: string,
+  data: ResumeData,
+  fallback: () => Promise<string>,
+  pauseMs = 650 + Math.random() * 500,
+): Promise<string> {
+  const key = `${mode}|${jobTitle.trim().toLowerCase()}`;
+  const attempt = attempts.get(key) ?? 0;
+  const text = bankSuggestion(mode, jobTitle, data, attempt);
+  if (!text) return fallback();
+  attempts.set(key, attempt + 1);
+  // A short pause so the suggestion window does not flash open and shut its loading state.
+  if (pauseMs > 0) await new Promise((r) => setTimeout(r, pauseMs));
+  return text;
 }
 
 /** The facts the AI is allowed to use when writing a summary or objective. */
