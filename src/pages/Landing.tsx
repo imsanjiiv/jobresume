@@ -2,15 +2,15 @@ import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
-import { DEFAULT_RESUME, DEFAULT_SETTINGS, TEMPLATES } from "@/types/resume";
-import { ResumeThumb } from "@/components/resume/ResumePaper";
+import { DEFAULT_RESUME, TEMPLATES } from "@/types/resume";
 import { TemplateGallery } from "@/components/resume/TemplateGallery";
 import { UploadResumeDialog } from "@/components/UploadResumeDialog";
 import { CreatorSection } from "@/components/CreatorSection";
+import { HeroShowcase } from "@/components/site/HeroShowcase";
 import { loadOwnDraft } from "@/lib/draft";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
-  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye, AlertCircle, Minus, Plus,
+  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, Eye, AlertCircle, Minus, Plus,
 } from "lucide-react";
 import faqArt from "@/assets/faq-illustration.webp.asset.json";
 import type { TemplateId } from "@/types/resume";
@@ -88,15 +88,22 @@ export default function Landing() {
       />
 
       {/* Hero */}
-      <section className="overflow-hidden border-b bg-secondary/40">
-        <div className="container grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-16">
+      <section className="relative isolate overflow-hidden border-b bg-gradient-to-br from-background via-background to-primary/10">
+        <div className="pointer-events-none absolute -left-24 -top-32 -z-10 h-80 w-80 rounded-full bg-primary/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-40 right-0 -z-10 h-96 w-96 rounded-full bg-primary/15 blur-3xl" aria-hidden />
+
+        <div className="container grid items-center gap-10 pb-8 pt-10 sm:pt-12 md:grid-cols-2 md:gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-10 lg:pt-14">
           <div className="animate-fade-in space-y-6">
             <div className="space-y-4">
-              <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-                Build an interview-ready <span className="text-gradient">resume in minutes.</span>
+              <p className="inline-flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-strong sm:text-sm">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden /> AI-Powered Resume Builder
+              </p>
+              <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl md:text-4xl lg:text-5xl xl:text-6xl">
+                <span className="block">Build your resume.</span>
+                <span className="text-gradient block">Land your next job.</span>
               </h1>
-              <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
-                Fill in a guided editor, see the page update as you type, and download a PDF or Word file when you're happy with it.
+              <p className="max-w-xl text-base text-muted-foreground sm:text-lg md:text-base lg:text-lg">
+                Create a professional resume with AI assistance, {COUNT} beautiful templates and ATS analysis. Download your resume as PDF or Word in minutes.
               </p>
             </div>
 
@@ -105,44 +112,53 @@ export default function Landing() {
                 <p className="text-sm font-medium" data-testid="draft-note">
                   You have a resume in progress{draftName ? ` for ${draftName}` : ""}.
                 </p>
-                <Button asChild size="lg" className="h-12 w-full px-8 text-base shadow-glow sm:w-auto">
+                <Button asChild size="lg" className="h-12 w-full px-8 text-base shadow-glow sm:w-auto sm:min-w-[260px]">
                   <Link to="/builder">Continue Resume <ArrowRight className="h-4 w-4" /></Link>
                 </Button>
                 <div className="grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
-                  <UploadResumeDialog trigger={<Button variant="outline" className="h-11"><Upload className="h-4 w-4" /> Upload Existing Resume</Button>} />
-                  <Button asChild variant="outline" className="h-11">
+                  <UploadResumeDialog trigger={<Button variant="outline" className="h-11 bg-background/70"><Upload className="h-4 w-4" /> Upload Existing Resume</Button>} />
+                  <Button asChild variant="outline" className="h-11 bg-background/70">
                     <Link to="/#templates"><Palette className="h-4 w-4" /> Browse Templates</Link>
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="space-y-3">
-                <Button asChild size="lg" className="h-12 w-full px-8 text-base shadow-glow sm:w-auto">
-                  <Link to="/builder?start=blank"><FilePlus2 className="h-4 w-4" /> Start Blank Resume</Link>
+                <Button asChild size="lg" className="h-12 w-full px-8 text-base shadow-glow sm:w-auto sm:min-w-[260px]">
+                  <Link to="/builder?start=blank">Create My Resume <ArrowRight className="h-4 w-4" /></Link>
                 </Button>
                 <div className="grid gap-2 sm:flex sm:flex-wrap sm:gap-3">
-                  <Button asChild variant="outline" className="h-11">
+                  <UploadResumeDialog trigger={<Button variant="outline" className="h-11 bg-background/70"><Upload className="h-4 w-4" /> Upload Existing Resume</Button>} />
+                  <Button asChild variant="outline" className="h-11 bg-background/70">
                     <Link to="/builder?start=sample"><Eye className="h-4 w-4" /> Try Sample Resume</Link>
                   </Button>
-                  <UploadResumeDialog trigger={<Button variant="outline" className="h-11"><Upload className="h-4 w-4" /> Upload Existing Resume</Button>} />
                 </div>
               </div>
             )}
 
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {["No sign-up", "No watermark", "Free to use"].map((t) => (
+              {["100% Free", "No Login Required", "No Watermark"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-success" /> {t}</li>
               ))}
             </ul>
           </div>
 
-          {/* The same sample page at every width: small on phones, larger beside the text on desktop. */}
-          <div className="mx-auto w-full max-w-[220px] sm:max-w-xs lg:max-w-md">
-            <div className="overflow-hidden rounded-xl border bg-white shadow-elegant">
-              <ResumeThumb data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
-            </div>
-            <p className="field-hint mt-2 text-center">Sample resume in the Modern template</p>
-          </div>
+          <HeroShowcase />
+        </div>
+
+        <div className="container pb-8 lg:pb-10">
+          <ul className="grid grid-cols-3 divide-x rounded-2xl border bg-background/70 py-3 text-center backdrop-blur sm:py-4" data-testid="hero-strip">
+            {[
+              [String(COUNT), "Professional Templates"],
+              ["100% Free", "No hidden charges"],
+              ["AI + ATS", "Smart resume tools"],
+            ].map(([big, small]) => (
+              <li key={small} className="px-2">
+                <span className="block font-display text-lg font-bold text-primary-strong sm:text-2xl">{big}</span>
+                <span className="block text-xs text-muted-foreground sm:text-sm">{small}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
