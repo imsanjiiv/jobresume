@@ -257,6 +257,8 @@
 .resume-root {
   /* The document keeps its own default line colour, whatever the app's theme is. */
   --border: 199 70% 88%;
+  /* A preview inside a <button> (template cards) must not pick up the button's centred text. */
+  text-align: left;
 }
 .resume-root,
 .resume-root * {
