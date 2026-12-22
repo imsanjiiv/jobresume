@@ -137,7 +137,6 @@ export default function PublicLayout() {
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li><Link to="/#how" className="hover:text-foreground">How it works</Link></li>
               <li><Link to="/#faq" className="hover:text-foreground">FAQs</Link></li>
-              <li><Link to="/#privacy" className="hover:text-foreground">Privacy</Link></li>
               <li><Link to="/#creator" className="hover:text-foreground">About the creator</Link></li>
               <li><a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Creator's portfolio</a></li>
             </ul>
@@ -149,7 +148,7 @@ export default function PublicLayout() {
               © {new Date().getFullYear()} Job Resume. Built by{" "}
               <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="font-bold text-foreground hover:text-primary-strong">{CREATOR.name}</a>.
             </p>
-            <p>Your resume is saved in this browser, not in an account. <Link to="/#privacy" className="underline underline-offset-2 hover:text-foreground">Privacy</Link></p>
+            <p>Your resume is saved in this browser, not in an account.</p>
           </div>
         </div>
       </footer>

@@ -10,7 +10,7 @@ import { CreatorSection } from "@/components/CreatorSection";
 import { loadOwnDraft } from "@/lib/draft";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
-  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye, AlertCircle, Lock, Minus, Plus, Search,
+  Sparkles, Download, Palette, Shield, FileText, CheckCircle2, ArrowRight, Wand2, Gauge, Upload, FilePlus2, Eye, AlertCircle, Minus, Plus, Search,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import faqArt from "@/assets/faq-illustration.webp.asset.json";
@@ -51,12 +51,6 @@ const FAQS = [
   { q: "Can I switch templates after I start?", a: `Yes. You can change between all ${COUNT} templates at any time. Only the look changes — everything you wrote stays.` },
   { q: "How does the AI assistance work?", a: "AI buttons suggest a summary, career objective, bullet points and skills for your job title, can reword text you wrote, and can compare your resume with a job description. Every suggestion opens for review first: nothing changes in your resume until you accept it, and you should keep only what is true for you." },
   { q: "Where is my data stored, and is it private?", a: "Your draft stays in this browser. Text leaves your device only when you use an AI-powered feature or upload a resume file to be read: then the relevant text is sent to an AI service to produce the result. Job Resume does not keep it in an account or database." },
-];
-
-const PRIVACY = [
-  "Your draft and settings are stored locally in this browser. Job Resume has no accounts and no database of resumes.",
-  "When you use an AI-powered feature, or upload a resume to be read, the text involved (which can include extracted text from your file) is transmitted to an AI service — Google Gemini, with Lovable AI as a backup — to produce the result.",
-  "That provider handles the text under its own terms, so remove anything you would not want to share before using those features. Everything else in the builder works without them.",
 ];
 
 export default function Landing() {
@@ -261,7 +255,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* FAQs and privacy */}
+      {/* FAQs */}
       <section id="faq" className="section-y">
         <div className="container">
           <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
@@ -311,17 +305,6 @@ export default function Landing() {
               className="mx-auto w-full max-w-sm mix-blend-multiply sm:max-w-md lg:max-w-none"
             />
           </div>
-
-          <aside id="privacy" aria-labelledby="privacy-heading" className="panel mt-8 scroll-mt-20 p-5 sm:mt-10 sm:p-6">
-            <h2 id="privacy-heading" className="flex items-center gap-2 font-display text-lg font-bold">
-              <Lock className="h-5 w-5 text-primary-strong" /> Your data and privacy
-            </h2>
-            <ul className="mt-3 grid gap-3 text-sm text-muted-foreground md:grid-cols-3 md:gap-6">
-              {PRIVACY.map((t) => (
-                <li key={t} className="flex gap-2"><Shield className="mt-0.5 h-4 w-4 shrink-0 text-primary-strong" /> <span>{t}</span></li>
-              ))}
-            </ul>
-          </aside>
         </div>
       </section>
 
