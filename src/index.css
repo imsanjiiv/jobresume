@@ -268,3 +268,8 @@ body,
     break-after: auto;
   }
 }
+
+/* Section links stop below the sticky header instead of underneath it */
+section[id] {
+  scroll-margin-top: 5rem;
+}

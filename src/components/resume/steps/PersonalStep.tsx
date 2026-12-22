@@ -65,9 +65,9 @@ export function PersonalStep({ data, setData }: Props) {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
       <div className="md:col-span-2 flex items-center gap-4">
         {p.photo ? (
-          <img src={p.photo} alt="Your profile photo" className="w-16 h-16 rounded-full object-cover border" />
+          <img src={p.photo} alt="Your profile photo" className="w-16 h-16 shrink-0 rounded-full object-cover border" />
         ) : (
-          <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center text-muted-foreground"><ImagePlus className="w-5 h-5" /></div>
+          <div className="w-16 h-16 shrink-0 rounded-full bg-secondary flex items-center justify-center text-muted-foreground"><ImagePlus className="w-5 h-5" /></div>
         )}
         <div className="space-y-1">
           <div className="flex flex-wrap gap-2">

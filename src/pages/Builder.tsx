@@ -15,18 +15,18 @@ import { CustomizePanel } from "@/components/resume/CustomizePanel";
 import { ScorePanel } from "@/components/resume/ScorePanel";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
-  ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown, FileText as FileTextIcon,
+  ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown,
   User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown, SlidersHorizontal,
   Printer, Save, FolderOpen, Undo2, Redo2, ZoomIn, ZoomOut, Maximize2, FolderGit2, LayoutList, Check, Loader2, AlertTriangle,
 } from "lucide-react";
-import { buildDocxFromPageImages, buildEditableDocx } from "@/lib/exportDocx";
-import { buildResumePdf, downloadBlob, pageToPng, withExportPages } from "@/lib/exportPdf";
+import { buildResumeDocx } from "@/lib/exportDocx";
+import { buildResumePdf, downloadBlob, withExportPages } from "@/lib/exportPdf";
 import { exportFileName } from "@/lib/resumeFormat";
 import { parseBackup, serializeBackup } from "@/lib/backup";
 import { toast } from "sonner";
@@ -44,7 +44,7 @@ const STEPS = [
 ] as const;
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5];
-type ExportKind = "pdf" | "docx-design" | "docx-text";
+type ExportKind = "pdf" | "docx";
 
 export default function Builder() {
   const store = useResumeStore();
@@ -115,18 +115,11 @@ export default function Builder() {
     const id = toast.loading(`Preparing your ${label}…`);
     const name = exportFileName(data.personal.fullName);
     try {
-      if (kind === "docx-text") {
-        downloadBlob(await buildEditableDocx(data, settings), `${name}.docx`);
-      } else if (kind === "pdf") {
+      if (kind === "docx") {
+        downloadBlob(await buildResumeDocx(data, settings), `${name}.docx`);
+      } else {
         const blob = await withExportPages((pages) => buildResumePdf(pages, settings.pageSize));
         downloadBlob(blob, `${name}.pdf`);
-      } else {
-        const blob = await withExportPages(async (pages) => {
-          const images: string[] = [];
-          for (const page of pages) images.push(await pageToPng(page, 2));
-          return buildDocxFromPageImages(images, settings.pageSize);
-        });
-        downloadBlob(blob, `${name}.docx`);
       }
       toast.success(`${label} downloaded`, { id });
     } catch (e) {
@@ -199,13 +192,9 @@ export default function Builder() {
           <FileDown className="w-4 h-4 mr-2 shrink-0" />
           <div><p>PDF</p><p className="text-xs text-muted-foreground">Looks exactly like the preview, with selectable text</p></div>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => exportAs("docx-design")}>
+        <DropdownMenuItem onClick={() => exportAs("docx")}>
           <FileType className="w-4 h-4 mr-2 shrink-0" />
-          <div><p>Word — exact design</p><p className="text-xs text-muted-foreground">Keeps the template look; text can't be edited</p></div>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => exportAs("docx-text")}>
-          <FileTextIcon className="w-4 h-4 mr-2 shrink-0" />
-          <div><p>Word — editable text</p><p className="text-xs text-muted-foreground">Simple layout you can edit in Word</p></div>
+          <div><p>Word</p><p className="text-xs text-muted-foreground">Styled like your template, and fully editable in Word</p></div>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={printResume}>
           <Printer className="w-4 h-4 mr-2 shrink-0" />
@@ -315,6 +304,7 @@ export default function Builder() {
               </SheetTrigger>
               <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-3 sm:p-4">
                 <SheetTitle className="text-sm font-medium">Preview · {pageCount} page{pageCount > 1 ? "s" : ""}</SheetTitle>
+                <SheetDescription className="sr-only">Your resume, page by page, exactly as it will download.</SheetDescription>
                 <div className="pt-3">
                   <ResumePaper data={data} settings={settings} onPageCount={onPageCount} />
                 </div>
@@ -431,6 +421,7 @@ export default function Builder() {
             </SheetTrigger>
             <SheetContent side="bottom" className="max-h-[85vh] overflow-auto p-4 rounded-t-2xl">
               <SheetTitle className="sr-only">Style and score</SheetTitle>
+              <SheetDescription className="sr-only">Change the look of your resume or check its score.</SheetDescription>
               <div className="pt-4">
                 <Tabs defaultValue="customize">
                   <TabsList className="w-full">

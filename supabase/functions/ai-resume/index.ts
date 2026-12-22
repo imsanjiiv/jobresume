@@ -6,6 +6,7 @@ import { z } from "npm:zod@3.23.8";
 
 const clean = (max: number) =>
   z.preprocess(
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
     (v) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, " ").slice(0, max).trim() : ""),
     z.string(),
   );

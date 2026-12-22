@@ -117,4 +117,8 @@ export function normalizeSettings(input: unknown): ResumeSettings {
 export const isSampleResume = (d: ResumeData) =>
   JSON.stringify(normalizeResume(d)) === JSON.stringify(normalizeResume(DEFAULT_RESUME));
 
+/** True when nothing has been typed yet. */
+export const isBlankResume = (d: ResumeData) =>
+  JSON.stringify(normalizeResume(d)) === JSON.stringify(normalizeResume(EMPTY_RESUME));
+
 export { newId };

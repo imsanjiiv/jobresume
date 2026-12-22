@@ -22,9 +22,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import SEO from "@/components/SEO";
+import { CreatorSection } from "@/components/CreatorSection";
+import { CREATOR } from "@/lib/creator";
 
-const CONTACT_EMAIL = "sanjeev753304@gmail.com";
-const PORTFOLIO_URL = "https://isanjiiv.github.io/";
+const CONTACT_EMAIL = CREATOR.email;
+const PORTFOLIO_URL = CREATOR.portfolio;
 
 const quickInfo = [
   { icon: User, label: "Name", value: "Sanjeev Kumar" },
@@ -155,7 +157,7 @@ export default function About() {
                 <div aria-hidden className="absolute inset-0 rounded-full bg-primary/20 blur-3xl scale-110" />
                 <div className="relative w-44 h-44 sm:w-52 sm:h-52 md:w-64 md:h-64 rounded-full overflow-hidden ring-4 ring-primary/30 ring-offset-4 ring-offset-background shadow-xl">
                   <img
-                    src="/sanjeev.webp"
+                    src={CREATOR.photo}
                     alt="Portrait of Sanjeev Kumar, IT Engineer"
                     width={256}
                     height={256}
@@ -293,6 +295,8 @@ export default function About() {
         </motion.section>
 
         {/* Know More */}
+        <CreatorSection className="py-10" />
+
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

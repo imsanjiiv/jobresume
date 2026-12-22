@@ -6,6 +6,8 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
 import { ResumeThumb } from "@/components/resume/ResumePaper";
 import { UploadResumeDialog } from "@/components/UploadResumeDialog";
+import { CreatorSection } from "@/components/CreatorSection";
+import { CREATOR } from "@/lib/creator";
 import {
   Sparkles, Download, Palette, Shield, Zap, FileText,
   CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload, Menu
@@ -23,13 +25,27 @@ const FEATURES = [
   { icon: Sparkles, title: "AI writing assistance", desc: "Generate professional summaries, bullet points, and skill suggestions tailored to your role." },
   { icon: Palette, title: "17 professional templates", desc: "Modern, classic, minimal, creative and sidebar layouts. Switch anytime with live preview." },
   { icon: Gauge, title: "Real-time ATS scoring", desc: "Score your resume, adjust category weights, and match keywords against target job descriptions." },
-  { icon: Download, title: "PDF & DOCX export", desc: "PDF with selectable text, plus Word in the exact design or as editable text. No watermark." },
+  { icon: Download, title: "PDF & DOCX export", desc: "PDF with selectable text, plus an editable Word file styled like your template. No watermark." },
   { icon: Shield, title: "Private by design", desc: "No account required. Your resume is saved only in your browser. Text is sent to the AI helper only when you use an AI button or upload a file." },
   { icon: Upload, title: "Import your existing resume", desc: "Upload a PDF or DOCX and we'll extract your details into any template automatically." },
 ];
 
 export default function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Close the phone menu after a link is tapped. For links to a section of this page, scroll there
+  // once the menu has closed — while it is open the page behind it cannot scroll.
+  const goFromMenu = (e: React.MouseEvent<HTMLElement>) => {
+    const link = (e.target as HTMLElement).closest("a");
+    if (!link) return;
+    setMenuOpen(false);
+    const hash = link.getAttribute("href") || "";
+    if (!hash.startsWith("#")) return;
+    e.preventDefault();
+    window.setTimeout(() => {
+      document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.history.replaceState(null, "", hash);
+    }, 350);
+  };
   return (
     <div className="min-h-screen bg-background">
       <SEO
@@ -91,7 +107,7 @@ export default function Landing() {
                 <SheetTitle className="sr-only">Menu</SheetTitle>
                 <SheetDescription className="sr-only">Links to the sections and pages of Job Resume.</SheetDescription>
                 {/* Close the menu after any link is tapped, including links to sections of this page. */}
-                <nav className="flex flex-col gap-1 pt-8 text-base" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setMenuOpen(false); }}>
+                <nav className="flex flex-col gap-1 pt-8 text-base" onClick={goFromMenu}>
                   <a href="#features" className="px-3 py-3 rounded-lg hover:bg-secondary">Features</a>
                   <a href="#templates" className="px-3 py-3 rounded-lg hover:bg-secondary">Templates</a>
                   <Link to="/ats-score" className="px-3 py-3 rounded-lg hover:bg-secondary">ATS Score</Link>
@@ -247,6 +263,11 @@ export default function Landing() {
         </div>
       </section>
 
+
+      {/* Meet the creator */}
+      <div className="container py-14 sm:py-20">
+        <CreatorSection />
+      </div>
       <footer className="border-t bg-gradient-to-b from-background to-secondary/30 py-10 mt-16">
         <div className="container px-4 md:px-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
@@ -274,15 +295,16 @@ export default function Landing() {
 
             {/* Right Side - Sanjeev Kumar */}
             <a
-              href="https://isanjiiv.github.io/"
+              href={CREATOR.portfolio}
               target="_blank"
               rel="noopener noreferrer"
               className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-right transition-all duration-300 hover:opacity-90"
             >
               <img
-                src="https://isanjiiv.github.io/assets/images/favicon.png"
-                alt="Sanjeev Kumar Logo"
-                className="w-14 h-14 object-contain rounded-full"
+                src={CREATOR.photo}
+                alt="Sanjeev Kumar"
+                loading="lazy"
+                className="w-14 h-14 object-cover rounded-full"
               />
               <div>
                 <h4 className="text-lg font-semibold text-primary hover:text-primary/80 transition-all duration-300">

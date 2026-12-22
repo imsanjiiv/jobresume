@@ -1,0 +1,24 @@
+import portrait from "@/assets/sanjeev-kumar-portrait.webp.asset.json";
+
+/** Details of the person who built Job Resume — shown on the home page and the About page. */
+export const CREATOR = {
+  name: "Sanjeev Kumar",
+  role: "IT Engineer · Noida, India",
+  photo: portrait.url,
+  portfolio: "https://imsanjiiv.github.io/",
+  email: "sanjeev753304@gmail.com",
+  bio: "I'm an IT Engineer working with Windows Server (Active Directory, Group Policy, WSUS), networking, cloud servers on AWS and Azure, and Fortinet firewalls. I built Job Resume so anyone can make a clean, professional resume for free, without signing up.",
+  socials: [
+    { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/imsanjiiv/" },
+    { id: "github", label: "GitHub", url: "https://github.com/imsanjiiv" },
+    { id: "instagram", label: "Instagram", url: "https://www.instagram.com/imsanjiiv/" },
+    { id: "youtube", label: "YouTube", url: "https://www.youtube.com/@imsanjiiv/" },
+    { id: "x", label: "X (Twitter)", url: "https://x.com/imsanjiiv1" },
+  ],
+  projects: [
+    { name: "LaptopScreenGuard", about: "Windows privacy tool that guards your laptop screen.", url: "https://laptopscreenguard.vercel.app/" },
+    { name: "ToolForPDF", about: "Handy PDF tools that run in the browser.", url: "https://toolforpdf.lovable.app/" },
+    { name: "AI Cost Sheet Builder", about: "Builds item bills and cost sheets automatically.", url: "https://item-bill-builder.lovable.app/" },
+    { name: "GMS Website Redesign", about: "Company website for Grain Milling Solutions.", url: "http://www.gmsdelhi.com/" },
+  ],
+} as const;

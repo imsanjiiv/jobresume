@@ -63,3 +63,14 @@ describe("ATS score", () => {
     expect(keywordMatch(normalizeResume(DEFAULT_RESUME), "the and of").coverage).toBe(0);
   });
 });
+
+describe("is there a resume to lose?", () => {
+  it("treats a blank resume and the sample as nothing to lose, and a typed name as something", async () => {
+    const { isBlankResume, isSampleResume } = await import("@/lib/resumeData");
+    expect(isBlankResume(EMPTY_RESUME)).toBe(true);
+    expect(isSampleResume(DEFAULT_RESUME)).toBe(true);
+    const mine = { ...EMPTY_RESUME, personal: { ...EMPTY_RESUME.personal, fullName: "Meera" } };
+    expect(isBlankResume(mine)).toBe(false);
+    expect(isSampleResume(mine)).toBe(false);
+  });
+});

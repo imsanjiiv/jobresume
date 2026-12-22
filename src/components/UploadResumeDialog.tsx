@@ -7,7 +7,7 @@ import { parseResumeFile } from "@/lib/resumeParser";
 import { TEMPLATES, TemplateId, DEFAULT_SETTINGS, ResumeData } from "@/types/resume";
 import { ResumeThumb } from "@/components/resume/ResumePaper";
 import { loadResume, persist } from "@/store/resumeStore";
-import { isSampleResume, normalizeResume, normalizeSettings } from "@/lib/resumeData";
+import { isBlankResume, isSampleResume, normalizeResume, normalizeSettings } from "@/lib/resumeData";
 import { useNavigate } from "react-router-dom";
 
 interface Props {
@@ -55,7 +55,12 @@ export function UploadResumeDialog({ trigger }: Props) {
   };
 
   // Importing replaces the resume being built — say so when there is real work to lose.
-  const [hasOwnResume] = useState(() => !isSampleResume(loadResume().data));
+  // Checked when the choice is shown, not when the page loaded. The sample and a blank resume are nothing to lose.
+  const hasOwnResume = (() => {
+    if (stage !== "choose") return false;
+    const current = loadResume().data;
+    return !isSampleResume(current) && !isBlankResume(current);
+  })();
 
   const startBuilding = () => {
     if (!data) return;
