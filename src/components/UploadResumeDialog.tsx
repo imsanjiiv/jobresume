@@ -5,15 +5,15 @@ import { Upload, FileUp, Loader2, CheckCircle2, ArrowRight } from "lucide-react"
 import { toast } from "sonner";
 import { parseResumeFile } from "@/lib/resumeParser";
 import { TEMPLATES, TemplateId, DEFAULT_SETTINGS, ResumeData } from "@/types/resume";
-import { ResumePreview } from "@/components/resume/ResumePreview";
+import { ResumeThumb } from "@/components/resume/ResumePaper";
+import { loadResume, persist } from "@/store/resumeStore";
+import { isSampleResume, normalizeResume, normalizeSettings } from "@/lib/resumeData";
 import { useNavigate } from "react-router-dom";
 
 interface Props {
   trigger?: React.ReactNode;
 }
 
-const KEY_DATA = "resume.data.v1";
-const KEY_SETTINGS = "resume.settings.v1";
 
 export function UploadResumeDialog({ trigger }: Props) {
   const [open, setOpen] = useState(false);
@@ -54,11 +54,15 @@ export function UploadResumeDialog({ trigger }: Props) {
     if (f) handleFile(f);
   };
 
+  // Importing replaces the resume being built — say so when there is real work to lose.
+  const [hasOwnResume] = useState(() => !isSampleResume(loadResume().data));
+
   const startBuilding = () => {
     if (!data) return;
-    const settings = { ...DEFAULT_SETTINGS, template };
-    localStorage.setItem(KEY_DATA, JSON.stringify(data));
-    localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings));
+    if (!persist(normalizeResume(data), normalizeSettings({ ...DEFAULT_SETTINGS, template }))) {
+      toast.error("This browser wouldn't save the imported resume (storage is full or blocked).");
+      return;
+    }
     setOpen(false);
     reset();
     navigate(`/builder?template=${template}`);
@@ -90,7 +94,7 @@ export function UploadResumeDialog({ trigger }: Props) {
           >
             <FileUp className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
             <p className="font-medium">Drop your resume here, or click to browse</p>
-            <p className="text-xs text-muted-foreground mt-1">Supports .pdf and .docx · Max 5 MB · Stays in your browser</p>
+            <p className="text-xs text-muted-foreground mt-1">Supports .pdf and .docx · Max 5 MB · Text-based files only (scanned images can't be read)</p>
             <input
               ref={fileRef}
               type="file"
@@ -123,23 +127,25 @@ export function UploadResumeDialog({ trigger }: Props) {
                     onClick={() => setTemplate(t.id)}
                     className={`text-left rounded-xl border overflow-hidden bg-card transition-smooth ${active ? "ring-2 ring-primary border-primary shadow-glow" : "hover:border-primary/50"}`}
                   >
-                    <div className="aspect-[8.5/11] overflow-hidden bg-muted">
-                      <div className="origin-top-left scale-[0.24] w-[794px] h-[1123px]">
-                        <ResumePreview data={data} settings={{ ...DEFAULT_SETTINGS, template: t.id }} />
-                      </div>
-                    </div>
+                    <ResumeThumb data={data} settings={{ ...DEFAULT_SETTINGS, template: t.id }} />
                     <div className="p-2">
                       <p className="text-xs font-semibold">{t.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{t.category}</p>
+                      <p className="text-[10px] text-muted-foreground">{t.ats ? "ATS-friendly" : t.category}</p>
                     </div>
                   </button>
                 );
               })}
             </div>
-            <div className="flex justify-end gap-2 pt-2 border-t">
+            {hasOwnResume && (
+              <p className="text-sm rounded-lg border border-destructive/40 bg-destructive/5 p-3" role="alert">
+                You already have a resume in the builder. Continuing will replace it with this uploaded one.
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground">Automatic extraction can miss or misplace details. Please review every step in the builder.</p>
+            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t">
               <Button variant="outline" onClick={reset}>Upload different file</Button>
               <Button onClick={startBuilding} className="gradient-hero text-primary-foreground shadow-glow">
-                Continue to Builder <ArrowRight className="w-4 h-4" />
+                {hasOwnResume ? "Replace my resume and continue" : "Continue to Builder"} <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
           </div>

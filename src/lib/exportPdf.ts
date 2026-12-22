@@ -109,7 +109,7 @@ export async function buildResumePdf(pages: HTMLElement[], pageSize: PageSize): 
     /* fall back to the built-in font; only non-Latin characters are affected */
   }
 
-  const ratio = window.innerWidth < 768 ? 2 : 2.5;
+  const ratio = 2;
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i];
     const png = await pageToPng(page, ratio);

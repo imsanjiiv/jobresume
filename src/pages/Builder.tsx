@@ -23,11 +23,12 @@ import {
 import {
   ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown, FileText as FileTextIcon,
   User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown, SlidersHorizontal,
-  Undo2, Redo2, ZoomIn, ZoomOut, Maximize2, FolderGit2, LayoutList, Check, Loader2, AlertTriangle,
+  Printer, Save, FolderOpen, Undo2, Redo2, ZoomIn, ZoomOut, Maximize2, FolderGit2, LayoutList, Check, Loader2, AlertTriangle,
 } from "lucide-react";
 import { buildDocxFromPageImages, buildEditableDocx } from "@/lib/exportDocx";
 import { buildResumePdf, downloadBlob, pageToPng, withExportPages } from "@/lib/exportPdf";
 import { exportFileName } from "@/lib/resumeFormat";
+import { parseBackup, serializeBackup } from "@/lib/backup";
 import { toast } from "sonner";
 import { DEFAULT_RESUME, EMPTY_RESUME, TEMPLATE_IDS, TemplateId } from "@/types/resume";
 
@@ -136,6 +137,38 @@ export default function Builder() {
     }
   };
 
+  const printResume = () => {
+    document.fonts?.ready.then(() => window.print());
+  };
+
+  const saveBackup = () => {
+    const blob = new Blob([serializeBackup(data, settings)], { type: "application/json" });
+    downloadBlob(blob, `${exportFileName(data.personal.fullName)}_backup.json`);
+    toast.success("Backup file saved");
+  };
+
+  const backupInput = useRef<HTMLInputElement>(null);
+  const [pendingBackup, setPendingBackup] = useState<ReturnType<typeof parseBackup> | null>(null);
+  const onBackupFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      if (f.size > 3 * 1024 * 1024) throw new Error("That file is too large to be a resume backup.");
+      setPendingBackup(parseBackup(await f.text()));
+    } catch (err) {
+      toast.error((err as Error).message || "That file couldn't be read.");
+    }
+  };
+  const restoreBackup = () => {
+    if (!pendingBackup) return;
+    store.replaceResume(pendingBackup.data);
+    if (pendingBackup.settings) setSettings(pendingBackup.settings);
+    setPendingBackup(null);
+    setStep(0);
+    toast.success("Backup restored. Use Undo to bring the previous resume back.");
+  };
+
   const ExportMenu = ({ size = "sm", label = "Download", compactLabel = false }: { size?: "sm" | "default"; label?: string; compactLabel?: boolean }) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -159,6 +192,20 @@ export default function Builder() {
         <DropdownMenuItem onClick={() => exportAs("docx-text")}>
           <FileTextIcon className="w-4 h-4 mr-2 shrink-0" />
           <div><p>Word — editable text</p><p className="text-xs text-muted-foreground">Simple layout you can edit in Word</p></div>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={printResume}>
+          <Printer className="w-4 h-4 mr-2 shrink-0" />
+          <div><p>Print</p><p className="text-xs text-muted-foreground">Print, or "Save as PDF" for the sharpest text</p></div>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Backup</DropdownMenuLabel>
+        <DropdownMenuItem onClick={saveBackup}>
+          <Save className="w-4 h-4 mr-2 shrink-0" />
+          <div><p>Save backup file</p><p className="text-xs text-muted-foreground">Keep a copy of your resume data</p></div>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => backupInput.current?.click()}>
+          <FolderOpen className="w-4 h-4 mr-2 shrink-0" />
+          <div><p>Restore from backup file</p><p className="text-xs text-muted-foreground">Load a backup you saved earlier</p></div>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -389,6 +436,22 @@ export default function Builder() {
           )}
         </div>
       </div>
+
+      <input ref={backupInput} type="file" accept="application/json,.json" className="hidden" onChange={onBackupFile} aria-label="Backup file" />
+      <Dialog open={!!pendingBackup} onOpenChange={(o) => !o && setPendingBackup(null)}>
+        <DialogContent className="max-w-md w-[calc(100vw-1rem)]">
+          <DialogHeader>
+            <DialogTitle>Replace your current resume?</DialogTitle>
+            <DialogDescription>
+              The backup for "{pendingBackup?.data.personal.fullName || "an unnamed resume"}" will replace the resume you are editing. You can bring the current one back with Undo.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setPendingBackup(null)}>Cancel</Button>
+            <Button onClick={restoreBackup} className="gradient-hero text-primary-foreground">Restore backup</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Off-screen export copy — the exact pages the PDF and Word files are made from */}
       <div className="resume-export-wrapper fixed -left-[9999px] top-0" aria-hidden>

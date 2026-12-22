@@ -49,7 +49,9 @@ interface Head {
  * Build the block list for a resume. Pure: same data + settings → same document.
  * Preview, thumbnails, PDF and Word (image) export all render the result of this one function.
  */
-export function buildResumeDoc(data: ResumeData, settingsIn: ResumeSettings): ResumeDoc {
+export function buildResumeDoc(data: ResumeData, settingsIn: ResumeSettings, links = true): ResumeDoc {
+  // Thumbnails sit inside a link or button, where nested links are not allowed.
+  const href = (kind: Parameters<typeof toHref>[0], value: string) => (links ? toHref(kind, value) : undefined);
   const settings = { ...DEFAULT_SETTINGS, ...settingsIn };
   const cfg = TEMPLATE_CONFIG[settings.template] ?? TEMPLATE_CONFIG.professional;
   const accent = settings.accentColor || DEFAULT_SETTINGS.accentColor;
@@ -63,11 +65,11 @@ export function buildResumeDoc(data: ResumeData, settingsIn: ResumeSettings): Re
 
   // ---------- small shared pieces ----------
   const contacts = [
-    { t: p.email, h: toHref("email", p.email) },
-    { t: p.phone, h: toHref("phone", p.phone) },
+    { t: p.email, h: href("email", p.email) },
+    { t: p.phone, h: href("phone", p.phone) },
     { t: p.location, h: undefined },
-    { t: p.website, h: toHref("url", p.website) },
-    { t: p.linkedin, h: toHref("url", p.linkedin) },
+    { t: p.website, h: href("url", p.website) },
+    { t: p.linkedin, h: href("url", p.linkedin) },
   ].filter((c) => c.t && c.t.trim());
 
   const contactEl = (c: { t: string; h?: string }, i: number) =>
@@ -432,8 +434,8 @@ export function buildResumeDoc(data: ResumeData, settingsIn: ResumeSettings): Re
       const items = data.projects.filter((x) => x.name || x.description.trim());
       if (!items.length) return [];
       return [T(SECTION_LABELS.projects), ...items.flatMap((x, i) => {
-        const href = toHref("url", x.link);
-        const link = x.link.trim() ? (href ? <a href={href} style={wrap}>{x.link}</a> : x.link) : undefined;
+        const projectHref = href("url", x.link);
+        const link = x.link.trim() ? (projectHref ? <a href={projectHref} style={wrap}>{x.link}</a> : x.link) : undefined;
         return entryBlocks(`prj-${x.id}`, i, { primary: x.name, secondary: x.techStack, date: link }, x.description, { side });
       })];
     }

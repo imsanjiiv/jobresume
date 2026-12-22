@@ -174,7 +174,7 @@ export function ResumePaper({ data, settings, exportMode = false, zoom = "fit", 
 
 /** First page of a resume scaled to its container — for template galleries. No pagination cost. */
 export function ResumeThumb({ data, settings, className = "" }: { data: ResumeData; settings: ResumeSettings; className?: string }) {
-  const doc = useMemo(() => buildResumeDoc(data, settings), [data, settings]);
+  const doc = useMemo(() => buildResumeDoc(data, settings, false), [data, settings]);
   const size = PAGE_SIZES[settings.pageSize] ?? PAGE_SIZES.a4;
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);

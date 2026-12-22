@@ -1,5 +1,6 @@
 import { DEFAULT_RESUME, ResumeData } from "@/types/resume";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizeResume } from "@/lib/resumeData";
 
 // ---------- Text extraction ----------
 
@@ -35,7 +36,8 @@ async function extractPdfText(file: File): Promise<string> {
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
     const content = await page.getTextContent();
-    const line = content.items.map((it: any) => it.str).join(" ");
+    // Keep line breaks: section detection depends on headings sitting on their own line.
+    const line = content.items.map((it: any) => (it.str || "") + (it.hasEOL ? "\n" : " ")).join("");
     text += line + "\n";
   }
   return text;
@@ -94,7 +96,7 @@ function heuristicParse(raw: string): ResumeData {
   let current = "_head";
   sections[current] = [];
   for (const line of lines) {
-    const lower = line.toLowerCase().replace(/[:•·\-]/g, "").trim();
+    const lower = line.toLowerCase().replace(/[:•·-]/g, "").trim();
     const match = SECTION_HEADS.find((h) => lower === h || lower.startsWith(h + " "));
     if (match && line.length < 40) {
       current = match;
@@ -137,6 +139,7 @@ function heuristicParse(raw: string): ResumeData {
     projects: [],
     certifications: [],
     skills: { technical, soft: [] },
+    customSections: [],
   };
 }
 
@@ -145,10 +148,10 @@ function heuristicParse(raw: string): ResumeData {
 function extractJsonBlock(content: string): any | null {
   if (!content) return null;
   // Strip markdown fences
-  let s = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+  const s = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
   try {
     return JSON.parse(s);
-  } catch {}
+  } catch { /* not pure JSON — try to find the object inside */ }
   // Find largest {...} substring by scanning braces
   const first = s.indexOf("{");
   const last = s.lastIndexOf("}");
@@ -190,11 +193,10 @@ async function aiStructure(rawText: string): Promise<ResumeData | null> {
 }
 
 function mergeResume(heur: ResumeData, ai: ResumeData | null): ResumeData {
-  if (!ai) return heur;
+  if (!ai) return normalizeResume(heur);
   const withId = <T extends { id?: string }>(arr: T[] | undefined, prefix: string): any[] =>
     Array.isArray(arr) ? arr.map((it, i) => ({ ...it, id: it.id || `${prefix}${i + 1}` })) : [];
-  return {
-    ...DEFAULT_RESUME,
+  return normalizeResume({
     ...heur,
     ...ai,
     personal: { ...DEFAULT_RESUME.personal, ...heur.personal, ...(ai.personal || {}) },
@@ -207,7 +209,8 @@ function mergeResume(heur: ResumeData, ai: ResumeData | null): ResumeData {
       technical: ai.skills?.technical?.length ? ai.skills.technical : heur.skills.technical,
       soft: ai.skills?.soft?.length ? ai.skills.soft : [],
     },
-  };
+    customSections: Array.isArray((ai as any).customSections) ? (ai as any).customSections : [],
+  });
 }
 
 export async function parseResumeFile(file: File): Promise<{ data: ResumeData; usedAI: boolean }> {

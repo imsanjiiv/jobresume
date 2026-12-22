@@ -1,40 +1,19 @@
 import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
-import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { TEMPLATES, DEFAULT_RESUME, DEFAULT_SETTINGS, TemplateId } from "@/types/resume";
-import { ResumePreview } from "@/components/resume/ResumePreview";
+import { ResumeThumb } from "@/components/resume/ResumePaper";
 import { UploadResumeDialog } from "@/components/UploadResumeDialog";
 import {
   Sparkles, Download, Palette, Shield, Zap, FileText,
   CheckCircle2, ArrowRight, Star, Wand2, Gauge, Upload, Menu
 } from "lucide-react";
 
-const PAGE_W = 794;
-const PAGE_H = 1123;
-
 function ScaledPreview() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () => setScale(el.clientWidth / PAGE_W);
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   return (
-    <div
-      ref={ref}
-      className="relative rounded-2xl shadow-elegant overflow-hidden border bg-white max-w-md mx-auto animate-float w-full"
-      style={{ height: PAGE_H * scale }}
-    >
-      <div style={{ width: PAGE_W, height: PAGE_H, transform: `scale(${scale})`, transformOrigin: "top left" }}>
-        <ResumePreview data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
-      </div>
+    <div className="relative rounded-2xl shadow-elegant overflow-hidden border bg-white max-w-md mx-auto animate-float w-full">
+      <ResumeThumb data={DEFAULT_RESUME} settings={DEFAULT_SETTINGS} />
     </div>
   );
 }
@@ -43,8 +22,8 @@ const FEATURES = [
   { icon: Sparkles, title: "AI writing assistance", desc: "Generate professional summaries, bullet points, and skill suggestions tailored to your role." },
   { icon: Palette, title: "17 professional templates", desc: "Modern, classic, minimal, creative and sidebar layouts. Switch anytime with live preview." },
   { icon: Gauge, title: "Real-time ATS scoring", desc: "Score your resume, adjust category weights, and match keywords against target job descriptions." },
-  { icon: Download, title: "PDF & DOCX export", desc: "Pixel-perfect downloads in both formats. No watermark on any export." },
-  { icon: Shield, title: "Private by design", desc: "No account required. Your resume data stays in your browser — nothing is uploaded." },
+  { icon: Download, title: "PDF & DOCX export", desc: "PDF with selectable text, plus Word in the exact design or as editable text. No watermark." },
+  { icon: Shield, title: "Private by design", desc: "No account required. Your resume is saved only in your browser. Text is sent to the AI helper only when you use an AI button or upload a file." },
   { icon: Upload, title: "Import your existing resume", desc: "Upload a PDF or DOCX and we'll extract your details into any template automatically." },
 ];
 
@@ -206,18 +185,12 @@ export default function Landing() {
                 to={`/builder?template=${t.id}`}
                 className="group rounded-xl border bg-card overflow-hidden hover:shadow-elegant transition-smooth hover:-translate-y-1"
               >
-                <div className="aspect-[8.5/11] overflow-hidden bg-muted">
-                  <div className="origin-top-left scale-[0.32] w-[794px] h-[1123px]">
-                    <ResumePreview
-                      data={DEFAULT_RESUME}
-                      settings={{ ...DEFAULT_SETTINGS, template: t.id as TemplateId }}
-                    />
-                  </div>
-                </div>
-                <div className="p-3 flex items-center justify-between">
+                <ResumeThumb data={DEFAULT_RESUME} settings={{ ...DEFAULT_SETTINGS, template: t.id as TemplateId }} />
+                <div className="p-3 flex items-center justify-between gap-2 border-t">
                   <div>
                     <p className="font-semibold text-sm">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.category}</p>
+                    <p className="text-xs text-muted-foreground">{t.bestFor}</p>
+                    {t.ats && <p className="text-[10px] font-semibold text-primary mt-0.5">ATS-friendly</p>}
                   </div>
                   <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-smooth" />
                 </div>
@@ -260,7 +233,7 @@ export default function Landing() {
             <div className="absolute inset-0 opacity-30" style={{ background: "radial-gradient(circle at 30% 30%, white, transparent 50%)" }} />
             <div className="relative">
               <h2 className="font-display text-2xl sm:text-3xl md:text-5xl font-extrabold mb-3">Start building your next resume today.</h2>
-              <p className="text-sm sm:text-base opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your data never leaves your browser.</p>
+              <p className="text-sm sm:text-base opacity-90 mb-6 max-w-xl mx-auto">Free to use, no account required. Your resume is saved only in your browser.</p>
               <Button asChild size="lg" variant="secondary" className="text-foreground">
                 <Link to="/builder">Start Building Now <ArrowRight className="w-4 h-4" /></Link>
               </Button>

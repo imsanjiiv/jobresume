@@ -37,7 +37,7 @@ export function loadWeights(): CategoryWeights {
 export function saveWeights(w: CategoryWeights) {
   try {
     localStorage.setItem(WEIGHTS_STORAGE_KEY, JSON.stringify(w));
-  } catch {}
+  } catch { /* storage unavailable — weights simply are not remembered */ }
 }
 
 export interface ScoreCheck {
@@ -82,7 +82,7 @@ function buildChecks(d: ResumeData): ScoreCheck[] {
     {
       label: "Bullets use action verbs",
       pass: d.experience.some((e) =>
-        /^(Led|Built|Designed|Shipped|Drove|Launched|Increased|Reduced|Owned|Created|Delivered|Mentored|Improved|Architected)/m.test(
+        /^\s*(?:[-•*]\s*)?(Led|Built|Designed|Shipped|Drove|Launched|Increased|Reduced|Owned|Created|Delivered|Mentored|Improved|Architected|Managed|Developed|Implemented|Automated|Analy[sz]ed|Coordinated|Optimi[sz]ed|Resolved|Maintained|Configured|Deployed|Trained|Streamlined|Achieved|Established|Supported|Administered|Monitored|Negotiated|Generated|Spearheaded|Migrated|Tested|Organi[sz]ed|Planned|Conducted|Collaborated|Handled|Prepared|Provided|Installed|Troubleshot)\b/im.test(
           e.description
         )
       ),
@@ -164,6 +164,16 @@ function buildChecks(d: ResumeData): ScoreCheck[] {
       tip: "Add a LinkedIn or portfolio URL.",
     },
     {
+      label: "Dates on every job and degree",
+      pass:
+        d.experience.every((e) => e.startDate.trim() && (e.current || e.endDate.trim())) &&
+        d.education.every((e) => e.endDate.trim() || e.startDate.trim()) &&
+        d.experience.length + d.education.length > 0,
+      category: "keywords",
+      weight: 1,
+      tip: "Add start and end dates so hiring systems can read your timeline.",
+    },
+    {
       label: "No filler words",
       pass: !/\b(responsible for|duties included|hard worker|team player)\b/i.test(
         d.summary + " " + d.experience.map((e) => e.description).join(" ")
@@ -227,10 +237,16 @@ export function keywordMatch(d: ResumeData, jobDescription: string) {
     " " +
     (d.projects || []).map((p) => `${p.name} ${p.techStack} ${p.description}`).join(" ") +
     " " +
-    d.experience.map((e) => `${e.title} ${e.company} ${e.description}`).join(" ")
+    d.experience.map((e) => `${e.title} ${e.company} ${e.description}`).join(" ") +
+    " " +
+    d.personal.jobTitle +
+    " " +
+    (d.certifications || []).map((c) => c.name).join(" ") +
+    " " +
+    (d.customSections || []).map((s) => s.items.map((it) => `${it.title} ${it.subtitle} ${it.description}`).join(" ")).join(" ")
   ).toLowerCase();
 
   const matched = top.filter((w) => resumeText.includes(w));
   const missing = top.filter((w) => !resumeText.includes(w));
-  return { matched, missing, coverage: Math.round((matched.length / top.length) * 100) };
+  return { matched, missing, coverage: top.length ? Math.round((matched.length / top.length) * 100) : 0 };
 }
