@@ -76,10 +76,9 @@ export default function PublicLayout() {
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button asChild className="shadow-glow">
+            <Button asChild className="hidden shadow-glow sm:inline-flex">
               <Link to="/builder">
-                <span className="sm:hidden">{hasDraft ? "Continue" : "Build"}</span>
-                <span className="hidden sm:inline">{cta}</span>
+                {cta}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
