@@ -16,6 +16,15 @@ const NAV = [
   { label: "About", to: "/#creator" },
 ];
 
+const FOOTER_LINKS = [
+  { label: "Resume builder", to: "/builder" },
+  { label: "Templates", to: "/#templates" },
+  { label: "ATS score", to: "/ats-score" },
+  { label: "How it works", to: "/#how" },
+  { label: "FAQ", to: "/#faq" },
+  { label: "About", to: "/#creator" },
+];
+
 /** Header, page and footer shared by the public pages (home, ATS score). */
 export default function PublicLayout() {
   const location = useLocation();
@@ -111,41 +120,37 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t bg-muted/50">
-        <div className="container grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
-          <div>
-            <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
-              <img src="/app-icon.png" alt="" className="h-8 w-8" />
-              Job Resume
-            </Link>
-            <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-              A free resume builder with 17 templates, AI writing help and an ATS score check. No account needed.
-            </p>
+      <footer className="border-t bg-background">
+        <div className="container py-6 sm:py-8">
+          <div className="flex flex-col items-center gap-5 text-center lg:flex-row lg:justify-between lg:text-left">
+            <div>
+              <Link to="/" className="inline-flex items-center gap-2 font-display text-base font-bold">
+                <img src="/app-icon.png" alt="" className="h-7 w-7" />
+                Job Resume
+              </Link>
+              <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+                Free resume builder with templates, AI writing help and an ATS score check.
+              </p>
+            </div>
+            <nav aria-label="Footer">
+              <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-sm text-muted-foreground">
+                {FOOTER_LINKS.map((l) => (
+                  <li key={l.to}>
+                    <Link
+                      to={l.to}
+                      className="inline-flex min-h-[44px] items-center rounded-md px-3 transition-colors hover:text-primary-strong"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
-          <nav aria-label="Product">
-            <h2 className="text-sm font-semibold">Product</h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/builder" className="hover:text-foreground">Resume builder</Link></li>
-              <li><Link to="/#templates" className="hover:text-foreground">17 templates</Link></li>
-              <li><Link to="/ats-score" className="hover:text-foreground">ATS score checker</Link></li>
-              <li><Link to="/#features" className="hover:text-foreground">PDF and Word export</Link></li>
-            </ul>
-          </nav>
-          <nav aria-label="More">
-            <h2 className="text-sm font-semibold">More</h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/#how" className="hover:text-foreground">How it works</Link></li>
-              <li><Link to="/#faq" className="hover:text-foreground">FAQs</Link></li>
-              <li><Link to="/#creator" className="hover:text-foreground">About the creator</Link></li>
-              <li><a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Creator's portfolio</a></li>
-            </ul>
-          </nav>
-        </div>
-        <div className="border-t">
-          <div className="container flex flex-col items-center justify-between gap-2 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
+          <div className="mt-5 flex flex-col items-center justify-between gap-1.5 border-t pt-4 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
             <p>
               © {new Date().getFullYear()} Job Resume. Built by{" "}
-              <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="font-bold text-foreground hover:text-primary-strong">{CREATOR.name}</a>.
+              <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="font-bold text-foreground transition-colors hover:text-primary-strong">{CREATOR.name}</a>.
             </p>
             <p>Your resume is saved in this browser, not in an account.</p>
           </div>
