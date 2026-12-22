@@ -65,9 +65,6 @@ export default function Landing() {
       <section className="overflow-hidden border-b">
         <div className="container grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:py-16">
           <div className="space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-primary-strong">
-              <Sparkles className="h-3.5 w-3.5" /> {COUNT} templates · AI writing help · ATS score
-            </span>
             <h1 className="font-display text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
               Build an interview-ready <span className="text-gradient">resume in minutes.</span>
             </h1>
