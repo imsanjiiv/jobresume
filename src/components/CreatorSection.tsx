@@ -101,7 +101,7 @@ export function CreatorSection({ className = "" }: { className?: string }) {
           </div>
 
           <motion.div variants={fadeUp} className="relative mx-auto w-56 sm:w-64 lg:order-last lg:w-80">
-            <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/25 blur-2xl" />
+            <div aria-hidden="true" className="absolute -inset-4 -z-10 rounded-full bg-primary/25 blur-2xl" />
             <img
               src={CREATOR.photo}
               alt={`Portrait of ${CREATOR.name}`}
@@ -112,7 +112,7 @@ export function CreatorSection({ className = "" }: { className?: string }) {
                 const img = e.currentTarget;
                 if (!img.src.endsWith(CREATOR.photoFallback)) img.src = CREATOR.photoFallback;
               }}
-              className="aspect-square w-full rounded-3xl border-4 border-background object-cover shadow-elegant"
+              className="aspect-square w-full rounded-full border-4 border-background object-cover shadow-elegant"
             />
           </motion.div>
         </motion.div>
