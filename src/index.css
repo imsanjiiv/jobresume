@@ -191,6 +191,18 @@
 }
 
 @layer utilities {
+  /* "Meet the creator": the owner's dark navy-to-teal panel. Tokens are re-pointed
+     here so the text, borders and accents inside stay readable on it. */
+  .creator-surface {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #164E63 100%);
+    color: #FFFFFF;
+    --background: 222 47% 11%;
+    --foreground: 0 0% 100%;
+    --muted-foreground: 214 32% 82%;
+    --border: 215 25% 32%;
+    --primary-strong: 199 92% 66%;
+  }
+
   .gradient-hero {
     background: var(--gradient-hero);
   }

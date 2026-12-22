@@ -29,7 +29,7 @@ export function CreatorSocials({ className = "" }: { className?: string }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${s.label} (opens in a new tab)`}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border bg-background text-muted-foreground shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary-strong hover:text-primary-strong hover:shadow-md motion-reduce:transform-none"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border bg-foreground/5 text-muted-foreground transition duration-200 hover:-translate-y-0.5 hover:border-primary-strong hover:text-primary-strong motion-reduce:transform-none"
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </a>
@@ -51,7 +51,7 @@ export function CreatorSection({ className = "" }: { className?: string }) {
         id="creator"
         aria-labelledby="creator-heading"
         className={cn(
-          "relative isolate overflow-hidden rounded-3xl border bg-gradient-to-br from-secondary via-background to-background p-5 shadow-sm sm:p-8 lg:p-10",
+          "relative isolate overflow-hidden creator-surface rounded-3xl border p-5 shadow-elegant sm:p-8 lg:p-10",
           className,
         )}
       >
@@ -80,7 +80,7 @@ export function CreatorSection({ className = "" }: { className?: string }) {
             </motion.div>
 
             <motion.div variants={fadeUp} className="mt-6 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="shadow-glow">
+              <Button asChild size="lg" className="bg-foreground text-background hover:bg-foreground/90">
                 <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer">
                   <Globe className="h-4 w-4" aria-hidden="true" /> Visit My Portfolio <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
@@ -101,7 +101,7 @@ export function CreatorSection({ className = "" }: { className?: string }) {
                 const img = e.currentTarget;
                 if (!img.src.endsWith(CREATOR.photoFallback)) img.src = CREATOR.photoFallback;
               }}
-              className="aspect-square w-full rounded-full border-4 border-background object-cover shadow-elegant"
+              className="aspect-square w-full rounded-full border-4 border-foreground/20 object-cover shadow-elegant"
             />
           </motion.div>
         </motion.div>
@@ -123,10 +123,10 @@ export function CreatorSection({ className = "" }: { className?: string }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${p.name}: ${p.about} Explore project (opens in a new tab)`}
-                  className="group flex h-full flex-col rounded-2xl border bg-card p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-md motion-reduce:transform-none"
+                  className="group flex h-full flex-col rounded-2xl border bg-foreground/5 p-5 transition duration-200 hover:-translate-y-1 hover:border-primary/60 hover:bg-foreground/10 motion-reduce:transform-none"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-secondary">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-foreground">
                       <img
                         src={p.logo}
                         alt=""
