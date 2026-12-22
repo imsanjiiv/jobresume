@@ -43,11 +43,11 @@ const ATS_POINTS = [
 ];
 
 const FAQS = [
-  { q: "Is Job Resume free, and do I need an account?", a: "It is free to build, edit and download a resume, with no paid plan and no watermark. There are no accounts: your resume is saved automatically in this browser on this device. Use \"Save backup file\" in the download menu to keep a copy or move it to another device." },
-  { q: "Can I download my resume as PDF and Word (DOCX)?", a: "Yes. The PDF matches the on-screen preview and its text can be selected and copied. The Word file is editable and styled like your chosen template, though it is not a pixel-exact copy of the PDF. You can also print directly." },
-  { q: "Can I import a resume I already have?", a: "Yes. Upload a PDF or Word (.docx) file, check the details that were read from it, correct anything that is wrong, and then choose a template. Files that are only scanned images may not be readable." },
-  { q: "Can I switch templates after I start?", a: `Yes. You can change between all ${COUNT} templates at any time. Only the look changes — everything you wrote stays.` },
-  { q: "How does the AI assistance work, and is my data private?", a: "AI buttons suggest a summary, career objective, bullet points and skills for your job title, can reword text you wrote, and can compare your resume with a job description. Nothing changes in your resume until you accept a suggestion. Your draft stays in this browser; text leaves your device only when you use an AI-powered feature or upload a resume to be read, and is then sent to an AI service to produce the result." },
+  { q: "Is Job Resume free, and do I need to sign up?", a: "Yes! Job Resume is completely free. You can create, edit and download professional resumes without signing up, logging in, or paying any charges." },
+  { q: "Can I download my resume as PDF and Word (DOCX)?", a: "Yes! You can download your resume in PDF or editable Word (DOCX) format without any watermarks." },
+  { q: "Can I import an existing resume and switch templates?", a: `Yes! Upload your existing PDF or DOCX resume and choose from ${COUNT} professional templates. You can switch templates anytime without losing your resume content.` },
+  { q: "How do AI assistance and ATS scoring work?", a: "AI assistance helps you improve your professional summary, work experience descriptions and skills. The ATS checker provides an estimated compatibility score, keyword analysis and personalized improvement suggestions to strengthen your resume." },
+  { q: "Where is my data stored, and is it private?", a: "Your resume drafts are saved locally in your browser without requiring an account. Extracted resume text may be sent to the AI service when you use AI-powered features." },
 ];
 
 export default function Landing() {
