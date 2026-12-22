@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, ResumeData, ResumeSettings, TEMPLATES, TemplateId, Te
 import { ResumePaper, ResumeThumb } from "@/components/resume/ResumePaper";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Check, Eye } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -17,6 +17,10 @@ interface Props {
   useLabel?: string;
   /** Small picker: thumbnails only, one tap selects. Used inside the design panel. */
   compact?: boolean;
+  /** Show only these templates at first, with a button that reveals the full gallery and its filters. */
+  featured?: TemplateId[];
+  /** True when `data` is the built-in sample rather than the person's own resume. */
+  sampleContent?: boolean;
   /** Tailwind grid columns for the cards. */
   gridClassName?: string;
   className?: string;
@@ -76,12 +80,19 @@ function Tags({ t }: { t: TemplateInfo }) {
 
 /** Every template as a card with filters, a full-size preview and a "use" action. One gallery for the whole app. */
 export function TemplateGallery({
-  data, settings = DEFAULT_SETTINGS, selected, onUse, useLabel = "Use template", compact = false, gridClassName, className,
+  data, settings = DEFAULT_SETTINGS, selected, onUse, useLabel = "Use template", compact = false, featured, sampleContent = false, gridClassName, className,
 }: Props) {
+  const [expanded, setExpanded] = useState(!featured);
+  const collapsed = !!featured && !expanded;
   const [layout, setLayout] = useState<Layout>("all");
   const [category, setCategory] = useState("all");
   const [previewId, setPreviewId] = useState<TemplateId | null>(null);
-  const shown = useMemo(() => TEMPLATES.filter((t) => matches(t, layout, category)), [layout, category]);
+  const shown = useMemo(
+    () => (collapsed
+      ? featured!.map((id) => TEMPLATES.find((t) => t.id === id)).filter(Boolean) as TemplateInfo[]
+      : TEMPLATES.filter((t) => matches(t, layout, category))),
+    [layout, category, collapsed, featured],
+  );
   // Picking a filter never leaves an empty list: when the other filter has nothing in common, it goes back to "all".
   const pickLayout = (l: Layout) => {
     setLayout(l);
@@ -129,13 +140,15 @@ export function TemplateGallery({
 
   return (
     <div className={className}>
-      <div className="mx-auto max-w-2xl space-y-2" role="group" aria-label="Filter templates">
-        <FilterRow label="Layout" options={LAYOUTS.map((l) => ({ id: l.id, label: l.label }))} value={layout} onPick={(id) => pickLayout(id as Layout)} />
-        <FilterRow label="Style" options={["all", ...CATEGORIES].map((c) => ({ id: c, label: c === "all" ? "All" : c }))} value={category} onPick={pickCategory} />
-        <p className="field-hint pt-1 text-center" role="status">
-          Showing {shown.length} of {TEMPLATES.length} templates. Your content stays the same whichever you pick.
-        </p>
-      </div>
+      {!collapsed && (
+        <div className="mx-auto max-w-2xl space-y-2" role="group" aria-label="Filter templates">
+          <FilterRow label="Layout" options={LAYOUTS.map((l) => ({ id: l.id, label: l.label }))} value={layout} onPick={(id) => pickLayout(id as Layout)} />
+          <FilterRow label="Style" options={["all", ...CATEGORIES].map((c) => ({ id: c, label: c === "all" ? "All" : c }))} value={category} onPick={pickCategory} />
+          <p className="field-hint pt-1 text-center" role="status">
+            Showing {shown.length} of {TEMPLATES.length} templates. Your content stays the same whichever you pick.
+          </p>
+        </div>
+      )}
 
       {shown.length === 0 ? (
         <div className="empty-state mt-4">
@@ -143,7 +156,7 @@ export function TemplateGallery({
           <Button variant="outline" size="sm" className="mt-3" onClick={() => { setLayout("all"); setCategory("all"); }}>Show all templates</Button>
         </div>
       ) : (
-        <ul className={cn("mt-4 grid gap-3 sm:gap-4", gridClassName ?? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5")}>
+        <ul className={cn("grid gap-3 sm:gap-4", !collapsed && "mt-4", (collapsed || !featured ? gridClassName : undefined) ?? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5")}>
           {shown.map((t) => {
             const active = selected === t.id;
             return (
@@ -189,13 +202,27 @@ export function TemplateGallery({
         </ul>
       )}
 
+      {featured && (
+        <div className="mt-6 text-center">
+          {collapsed ? (
+            <Button size="lg" variant="outline" onClick={() => setExpanded(true)}>
+              View All {TEMPLATES.length} Templates <ChevronDown className="h-4 w-4" />
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => { setExpanded(false); setLayout("all"); setCategory("all"); }}>
+              Show fewer templates <ChevronUp className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      )}
+
       <Dialog open={!!preview} onOpenChange={(o) => !o && setPreviewId(null)}>
         <DialogContent className="flex max-h-[94dvh] w-[calc(100vw-1rem)] max-w-[min(880px,96vw)] flex-col gap-3 p-4 sm:p-5">
           {preview && (
             <>
               <DialogHeader className="pr-8 text-left">
                 <DialogTitle>{preview.name} template</DialogTitle>
-                <DialogDescription>Best for: {preview.bestFor}. Shown at full size with {selected ? "your" : "sample"} content.</DialogDescription>
+                <DialogDescription>Best for: {preview.bestFor}. Shown at full size with {sampleContent ? "sample content, not your own details" : "your own resume content"}.</DialogDescription>
                 <Tags t={preview} />
               </DialogHeader>
               <div className="min-h-0 flex-1 overflow-auto rounded-lg bg-muted p-2 sm:p-4">

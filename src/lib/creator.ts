@@ -1,10 +1,13 @@
 import portrait from "@/assets/sanjeev-kumar-portrait.webp.asset.json";
+import portraitFallback from "@/assets/sanjeev-kumar-portrait-fallback.webp";
 
 /** Details of the person who built Job Resume — shown on the home page. */
 export const CREATOR = {
   name: "Sanjeev Kumar",
   role: "IT Engineer · Noida, India",
   photo: portrait.url,
+  /** Copy bundled with the app, shown if the hosted photo cannot be loaded. */
+  photoFallback: portraitFallback,
   portfolio: "https://imsanjiiv.github.io/",
   email: "sanjeev753304@gmail.com",
   bio: "I'm an IT Engineer working with Windows Server (Active Directory, Group Policy, WSUS), networking, cloud servers on AWS and Azure, and Fortinet firewalls. I built Job Resume so anyone can make a clean, professional resume for free, without signing up.",

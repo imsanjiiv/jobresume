@@ -42,6 +42,10 @@ export function CreatorSection({ className = "" }: { className?: string }) {
             width={96}
             height={96}
             loading="lazy"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.endsWith(CREATOR.photoFallback)) img.src = CREATOR.photoFallback;
+            }}
             className="h-20 w-20 shrink-0 rounded-full object-cover ring-2 ring-primary/40 ring-offset-2 ring-offset-background sm:h-24 sm:w-24"
           />
           <div className="min-w-0 flex-1">

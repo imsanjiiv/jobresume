@@ -8,11 +8,12 @@ import { loadOwnDraft } from "@/lib/draft";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { label: "Features", to: "/#features" },
   { label: "Templates", to: "/#templates" },
+  { label: "Features", to: "/#features" },
   { label: "ATS Score", to: "/ats-score" },
-  { label: "About", to: "/#creator" },
   { label: "How it works", to: "/#how" },
+  { label: "FAQ", to: "/#faq" },
+  { label: "About", to: "/#creator" },
 ];
 
 /** Header, page and footer shared by the public pages (home, ATS score). */
@@ -135,6 +136,8 @@ export default function PublicLayout() {
             <h2 className="text-sm font-semibold">More</h2>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               <li><Link to="/#how" className="hover:text-foreground">How it works</Link></li>
+              <li><Link to="/#faq" className="hover:text-foreground">FAQs</Link></li>
+              <li><Link to="/#privacy" className="hover:text-foreground">Privacy</Link></li>
               <li><Link to="/#creator" className="hover:text-foreground">About the creator</Link></li>
               <li><a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Creator's portfolio</a></li>
             </ul>
@@ -146,7 +149,7 @@ export default function PublicLayout() {
               © {new Date().getFullYear()} Job Resume. Built by{" "}
               <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" className="font-bold text-foreground hover:text-primary-strong">{CREATOR.name}</a>.
             </p>
-            <p>Your resume is saved in this browser, not in an account.</p>
+            <p>Your resume is saved in this browser, not in an account. <Link to="/#privacy" className="underline underline-offset-2 hover:text-foreground">Privacy</Link></p>
           </div>
         </div>
       </footer>
