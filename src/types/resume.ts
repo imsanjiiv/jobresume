@@ -10,6 +10,8 @@ export interface Personal {
   gender: string;
   maritalStatus: string;
   languages: string;
+  /** Optional profile photo as a small data URL (stored locally only). */
+  photo?: string;
 }
 
 export interface ExperienceItem {
@@ -48,6 +50,21 @@ export interface ProjectItem {
   description: string; // newline-separated bullets
 }
 
+export interface CustomItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  date: string;
+  description: string; // newline-separated lines
+}
+
+/** User-defined section: achievements, awards, internships, publications, references… */
+export interface CustomSection {
+  id: string;
+  title: string;
+  items: CustomItem[];
+}
+
 export interface SkillGroups {
   technical: string[];
   soft: string[];
@@ -61,14 +78,35 @@ export interface ResumeData {
   projects: ProjectItem[];
   skills: SkillGroups;
   certifications: CertificationItem[];
+  customSections: CustomSection[];
 }
+
+export type PageSize = "a4" | "letter";
 
 export interface ResumeSettings {
   template: TemplateId;
   accentColor: string; // hex
   fontFamily: FontKey;
   spacing: "compact" | "normal" | "relaxed";
+  pageSize: PageSize;
+  /** Multiplier on the template's base text size (0.85 – 1.2). */
+  fontScale: number;
+  lineHeight: number;
+  margins: "narrow" | "normal" | "wide";
+  showPageNumbers: boolean;
+  showPhoto: boolean;
+  /** Section keys in display order. Empty = the template's own order. */
+  sectionOrder: string[];
+  hiddenSections: string[];
+  /** Custom headings by section key. */
+  sectionTitles: Record<string, string>;
 }
+
+/** Page dimensions in CSS px at 96dpi. */
+export const PAGE_SIZES: Record<PageSize, { w: number; h: number; label: string }> = {
+  a4: { w: 794, h: 1123, label: "A4" },
+  letter: { w: 816, h: 1056, label: "US Letter" },
+};
 
 export type TemplateId =
   | "modern"
@@ -91,13 +129,13 @@ export type TemplateId =
 
 export type FontKey = "inter" | "jakarta" | "lora" | "merri" | "mont" | "source";
 
-export const FONT_MAP: Record<FontKey, string> = {
-  inter: "font-sans",
-  jakarta: "font-display",
-  lora: "font-serif",
-  merri: "font-merri",
-  mont: "font-mont",
-  source: "font-source",
+export const FONT_CSS: Record<FontKey, string> = {
+  inter: "'Inter', system-ui, sans-serif",
+  jakarta: "'Plus Jakarta Sans', 'Inter', sans-serif",
+  lora: "'Lora', Georgia, serif",
+  merri: "'Merriweather', Georgia, serif",
+  mont: "'Montserrat', 'Inter', sans-serif",
+  source: "'Source Sans 3', 'Inter', sans-serif",
 };
 
 export const FONT_LABELS: Record<FontKey, string> = {
@@ -109,25 +147,38 @@ export const FONT_LABELS: Record<FontKey, string> = {
   source: "Source Sans",
 };
 
-export const TEMPLATES: { id: TemplateId; name: string; category: string }[] = [
-  { id: "modern", name: "Modern", category: "Modern" },
-  { id: "professional", name: "Professional", category: "Professional" },
-  { id: "executive", name: "Executive", category: "Professional" },
-  { id: "elegant", name: "Elegant", category: "Modern" },
-  { id: "creative", name: "Creative", category: "Creative" },
-  { id: "tech", name: "Tech", category: "Creative" },
-  { id: "twoColumn", name: "Two Column", category: "Modern" },
-  { id: "minimal", name: "Minimal", category: "Minimal" },
-  { id: "compact", name: "Compact", category: "Minimal" },
-  { id: "classic", name: "Classic", category: "Professional" },
-  { id: "bold", name: "Bold", category: "Modern" },
-  { id: "monogram", name: "Monogram", category: "Creative" },
-  { id: "sidebar", name: "Sidebar", category: "Modern" },
-  { id: "timeline", name: "Timeline", category: "Creative" },
-  { id: "gradient", name: "Gradient", category: "Creative" },
-  { id: "academic", name: "Academic", category: "Professional" },
-  { id: "infographic", name: "Infographic", category: "Creative" },
+export interface TemplateInfo {
+  id: TemplateId;
+  name: string;
+  category: string;
+  /** Who the layout suits best — shown in the gallery. */
+  bestFor: string;
+  /** Plain single-column layout that applicant tracking systems read reliably. */
+  ats: boolean;
+  columns: 1 | 2;
+}
+
+export const TEMPLATES: TemplateInfo[] = [
+  { id: "modern", name: "Modern", category: "Modern", bestFor: "Experienced professionals", ats: false, columns: 1 },
+  { id: "professional", name: "Professional", category: "Professional", bestFor: "Corporate roles", ats: true, columns: 1 },
+  { id: "executive", name: "Executive", category: "Professional", bestFor: "Executives and leaders", ats: true, columns: 1 },
+  { id: "elegant", name: "Elegant", category: "Modern", bestFor: "Consulting, legal, finance", ats: false, columns: 1 },
+  { id: "creative", name: "Creative", category: "Creative", bestFor: "Designers and marketers", ats: false, columns: 1 },
+  { id: "tech", name: "Tech", category: "Creative", bestFor: "Software engineers", ats: false, columns: 1 },
+  { id: "twoColumn", name: "Two Column", category: "Modern", bestFor: "IT and technical roles", ats: false, columns: 2 },
+  { id: "minimal", name: "Minimal", category: "Minimal", bestFor: "Any role, ATS-friendly", ats: true, columns: 1 },
+  { id: "compact", name: "Compact", category: "Minimal", bestFor: "Lots of experience on fewer pages", ats: true, columns: 1 },
+  { id: "classic", name: "Classic", category: "Professional", bestFor: "Freshers and traditional roles", ats: true, columns: 1 },
+  { id: "bold", name: "Bold", category: "Modern", bestFor: "Sales and marketing", ats: false, columns: 1 },
+  { id: "monogram", name: "Monogram", category: "Creative", bestFor: "Corporate employees", ats: false, columns: 1 },
+  { id: "sidebar", name: "Sidebar", category: "Modern", bestFor: "Technical professionals", ats: false, columns: 2 },
+  { id: "timeline", name: "Timeline", category: "Creative", bestFor: "Showing career progression", ats: false, columns: 1 },
+  { id: "gradient", name: "Gradient", category: "Creative", bestFor: "Creative professionals", ats: false, columns: 1 },
+  { id: "academic", name: "Academic", category: "Professional", bestFor: "Academic applicants and freshers", ats: true, columns: 1 },
+  { id: "infographic", name: "Infographic", category: "Creative", bestFor: "Technical professionals", ats: false, columns: 1 },
 ];
+
+export const TEMPLATE_IDS = TEMPLATES.map((t) => t.id);
 
 export const DEFAULT_RESUME: ResumeData = {
   personal: {
@@ -215,6 +266,22 @@ export const DEFAULT_RESUME: ResumeData = {
     { id: "c1", name: "Google UX Design Certificate", issuer: "Google", date: "2023-08" },
     { id: "c2", name: "Nielsen Norman UX Master", issuer: "NN/g", date: "2022-04" },
   ],
+  customSections: [],
+};
+
+/** A blank resume, used by "Start from scratch". */
+export const EMPTY_RESUME: ResumeData = {
+  personal: {
+    fullName: "", jobTitle: "", email: "", phone: "", location: "", website: "", linkedin: "",
+    dateOfBirth: "", gender: "", maritalStatus: "", languages: "", photo: "",
+  },
+  summary: "",
+  experience: [],
+  education: [],
+  projects: [],
+  skills: { technical: [], soft: [] },
+  certifications: [],
+  customSections: [],
 };
 
 export const DEFAULT_SETTINGS: ResumeSettings = {
@@ -222,4 +289,13 @@ export const DEFAULT_SETTINGS: ResumeSettings = {
   accentColor: "#2563eb",
   fontFamily: "jakarta",
   spacing: "normal",
+  pageSize: "a4",
+  fontScale: 1,
+  lineHeight: 1.5,
+  margins: "normal",
+  showPageNumbers: false,
+  showPhoto: true,
+  sectionOrder: [],
+  hiddenSections: [],
+  sectionTitles: {},
 };

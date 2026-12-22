@@ -207,9 +207,29 @@ body,
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
-/* Print styles for resume export */
+/* Resume document: headings follow the resume's own font, links look like text */
+.resume-root h1,
+.resume-root h2,
+.resume-root h3 {
+  font-family: inherit;
+  letter-spacing: normal;
+  margin: 0;
+}
+.resume-root a {
+  color: inherit;
+  text-decoration: none;
+}
+.resume-root p {
+  margin: 0;
+}
+/* A section gap is not needed when its heading is the first thing on a page */
+.resume-col > [data-block]:first-child > .rb-gap {
+  padding-top: 0 !important;
+}
+
+/* Printing the builder page prints only the resume pages */
 @media print {
-  @page { size: A4; margin: 0; }
+  @page { margin: 0; }
   html, body {
     background: #fff !important;
     -webkit-print-color-adjust: exact !important;
@@ -231,23 +251,11 @@ body,
     top: 0 !important;
   }
   #resume-export .resume-page {
-    width: 210mm !important;
-    height: 297mm !important;
     page-break-after: always;
     break-after: page;
-    box-shadow: none !important;
-    overflow: hidden !important;
-  }
-  /* Scale the 794px inner frame to exactly 210mm so print matches PDF & preview */
-  #resume-export .resume-page > div {
-    transform: scale(calc(210mm / 794px));
-    transform-origin: top left;
-    width: 794px !important;
-    height: 1123px !important;
   }
   #resume-export .resume-page:last-child {
     page-break-after: auto;
     break-after: auto;
   }
 }
-

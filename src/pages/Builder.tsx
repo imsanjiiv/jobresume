@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import SEO from "@/components/SEO";
 import { Link, useSearchParams } from "react-router-dom";
 import { useResumeStore } from "@/store/resumeStore";
@@ -7,208 +7,158 @@ import { PersonalStep } from "@/components/resume/steps/PersonalStep";
 import { SummaryStep } from "@/components/resume/steps/SummaryStep";
 import { ExperienceStep } from "@/components/resume/steps/ExperienceStep";
 import { EducationStep } from "@/components/resume/steps/EducationStep";
+import { ProjectsStep } from "@/components/resume/steps/ProjectsStep";
 import { SkillsStep } from "@/components/resume/steps/SkillsStep";
 import { CertificationsStep } from "@/components/resume/steps/CertificationsStep";
+import { MoreSectionsStep } from "@/components/resume/steps/MoreSectionsStep";
 import { CustomizePanel } from "@/components/resume/CustomizePanel";
 import { ScorePanel } from "@/components/resume/ScorePanel";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
-  ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown,
-  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown, SlidersHorizontal
+  ArrowLeft, ArrowRight, Download, RotateCcw, Eye, FileType, FileDown, FileText as FileTextIcon,
+  User, FileText, Briefcase, GraduationCap, Wrench, Award, Palette, Gauge, ChevronDown, SlidersHorizontal,
+  Undo2, Redo2, ZoomIn, ZoomOut, Maximize2, FolderGit2, LayoutList, Check, Loader2, AlertTriangle,
 } from "lucide-react";
-import { buildDocxFromPageImages } from "@/lib/exportDocx";
+import { buildDocxFromPageImages, buildEditableDocx } from "@/lib/exportDocx";
+import { buildResumePdf, downloadBlob, pageToPng, withExportPages } from "@/lib/exportPdf";
+import { exportFileName } from "@/lib/resumeFormat";
 import { toast } from "sonner";
-import { ResumeData, ResumeSettings } from "@/types/resume";
+import { DEFAULT_RESUME, EMPTY_RESUME, TEMPLATE_IDS, TemplateId } from "@/types/resume";
 
 const STEPS = [
   { id: "personal", label: "Personal", icon: User },
   { id: "summary", label: "Summary", icon: FileText },
   { id: "experience", label: "Experience", icon: Briefcase },
   { id: "education", label: "Education", icon: GraduationCap },
+  { id: "projects", label: "Projects", icon: FolderGit2 },
   { id: "skills", label: "Skills", icon: Wrench },
   { id: "certifications", label: "Certs", icon: Award },
+  { id: "more", label: "More", icon: LayoutList },
 ] as const;
 
+const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5];
+type ExportKind = "pdf" | "docx-design" | "docx-text";
+
 export default function Builder() {
-  const { data, setData, settings, setSettings, reset } = useResumeStore();
+  const store = useResumeStore();
+  const { data, setData, settings, setSettings } = store;
   const [step, setStep] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [zoom, setZoom] = useState<number | "fit">("fit");
+  const [pageCount, setPageCount] = useState(1);
+  const [exporting, setExporting] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
+  // The off-screen export copy may render a moment after the editor so typing stays smooth.
+  const exportData = useDeferredValue(data);
+  const exportSettings = useDeferredValue(settings);
 
-  const updateData = (updater: (d: ResumeData) => ResumeData) => setData(updater(data));
-  const updateSettings = (updater: (s: ResumeSettings) => ResumeSettings) => setSettings(updater(settings));
-
-  // Apply ?template=ID from URL once on mount so template choice from Landing carries over
+  // Apply ?template=ID once on mount so a template picked on the home page carries over.
   useEffect(() => {
     const t = searchParams.get("template");
-    if (t && t !== settings.template) {
-      const valid = ["modern","professional","creative","minimal","executive","elegant","tech","compact","twoColumn","classic","bold","monogram","sidebar","timeline","gradient","academic","infographic"];
-      if (valid.includes(t)) {
-        setSettings({ ...settings, template: t as ResumeSettings["template"] });
-      }
+    if (!t) return;
+    if (TEMPLATE_IDS.includes(t as TemplateId) && t !== settings.template) {
+      setSettings((s) => ({ ...s, template: t as TemplateId }));
     }
-    if (t) {
-      searchParams.delete("template");
-      setSearchParams(searchParams, { replace: true });
-    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("template");
+      return next;
+    }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const warned = useRef(false);
+  useEffect(() => {
+    if (store.recovered && !warned.current) {
+      warned.current = true;
+      toast.warning("Your saved resume couldn't be read, so a sample is shown. The unreadable copy was kept in this browser.", { duration: 10000 });
+    }
+  }, [store.recovered]);
+
+  useEffect(() => {
+    if (store.status === "error") {
+      toast.error("Your changes can't be saved in this browser (storage is full or blocked). Download your resume before closing the page.", { id: "save-error", duration: 10000 });
+    }
+  }, [store.status]);
+
+  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z (or Ctrl+Y) — outside text fields, which keep their own undo.
+  const { undo, redo } = store;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if ((key === "z" && e.shiftKey) || key === "y") { e.preventDefault(); redo(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
+
   const next = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));
+  const onPageCount = useCallback((n: number) => setPageCount(n), []);
 
-
-  const downloadPDF = async () => {
-    const wrapper = document.querySelector<HTMLElement>(".resume-export-wrapper");
-    const root = document.getElementById("resume-export");
-    if (!root || !wrapper) return;
-    toast.loading("Generating PDF…", { id: "pdf" });
-    window.scrollTo(0, 0);
-    // Move export node on-screen (invisible) so webfonts/layout are identical to preview.
-    // Critical: html-to-image serialises the DOM into an SVG <foreignObject> which the
-    // browser itself paints, so it needs the node to be part of a real layout.
-    const prev = wrapper.getAttribute("style") || "";
-    wrapper.setAttribute(
-      "style",
-      "position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1;"
-    );
+  const exportAs = async (kind: ExportKind) => {
+    if (exporting) return;
+    setExporting(true);
+    const label = kind === "pdf" ? "PDF" : "Word file";
+    const id = toast.loading(`Preparing your ${label}…`);
+    const name = exportFileName(data.personal.fullName);
     try {
-      const [{ jsPDF }, htmlToImage] = await Promise.all([
-        import("jspdf"),
-        import("html-to-image"),
-      ]);
-      // Wait for webfonts (Inter / Plus Jakarta Sans / etc.) so the exact family +
-      // weight used in the preview is what gets rasterised — no fallback substitution.
-      if (document.fonts && (document.fonts as unknown as { ready?: Promise<unknown> }).ready) {
-        await (document.fonts as unknown as { ready: Promise<unknown> }).ready;
-      }
-      // Two rAFs so layout settles at the new position before capture.
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
-
-      const pages = Array.from(root.querySelectorAll<HTMLElement>(".resume-page"));
-      if (pages.length === 0) {
-        toast.error("Nothing to export", { id: "pdf" });
-        return;
-      }
-      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const PW = 210;
-      const PH = 297;
-      const A4_W_PX = 794;
-      const A4_H_PX = 1123;
-      for (let i = 0; i < pages.length; i++) {
-        // html-to-image renders through the browser's own layout engine via
-        // <foreignObject>, so flex centering, line-height, letter-spacing, and font
-        // metrics on section headings match the preview exactly.
-        const dataUrl = await htmlToImage.toPng(pages[i], {
-          pixelRatio: 2,
-          width: A4_W_PX,
-          height: A4_H_PX,
-          canvasWidth: A4_W_PX * 2,
-          canvasHeight: A4_H_PX * 2,
-          backgroundColor: "#ffffff",
-          cacheBust: true,
-          skipFonts: false,
-          style: {
-            transform: "none",
-            margin: "0",
-          },
+      if (kind === "docx-text") {
+        downloadBlob(await buildEditableDocx(data, settings), `${name}.docx`);
+      } else if (kind === "pdf") {
+        const blob = await withExportPages((pages) => buildResumePdf(pages, settings.pageSize));
+        downloadBlob(blob, `${name}.pdf`);
+      } else {
+        const blob = await withExportPages(async (pages) => {
+          const images: string[] = [];
+          for (const page of pages) images.push(await pageToPng(page, 2));
+          return buildDocxFromPageImages(images, settings.pageSize);
         });
-        if (i > 0) pdf.addPage();
-        pdf.addImage(dataUrl, "PNG", 0, 0, PW, PH, undefined, "FAST");
+        downloadBlob(blob, `${name}.docx`);
       }
-      pdf.save(`${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.pdf`);
-      toast.success("PDF downloaded", { id: "pdf" });
+      toast.success(`${label} downloaded`, { id });
     } catch (e) {
-      console.error(e);
-      toast.error("PDF export failed", { id: "pdf" });
+      console.error("Export failed", (e as Error).message);
+      toast.error(`The ${label} couldn't be created. Please try again.`, { id });
     } finally {
-      wrapper.setAttribute("style", prev);
+      setExporting(false);
     }
   };
 
-  const downloadDOCX = async () => {
-    const wrapper = document.querySelector<HTMLElement>(".resume-export-wrapper");
-    const root = document.getElementById("resume-export");
-    if (!root || !wrapper) return;
-    toast.loading("Generating DOCX…", { id: "docx" });
-    window.scrollTo(0, 0);
-    const prevStyle = wrapper.getAttribute("style") || "";
-    wrapper.setAttribute(
-      "style",
-      "position:fixed;left:0;top:0;opacity:0;pointer-events:none;z-index:-1;"
-    );
-    try {
-      const htmlToImage = await import("html-to-image");
-      if (document.fonts && (document.fonts as unknown as { ready?: Promise<unknown> }).ready) {
-        await (document.fonts as unknown as { ready: Promise<unknown> }).ready;
-      }
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
-      await new Promise((r) => requestAnimationFrame(() => r(null)));
-
-      const pages = Array.from(root.querySelectorAll<HTMLElement>(".resume-page"));
-      if (pages.length === 0) {
-        toast.error("Nothing to export", { id: "docx" });
-        return;
-      }
-      const A4_W_PX = 794;
-      const A4_H_PX = 1123;
-      const pageImages: string[] = [];
-      for (const page of pages) {
-        const dataUrl = await htmlToImage.toPng(page, {
-          pixelRatio: 2,
-          width: A4_W_PX,
-          height: A4_H_PX,
-          canvasWidth: A4_W_PX * 2,
-          canvasHeight: A4_H_PX * 2,
-          backgroundColor: "#ffffff",
-          cacheBust: true,
-          skipFonts: false,
-          style: { transform: "none", margin: "0" },
-        });
-        pageImages.push(dataUrl);
-      }
-      const blob = await buildDocxFromPageImages(pageImages);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${(data.personal.fullName || "resume").replace(/\s+/g, "_")}.docx`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      toast.success("DOCX downloaded", { id: "docx" });
-    } catch (e) {
-      console.error(e);
-      toast.error("DOCX export failed", { id: "docx" });
-    } finally {
-      wrapper.setAttribute("style", prevStyle);
-    }
-  };
-
-
-  const ExportMenu = ({ variant = "hero", size = "sm", label = "Download", compactLabel = false }: { variant?: "hero" | "primary"; size?: "sm" | "default"; label?: string; compactLabel?: boolean }) => (
+  const ExportMenu = ({ size = "sm", label = "Download", compactLabel = false }: { size?: "sm" | "default"; label?: string; compactLabel?: boolean }) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size={size} className="gradient-hero text-primary-foreground shadow-glow">
-          <Download className="w-4 h-4" />
+        <Button size={size} disabled={exporting} className="gradient-hero text-primary-foreground shadow-glow">
+          {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
           <span className={compactLabel ? "hidden sm:inline" : ""}>{label}</span>
           <ChevronDown className="w-4 h-4 opacity-80" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel>Choose format</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={downloadPDF}>
-          <FileDown className="w-4 h-4 mr-2" /> Download as PDF
+        <DropdownMenuItem onClick={() => exportAs("pdf")}>
+          <FileDown className="w-4 h-4 mr-2 shrink-0" />
+          <div><p>PDF</p><p className="text-xs text-muted-foreground">Looks exactly like the preview, with selectable text</p></div>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={downloadDOCX}>
-          <FileType className="w-4 h-4 mr-2" /> Download as DOCX
+        <DropdownMenuItem onClick={() => exportAs("docx-design")}>
+          <FileType className="w-4 h-4 mr-2 shrink-0" />
+          <div><p>Word — exact design</p><p className="text-xs text-muted-foreground">Keeps the template look; text can't be edited</p></div>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => exportAs("docx-text")}>
+          <FileTextIcon className="w-4 h-4 mr-2 shrink-0" />
+          <div><p>Word — editable text</p><p className="text-xs text-muted-foreground">Simple layout you can edit in Word</p></div>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -216,17 +166,37 @@ export default function Builder() {
 
   const renderStep = () => {
     switch (STEPS[step].id) {
-      case "personal": return <PersonalStep data={data} setData={updateData} />;
-      case "summary": return <SummaryStep data={data} setData={updateData} />;
-      case "experience": return <ExperienceStep data={data} setData={updateData} />;
-      case "education": return <EducationStep data={data} setData={updateData} />;
-      case "skills": return <SkillsStep data={data} setData={updateData} />;
-      case "certifications": return <CertificationsStep data={data} setData={updateData} />;
+      case "personal": return <PersonalStep data={data} setData={setData} />;
+      case "summary": return <SummaryStep data={data} setData={setData} />;
+      case "experience": return <ExperienceStep data={data} setData={setData} />;
+      case "education": return <EducationStep data={data} setData={setData} />;
+      case "projects": return <ProjectsStep data={data} setData={setData} />;
+      case "skills": return <SkillsStep data={data} setData={setData} />;
+      case "certifications": return <CertificationsStep data={data} setData={setData} />;
+      case "more": return <MoreSectionsStep data={data} setData={setData} />;
       default: return null;
     }
   };
 
+  const customize = <CustomizePanel data={data} settings={settings} setSettings={setSettings} onResetFormatting={() => { store.resetFormatting(); toast.success("Formatting reset. Your content is unchanged."); }} />;
   const progress = ((step + 1) / STEPS.length) * 100;
+  const zoomStep = (dir: -1 | 1) => {
+    const current = zoom === "fit" ? 0.75 : zoom;
+    const i = ZOOMS.reduce((best, z, idx) => (Math.abs(z - current) < Math.abs(ZOOMS[best] - current) ? idx : best), 0);
+    setZoom(ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, i + dir))]);
+  };
+
+  const startOver = (kind: "blank" | "sample" | "erase") => {
+    if (kind === "erase") {
+      store.clearStoredData();
+      toast.success("Everything saved in this browser was erased.");
+    } else {
+      store.replaceResume(kind === "blank" ? EMPTY_RESUME : DEFAULT_RESUME);
+      toast.success(kind === "blank" ? "Started a blank resume. Use Undo to bring the old one back." : "Sample resume loaded. Use Undo to bring yours back.");
+    }
+    setStep(0);
+    setResetOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -252,7 +222,30 @@ export default function Builder() {
             <span className="hidden sm:inline">Job Resume</span>
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button size="icon" variant="ghost" onClick={() => { if (confirm("Reset resume to demo data?")) reset(); }} title="Reset" className="hidden md:inline-flex h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
+            <span className="hidden sm:flex items-center gap-1 text-xs text-muted-foreground mr-1" role="status" aria-live="polite">
+              {store.status === "saved" && <><Check className="w-3.5 h-3.5" /> Saved in this browser</>}
+              {store.status === "saving" && <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving…</>}
+              {store.status === "error" && <><AlertTriangle className="w-3.5 h-3.5 text-destructive" /> Not saved</>}
+            </span>
+            <Button size="icon" variant="ghost" onClick={undo} disabled={!store.canUndo} aria-label="Undo" title="Undo (Ctrl+Z)" className="h-9 w-9"><Undo2 className="w-4 h-4" /></Button>
+            <Button size="icon" variant="ghost" onClick={redo} disabled={!store.canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" className="h-9 w-9"><Redo2 className="w-4 h-4" /></Button>
+            <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+              <DialogTrigger asChild>
+                <Button size="icon" variant="ghost" aria-label="Start over" title="Start over" className="h-9 w-9"><RotateCcw className="w-4 h-4" /></Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md w-[calc(100vw-1rem)]">
+                <DialogHeader>
+                  <DialogTitle>Start over?</DialogTitle>
+                  <DialogDescription>Your current resume will be replaced. The first two choices can be undone with the Undo button.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-2">
+                  <Button variant="outline" onClick={() => startOver("blank")}>Start a blank resume</Button>
+                  <Button variant="outline" onClick={() => startOver("sample")}>Load the sample resume</Button>
+                  <Button variant="destructive" onClick={() => startOver("erase")}>Erase everything saved in this browser</Button>
+                  <Button variant="ghost" onClick={() => setResetOpen(false)}>Cancel</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
             <ExportMenu label="Export" compactLabel />
             {/* Mobile preview */}
             <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
@@ -260,8 +253,9 @@ export default function Builder() {
                 <Button size="icon" variant="outline" className="lg:hidden tap-44" aria-label="Preview resume"><Eye className="w-4 h-4" /></Button>
               </SheetTrigger>
               <SheetContent side="right" className="w-full sm:max-w-xl overflow-auto p-3 sm:p-4">
-                <div className="pt-6">
-                  <ResumePaper data={data} settings={settings} />
+                <SheetTitle className="text-sm font-medium">Preview · {pageCount} page{pageCount > 1 ? "s" : ""}</SheetTitle>
+                <div className="pt-3">
+                  <ResumePaper data={data} settings={settings} onPageCount={onPageCount} />
                 </div>
               </SheetContent>
             </Sheet>
@@ -272,7 +266,6 @@ export default function Builder() {
       <div className="container py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 pb-28 lg:pb-6">
         {/* Left: form */}
         <div className="lg:col-span-7 space-y-4 min-w-0">
-          {/* Step progress */}
           <div className="rounded-2xl border bg-card p-3 sm:p-4 shadow-sm">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-medium text-muted-foreground">Step {step + 1} of {STEPS.length}</p>
@@ -281,82 +274,77 @@ export default function Builder() {
             <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
               <div className="h-full gradient-hero transition-smooth" style={{ width: `${progress}%` }} />
             </div>
-
-            {/* Mobile: horizontal scroll pill row */}
-            <div className="mt-4 -mx-3 sm:hidden">
-              <div className="flex gap-2 overflow-x-auto no-scrollbar px-3 snap-x">
+            <div className="mt-4 -mx-3 sm:mx-0">
+              <div className="flex sm:grid sm:grid-cols-8 gap-2 sm:gap-1 overflow-x-auto no-scrollbar px-3 sm:px-0 snap-x" role="tablist" aria-label="Resume sections">
                 {STEPS.map((s, i) => {
                   const Icon = s.icon;
                   const active = i === step;
-                  const done = i < step;
                   return (
                     <button
                       key={s.id}
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setStep(i)}
-                      className={`snap-start shrink-0 flex flex-col items-center gap-1 px-3 py-2 rounded-xl border transition-smooth min-w-[72px] min-h-[56px] ${
-                        active ? "bg-primary/10 text-primary border-primary/40" : done ? "text-foreground border-border" : "text-muted-foreground border-border"
+                      className={`snap-start shrink-0 flex flex-col items-center gap-1 px-3 sm:px-1 py-2 rounded-xl sm:rounded-lg border sm:border-0 transition-smooth min-w-[72px] sm:min-w-0 min-h-[56px] sm:min-h-[44px] ${
+                        active ? "bg-primary/10 text-primary border-primary/40" : i < step ? "text-foreground border-border" : "text-muted-foreground border-border hover:bg-secondary"
                       }`}
                     >
                       <Icon className="w-4 h-4" />
-                      <span className="text-[11px] font-medium">{s.label}</span>
+                      <span className="text-[11px] sm:text-[10px] font-medium">{s.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
-
-            {/* Desktop: 6-column grid */}
-            <div className="mt-4 hidden sm:grid grid-cols-6 gap-1">
-              {STEPS.map((s, i) => {
-                const Icon = s.icon;
-                const active = i === step;
-                const done = i < step;
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => setStep(i)}
-                    className={`flex flex-col items-center gap-1 p-2 rounded-lg transition-smooth min-h-[44px] ${active ? "bg-primary/10 text-primary" : done ? "text-foreground" : "text-muted-foreground hover:bg-secondary"}`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span className="text-[10px] font-medium">{s.label}</span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           <div className="rounded-2xl border bg-card p-4 sm:p-5 shadow-sm min-h-[400px]">
-            <h2 className="font-display text-lg sm:text-xl font-bold mb-4">{STEPS[step].label}</h2>
+            <h1 className="font-display text-lg sm:text-xl font-bold mb-4">{STEPS[step].id === "more" ? "More sections" : STEPS[step].id === "certifications" ? "Certifications" : STEPS[step].label}</h1>
             {renderStep()}
           </div>
 
-          {/* Desktop nav buttons (mobile uses sticky bottom bar) */}
           <div className="hidden sm:flex justify-between gap-2">
             <Button variant="outline" onClick={prev} disabled={step === 0}><ArrowLeft className="w-4 h-4" /> Back</Button>
             {step < STEPS.length - 1 ? (
               <Button onClick={next} className="gradient-hero text-primary-foreground">Next <ArrowRight className="w-4 h-4" /></Button>
             ) : (
-              <ExportMenu label="Download Resume" />
+              <ExportMenu label="Download Resume" size="default" />
             )}
           </div>
         </div>
 
         {/* Right: sticky preview + side panels */}
-        <div className="hidden lg:block lg:col-span-5 space-y-4">
-          <div className="sticky top-20 space-y-4">
+        <div className="hidden lg:block lg:col-span-5 space-y-4 min-w-0">
+          <div className="sticky top-20 space-y-4 max-h-[calc(100vh-6rem)] overflow-auto scrollbar-thin pr-1">
             <Tabs defaultValue="preview">
               <TabsList className="w-full">
                 <TabsTrigger value="preview" className="flex-1"><Eye className="w-4 h-4" /> Preview</TabsTrigger>
                 <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Style</TabsTrigger>
                 <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
               </TabsList>
-              <TabsContent value="preview" className="mt-2">
-                <ResumePaper data={data} settings={settings} />
+              <TabsContent value="preview" className="mt-2 space-y-2">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{pageCount} page{pageCount > 1 ? "s" : ""}</span>
+                  <div className="flex items-center gap-1">
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => zoomStep(-1)} aria-label="Zoom out"><ZoomOut className="w-4 h-4" /></Button>
+                    <span className="w-12 text-center tabular-nums">{zoom === "fit" ? "Fit" : `${Math.round(zoom * 100)}%`}</span>
+                    <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => zoomStep(1)} aria-label="Zoom in"><ZoomIn className="w-4 h-4" /></Button>
+                    <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setZoom("fit")} disabled={zoom === "fit"}>Fit width</Button>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Full-screen preview"><Maximize2 className="w-4 h-4" /></Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-[min(900px,96vw)] w-[96vw] h-[94vh] overflow-auto p-4 bg-muted">
+                        <DialogHeader><DialogTitle className="text-sm">Full-screen preview</DialogTitle></DialogHeader>
+                        <ResumePaper data={data} settings={settings} />
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </div>
+                <ResumePaper data={data} settings={settings} zoom={zoom} onPageCount={onPageCount} />
               </TabsContent>
-              <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-2">
-                <CustomizePanel settings={settings} setSettings={updateSettings} />
-              </TabsContent>
-              <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-2 max-h-[80vh] overflow-auto scrollbar-thin">
+              <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-2">{customize}</TabsContent>
+              <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-2">
                 <ScorePanel data={data} />
               </TabsContent>
             </Tabs>
@@ -370,7 +358,6 @@ export default function Builder() {
           <Button variant="outline" onClick={prev} disabled={step === 0} className="flex-1 tap-44">
             <ArrowLeft className="w-4 h-4" /> Back
           </Button>
-          {/* Style / Score sheet trigger */}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="tap-44" aria-label="Style and score">
@@ -378,15 +365,14 @@ export default function Builder() {
               </Button>
             </SheetTrigger>
             <SheetContent side="bottom" className="max-h-[85vh] overflow-auto p-4 rounded-t-2xl">
+              <SheetTitle className="sr-only">Style and score</SheetTitle>
               <div className="pt-4">
                 <Tabs defaultValue="customize">
                   <TabsList className="w-full">
                     <TabsTrigger value="customize" className="flex-1"><Palette className="w-4 h-4" /> Style</TabsTrigger>
                     <TabsTrigger value="score" className="flex-1"><Gauge className="w-4 h-4" /> Score</TabsTrigger>
                   </TabsList>
-                  <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-3">
-                    <CustomizePanel settings={settings} setSettings={updateSettings} />
-                  </TabsContent>
+                  <TabsContent value="customize" className="rounded-2xl border bg-card p-4 mt-3">{customize}</TabsContent>
                   <TabsContent value="score" className="rounded-2xl border bg-card p-4 mt-3">
                     <ScorePanel data={data} />
                   </TabsContent>
@@ -399,15 +385,15 @@ export default function Builder() {
               Next <ArrowRight className="w-4 h-4" />
             </Button>
           ) : (
-            <div className="flex-1"><ExportMenu label="Download" /></div>
+            <div className="flex-1 [&>button]:w-full [&>button]:min-h-[44px]"><ExportMenu label="Download" size="default" /></div>
           )}
         </div>
       </div>
 
-      {/* Hidden export node — full-size A4 for PDF generation */}
+      {/* Off-screen export copy — the exact pages the PDF and Word files are made from */}
       <div className="resume-export-wrapper fixed -left-[9999px] top-0" aria-hidden>
         <div id="resume-export">
-          <ResumePaper data={data} settings={settings} exportMode />
+          <ResumePaper data={exportData} settings={exportSettings} exportMode />
         </div>
       </div>
     </div>

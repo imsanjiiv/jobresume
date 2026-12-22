@@ -1,197 +1,197 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ResumeData, ResumeSettings } from "@/types/resume";
-import { ResumePreview, TEMPLATE_META } from "./ResumePreview";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PAGE_SIZES, ResumeData, ResumeSettings } from "@/types/resume";
+import { ResumeDoc, buildResumeDoc } from "./ResumeDocument";
+import { paginate } from "@/lib/paginate";
+
+interface PageSlice {
+  side: number[] | null; // null = every block
+  main: number[] | null;
+}
+
+interface FrameProps {
+  doc: ResumeDoc;
+  width: number;
+  /** Fixed page height; omit to let the frame grow (used for measuring). */
+  height?: number;
+  slice: PageSlice;
+  first: boolean;
+  footer?: string;
+  className?: string;
+}
+
+/** One sheet of paper. The preview, the export node and the measuring node all render this. */
+const PageFrame = memo(function PageFrame({ doc, width, height, slice, first, footer, className = "" }: FrameProps) {
+  const pick = (blocks: ResumeDoc["main"]["blocks"], idx: number[] | null) =>
+    (idx ? idx.map((i) => blocks[i]).filter(Boolean) : blocks).map((b) => (
+      <div key={b.key} data-block data-keep={b.keep ? "1" : undefined} style={{ display: "flow-root" }}>{b.node}</div>
+    ));
+  return (
+    <div
+      className={`resume-root ${className}`}
+      style={{ ...doc.style, width, height, position: "relative", overflow: height ? "hidden" : undefined, display: "flex", flexDirection: "column" }}
+    >
+      {first && doc.banner && <div data-banner>{doc.banner}</div>}
+      <div style={{ flex: "1 1 auto", display: "flex", minHeight: 0 }}>
+        {doc.side && (
+          <div className="resume-col" data-col="side" style={{ ...doc.side.style, width: doc.side.width, flexShrink: 0 }}>
+            {pick(doc.side.blocks, slice.side)}
+          </div>
+        )}
+        <div className="resume-col" data-col="main" style={{ ...doc.main.style, flex: "1 1 0", minWidth: 0 }}>
+          {pick(doc.main.blocks, slice.main)}
+        </div>
+      </div>
+      {footer && (
+        <div style={{ position: "absolute", right: 24, bottom: 10, fontSize: 9, color: "#737373" }}>{footer}</div>
+      )}
+    </div>
+  );
+});
+
+const ALL: PageSlice = { side: null, main: null };
+
+/** Measure every block once at real size, then pack the blocks into pages. */
+function usePages(doc: ResumeDoc, pageHeight: number) {
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState<PageSlice[] | null>(null);
+
+  useLayoutEffect(() => {
+    const root = measureRef.current;
+    if (!root) return;
+    const measure = () => {
+      const bannerH = root.querySelector<HTMLElement>("[data-banner]")?.getBoundingClientRect().height ?? 0;
+      const available = (page: number) => pageHeight - doc.padY * 2 - (page === 0 ? bannerH : 0) - 1;
+      const pack = (col: "side" | "main") => {
+        const els = Array.from(root.querySelectorAll<HTMLElement>(`[data-col="${col}"] > [data-block]`));
+        if (!els.length) return [[]] as number[][];
+        return paginate(
+          els.map((el) => el.getBoundingClientRect().height),
+          els.map((el) => el.dataset.keep === "1"),
+          available,
+        );
+      };
+      const side = doc.side ? pack("side") : [];
+      const main = pack("main");
+      const count = Math.max(side.length, main.length, 1);
+      const next: PageSlice[] = Array.from({ length: count }, (_, i) => ({ side: side[i] ?? [], main: main[i] ?? [] }));
+      setPages((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    measure();
+    // Web fonts change text height when they finish loading.
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    let alive = true;
+    document.fonts?.ready.then(() => alive && measure());
+    return () => {
+      alive = false;
+      ro.disconnect();
+    };
+  }, [doc, pageHeight]);
+
+  return { measureRef, pages };
+}
 
 interface Props {
   data: ResumeData;
   settings: ResumeSettings;
-  /** When true, render every page stacked at exact A4 size (used by PDF capture node) */
+  /** Render every page at exact size, unscaled (the node PDF/Word export captures). */
   exportMode?: boolean;
+  /** "fit" scales the page to the container width; a number is a fixed zoom (1 = 100%). */
+  zoom?: number | "fit";
+  onPageCount?: (n: number) => void;
 }
 
-// A4 @ 96dpi
-export const A4_WIDTH = 794;
-export const A4_HEIGHT = 1123;
-
-/**
- * Pagination model:
- *  - "flow" templates: measure top-level section children and pack them into A4
- *    frames without splitting a section mid-way.
- *  - "fixed" templates (2-column / full-bleed): render as a single A4 frame; if
- *    content overflows we allow additional pages by rendering the same template
- *    with subsequent groups of children hidden (see flow logic), but most fixed
- *    templates are designed to fit one page.
- *
- * The visible preview and the export node use the same paginated .resume-page
- * frames, so PDF is a pixel-perfect copy of what the user sees.
- */
-export function ResumePaper({ data, settings, exportMode = false }: Props) {
+export function ResumePaper({ data, settings, exportMode = false, zoom = "fit", onPageCount }: Props) {
+  const doc = useMemo(() => buildResumeDoc(data, settings), [data, settings]);
+  const size = PAGE_SIZES[settings.pageSize] ?? PAGE_SIZES.a4;
+  const { measureRef, pages } = usePages(doc, size.h);
   const containerRef = useRef<HTMLDivElement>(null);
-  const sourceRef = useRef<HTMLDivElement>(null);
-  const [pageGroups, setPageGroups] = useState<number[][]>([[0]]);
-  const [scale, setScale] = useState(1);
-  const layout = TEMPLATE_META[settings.template] ?? "flow";
+  const [fit, setFit] = useState(1);
+  const list = pages ?? [ALL];
+  const count = list.length;
 
-  // Measure children of the rendered preview and group them into A4 pages.
-  useLayoutEffect(() => {
-    const root = sourceRef.current;
-    if (!root) return;
+  useEffect(() => {
+    onPageCount?.(count);
+  }, [count, onPageCount]);
 
-    const measureAndGroup = () => {
-      const previewRoot = root.firstElementChild as HTMLElement | null;
-      if (!previewRoot) return;
-
-      // Fixed layouts: single page (they own their own inner scroll / fit).
-      if (layout === "fixed") {
-        setPageGroups([[-1]]); // sentinel = render whole preview
-        return;
-      }
-
-      const children = Array.from(previewRoot.children) as HTMLElement[];
-      if (children.length === 0) {
-        setPageGroups([[]]);
-        return;
-      }
-
-      // Templates own their own padding (p-10 / p-8). Use full A4 height minus
-      // a small safety gutter to avoid sub-pixel rounding cutting the last row.
-      const SAFETY = 4;
-      const limit = A4_HEIGHT - SAFETY;
-      const groups: number[][] = [[]];
-      let used = 0;
-      // Account for wrapper padding-top consumed on the first page only.
-      const wrapperStyle = getComputedStyle(previewRoot);
-      const padTop = parseFloat(wrapperStyle.paddingTop || "0");
-      const padBottom = parseFloat(wrapperStyle.paddingBottom || "0");
-      used = padTop;
-
-      children.forEach((el, idx) => {
-        const cs = getComputedStyle(el);
-        const h =
-          el.offsetHeight +
-          parseFloat(cs.marginTop || "0") +
-          parseFloat(cs.marginBottom || "0");
-        if (
-          used + h + padBottom > limit &&
-          groups[groups.length - 1].length > 0
-        ) {
-          groups.push([idx]);
-          used = padTop + h; // continuation page keeps padding
-        } else {
-          groups[groups.length - 1].push(idx);
-          used += h;
-        }
-      });
-      setPageGroups(groups);
-    };
-
-    measureAndGroup();
-    const ro = new ResizeObserver(measureAndGroup);
-    ro.observe(root);
-    return () => ro.disconnect();
-  }, [data, settings, layout]);
-
-  // Fit-to-container scaling for on-screen preview
   useEffect(() => {
     if (exportMode) return;
     const c = containerRef.current;
     if (!c) return;
-    const apply = () => {
-      const cw = c.clientWidth;
-      setScale(Math.min(1, cw / A4_WIDTH));
-    };
+    const apply = () => setFit(Math.min(1, c.clientWidth / size.w) || 1);
     apply();
     const ro = new ResizeObserver(apply);
     ro.observe(c);
     return () => ro.disconnect();
-  }, [exportMode]);
+  }, [exportMode, size.w]);
 
-  // Hidden measurement node renders the full preview at A4 width
-  const measurementNode = (
+  const footer = (i: number) => (settings.showPageNumbers && count > 1 ? `Page ${i + 1} of ${count}` : undefined);
+
+  const measuring = (
     <div
-      ref={sourceRef}
-      style={{
-        position: "absolute",
-        left: -99999,
-        top: 0,
-        width: A4_WIDTH,
-        pointerEvents: "none",
-        visibility: "hidden",
-      }}
+      ref={measureRef}
       aria-hidden
+      style={{ position: "absolute", left: -99999, top: 0, width: size.w, visibility: "hidden", pointerEvents: "none" }}
     >
-      <ResumePreview data={data} settings={settings} />
+      <PageFrame doc={doc} width={size.w} slice={ALL} first />
     </div>
   );
-
-  const Page = ({ indices, pageIdx }: { indices: number[]; pageIdx: number }) => {
-    const pageRef = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => {
-      const root = pageRef.current?.firstElementChild as HTMLElement | null;
-      if (!root) return;
-      // Sentinel [-1] = render everything (fixed layout).
-      if (indices.length === 1 && indices[0] === -1) return;
-      const kids = Array.from(root.children) as HTMLElement[];
-      const set = new Set(indices);
-      kids.forEach((k, i) => {
-        k.style.display = set.has(i) ? "" : "none";
-      });
-    }, [indices, pageIdx]);
-    return (
-      <div ref={pageRef} style={{ width: A4_WIDTH, minHeight: A4_HEIGHT }}>
-        <ResumePreview data={data} settings={settings} />
-      </div>
-    );
-  };
-
-  const pages = useMemo(() => pageGroups, [pageGroups]);
 
   if (exportMode) {
     return (
       <>
-        <div id="resume-export-pages" data-page-count={pages.length}>
-          {pages.map((indices, i) => (
-            <div
-              key={i}
-              className="resume-page bg-white"
-              style={{
-                width: A4_WIDTH,
-                height: A4_HEIGHT,
-                overflow: "hidden",
-                position: "relative",
-              }}
-            >
-              <Page indices={indices} pageIdx={i} />
-            </div>
+        <div id="resume-export-pages" data-page-count={count} data-ready={pages ? "1" : "0"}>
+          {list.map((slice, i) => (
+            <PageFrame key={i} doc={doc} width={size.w} height={size.h} slice={slice} first={i === 0} footer={footer(i)} className="resume-page" />
           ))}
         </div>
-        {measurementNode}
+        {measuring}
       </>
     );
   }
 
+  const scale = zoom === "fit" ? fit : zoom;
   return (
-    <div ref={containerRef} className="w-full space-y-4">
-      {pages.map((indices, i) => (
-        <div
-          key={i}
-          className="bg-white shadow-elegant rounded-md overflow-hidden relative"
-          style={{ width: A4_WIDTH * scale, height: A4_HEIGHT * scale }}
-        >
+    <div ref={containerRef} className="w-full relative">
+      <div className={zoom === "fit" ? "space-y-4" : "space-y-4 overflow-auto scrollbar-thin max-h-[75vh]"}>
+        {list.map((slice, i) => (
           <div
-            style={{
-              width: A4_WIDTH,
-              height: A4_HEIGHT,
-              transform: `scale(${scale})`,
-              transformOrigin: "top left",
-              overflow: "hidden",
-            }}
+            key={i}
+            className="bg-white shadow-elegant rounded-md overflow-hidden relative mx-auto"
+            style={{ width: size.w * scale, height: size.h * scale }}
+            data-testid="preview-page"
           >
-            <Page indices={indices} pageIdx={i} />
+            <div style={{ width: size.w, height: size.h, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+              <PageFrame doc={doc} width={size.w} height={size.h} slice={slice} first={i === 0} footer={footer(i)} />
+            </div>
           </div>
-        </div>
-      ))}
-      {measurementNode}
+        ))}
+      </div>
+      {measuring}
+    </div>
+  );
+}
+
+/** First page of a resume scaled to its container — for template galleries. No pagination cost. */
+export function ResumeThumb({ data, settings, className = "" }: { data: ResumeData; settings: ResumeSettings; className?: string }) {
+  const doc = useMemo(() => buildResumeDoc(data, settings), [data, settings]);
+  const size = PAGE_SIZES[settings.pageSize] ?? PAGE_SIZES.a4;
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.3);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const apply = () => setScale(el.clientWidth / size.w || 0.3);
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [size.w]);
+  return (
+    <div ref={ref} className={`overflow-hidden bg-white w-full ${className}`} style={{ height: size.h * scale }} aria-hidden>
+      <div style={{ width: size.w, height: size.h, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+        <PageFrame doc={doc} width={size.w} height={size.h} slice={ALL} first />
+      </div>
     </div>
   );
 }

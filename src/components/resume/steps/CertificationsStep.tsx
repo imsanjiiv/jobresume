@@ -1,47 +1,41 @@
 import { CertificationItem, ResumeData } from "@/types/resume";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
+import { fieldError, moveById } from "@/lib/resumeFormat";
+import { newId } from "@/lib/resumeData";
+import { Field, ItemCard, SetData } from "./Field";
 
 interface Props {
   data: ResumeData;
-  setData: (updater: (d: ResumeData) => ResumeData) => void;
+  setData: SetData;
 }
 
-const blank = (): CertificationItem => ({ id: crypto.randomUUID(), name: "", issuer: "", date: "" });
+const blank = (): CertificationItem => ({ id: newId(), name: "", issuer: "", date: "" });
 
 export function CertificationsStep({ data, setData }: Props) {
   const update = (id: string, patch: Partial<CertificationItem>) =>
     setData((d) => ({ ...d, certifications: d.certifications.map((c) => (c.id === id ? { ...c, ...patch } : c)) }));
-  const remove = (id: string) => setData((d) => ({ ...d, certifications: d.certifications.filter((c) => c.id !== id) }));
-  const add = () => setData((d) => ({ ...d, certifications: [...d.certifications, blank()] }));
+  const move = (id: string, dir: -1 | 1) => setData((d) => ({ ...d, certifications: moveById(d.certifications, id, dir) }));
   return (
     <div className="space-y-4 animate-fade-in">
       {data.certifications.map((c, i) => (
-        <div key={c.id} className="rounded-xl border bg-card p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Certification {i + 1}</p>
-            <Button size="icon" variant="ghost" onClick={() => remove(c.id)}><Trash2 className="w-4 h-4" /></Button>
-          </div>
+        <ItemCard
+          key={c.id}
+          title={`Certification ${i + 1}`}
+          onUp={i > 0 ? () => move(c.id, -1) : undefined}
+          onDown={i < data.certifications.length - 1 ? () => move(c.id, 1) : undefined}
+          onRemove={() => setData((d) => ({ ...d, certifications: d.certifications.filter((x) => x.id !== c.id) }))}
+        >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <F label="Name"><Input value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} /></F>
-            <F label="Issuer"><Input value={c.issuer} onChange={(e) => update(c.id, { issuer: e.target.value })} /></F>
-            <F label="Date"><Input value={c.date} onChange={(e) => update(c.id, { date: e.target.value })} placeholder="2023-08" /></F>
+            <Field label="Name">{(a) => <Input {...a} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} />}</Field>
+            <Field label="Issuer">{(a) => <Input {...a} value={c.issuer} onChange={(e) => update(c.id, { issuer: e.target.value })} />}</Field>
+            <Field label="Date" error={fieldError.date(c.date)}>{(a) => <Input {...a} value={c.date} onChange={(e) => update(c.id, { date: e.target.value })} placeholder="2023-08" />}</Field>
           </div>
-        </div>
+        </ItemCard>
       ))}
-      <Button onClick={add} variant="outline" className="w-full"><Plus className="w-4 h-4" /> Add Certification</Button>
+      <Button onClick={() => setData((d) => ({ ...d, certifications: [...d.certifications, blank()] }))} variant="outline" className="w-full"><Plus className="w-4 h-4" /> Add Certification</Button>
       {data.certifications.length === 0 && <p className="text-sm text-muted-foreground text-center">Optional — add only if relevant.</p>}
-    </div>
-  );
-}
-
-function F({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
-      {children}
     </div>
   );
 }
