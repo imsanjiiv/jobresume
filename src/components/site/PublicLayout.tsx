@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const ICONS = { linkedin: FaLinkedinIn, github: FaGithub, instagram: FaInstagram, youtube: FaYoutube, x: FaXTwitter } as const;
 
 const iconLink =
-  "inline-flex h-11 w-11 items-center justify-center rounded-full border border-foreground/20 bg-foreground text-background transition-colors hover:border-primary-strong hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-12 sm:w-12";
+  "relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-foreground/20 bg-foreground text-background transition-colors before:absolute before:-inset-1 before:content-[''] hover:border-primary-strong hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 const NAV = [
   { label: "Templates", to: "/#templates" },
@@ -146,19 +146,19 @@ export default function PublicLayout() {
             return (
               <li key={s.id}>
                 <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} (opens in a new tab)`} title={s.label} className={iconLink}>
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </a>
               </li>
             );
           })}
           <li>
             <a href={`mailto:${CREATOR.email}`} aria-label="Email Sanjeev Kumar" title="Email" className={iconLink}>
-              <FaEnvelope className="h-5 w-5" aria-hidden="true" />
+              <FaEnvelope className="h-4 w-4" aria-hidden="true" />
             </a>
           </li>
           <li>
             <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" aria-label="Portfolio (opens in a new tab)" title="Portfolio" className={iconLink}>
-              <Globe className="h-5 w-5" aria-hidden="true" />
+              <Globe className="h-4 w-4" aria-hidden="true" />
             </a>
           </li>
         </ul>
