@@ -120,7 +120,7 @@ export default function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t bg-background">
+      <footer className="dark border-t border-border bg-background text-foreground">
         <div className="container py-6 sm:py-8">
           <div className="flex flex-col items-center gap-5 text-center lg:flex-row lg:justify-between lg:text-left">
             <div>
