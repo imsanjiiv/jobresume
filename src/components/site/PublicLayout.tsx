@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { ArrowRight, Menu } from "lucide-react";
+import { ArrowRight, Globe, Menu } from "lucide-react";
+import { FaEnvelope, FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { CREATOR } from "@/lib/creator";
 import { loadOwnDraft } from "@/lib/draft";
 import { cn } from "@/lib/utils";
+
+const ICONS = { linkedin: FaLinkedinIn, github: FaGithub, instagram: FaInstagram, youtube: FaYoutube, x: FaXTwitter } as const;
+
+const iconLink =
+  "inline-flex h-11 w-11 items-center justify-center rounded-full border border-foreground/20 bg-foreground text-background transition-colors hover:border-primary-strong hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-12 sm:w-12";
 
 const NAV = [
   { label: "Templates", to: "/#templates" },
@@ -134,6 +140,28 @@ export default function PublicLayout() {
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Free resume builder with templates, AI writing help and an ATS score check.
               </p>
+        <ul className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="Portfolio and social links">
+          {CREATOR.socials.map((s) => {
+            const Icon = ICONS[s.id];
+            return (
+              <li key={s.id}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.label} (opens in a new tab)`} title={s.label} className={iconLink}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
+          <li>
+            <a href={`mailto:${CREATOR.email}`} aria-label="Email Sanjeev Kumar" title="Email" className={iconLink}>
+              <FaEnvelope className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" aria-label="Portfolio (opens in a new tab)" title="Portfolio" className={iconLink}>
+              <Globe className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
             </div>
             <nav aria-label="Footer">
               <ul className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-sm text-muted-foreground">
