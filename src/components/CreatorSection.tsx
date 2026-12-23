@@ -1,11 +1,12 @@
-import { Github, Globe, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
+import { Globe } from "lucide-react";
+import { FaEnvelope, FaGithub, FaInstagram, FaLinkedinIn, FaXTwitter, FaYoutube } from "react-icons/fa6";
 import { CREATOR } from "@/lib/creator";
 import { cn } from "@/lib/utils";
 
-const ICONS = { linkedin: Linkedin, github: Github, instagram: Instagram, youtube: Youtube, x: Twitter } as const;
+const ICONS = { linkedin: FaLinkedinIn, github: FaGithub, instagram: FaInstagram, youtube: FaYoutube, x: FaXTwitter } as const;
 
 const iconLink =
-  "inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-primary-strong";
+  "inline-flex h-11 w-11 items-center justify-center rounded-full border bg-background text-foreground transition-colors hover:border-primary-strong hover:text-primary-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-12 sm:w-12";
 
 /** Compact "Built by" attribution for the home page: who made the app, where to find them, and their other projects. */
 export function CreatorSection({ className = "" }: { className?: string }) {
@@ -36,12 +37,7 @@ export function CreatorSection({ className = "" }: { className?: string }) {
           </div>
         </div>
 
-        <ul className="-mx-2.5 flex flex-wrap sm:mx-0 sm:shrink-0" aria-label="Portfolio and social links">
-          <li>
-            <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" aria-label="Portfolio (opens in a new tab)" title="Portfolio" className={iconLink}>
-              <Globe className="h-5 w-5" aria-hidden="true" />
-            </a>
-          </li>
+        <ul className="flex flex-wrap gap-2 sm:shrink-0" aria-label="Portfolio and social links">
           {CREATOR.socials.map((s) => {
             const Icon = ICONS[s.id];
             return (
@@ -52,6 +48,16 @@ export function CreatorSection({ className = "" }: { className?: string }) {
               </li>
             );
           })}
+          <li>
+            <a href={`mailto:${CREATOR.email}`} aria-label="Email Sanjeev Kumar" title="Email" className={iconLink}>
+              <FaEnvelope className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </li>
+          <li>
+            <a href={CREATOR.portfolio} target="_blank" rel="noopener noreferrer" aria-label="Portfolio (opens in a new tab)" title="Portfolio" className={iconLink}>
+              <Globe className="h-5 w-5" aria-hidden="true" />
+            </a>
+          </li>
         </ul>
       </div>
 
